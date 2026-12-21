@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.17.0 (draft-17)`)
+# FellowLift — Release Notes (`v1.18.0 (draft-18)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.17.0 (draft-17)` • `versionCode 17` • **Date:** `2026-12-21`
+**Version / Draft:** `v1.18.0 (draft-18)` • `versionCode 18` • **Date:** `2026-12-21`
 
 ---
 
@@ -22,6 +22,12 @@ Once published to your private GitHub repository (`https://github.com/Ankur-gitb
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.18.0 (draft-18)` — Canvas Track Toggles, Industry/Pharma/Startups, Live Check & Outdated/Applied
+- **Canvas Opportunities Panel (`CanvasOpportunitiesCard`):** Toggle any combination of **`Postdoc`**, **`PhD`**, **`Masters`**, **`Bachelors`**, **`Faculty`**, **`Industry`**, and **`Startups`** ON/OFF right on the Canvas (persisted per user), with simple Sector (`Academia / Pharma / Biotech / Startup`) & Sort (`Best Match / Net INR / Deadline`) controls.
+- **Industry, Pharma & Startups:** Added `Industry` and `Startups` tracks, dedicated portals (`BioSpace`, `PharmiWeb`, `YC Startups`, `Wellfound`, `Glassdoor`, `FierceBiotech`), Required Docs checklists, auto-classification in `PositionSourceImporter`, and **6 non-destructively seeded roles** (`Novartis`, `Roche`, `BioNTech`, `Illumina`, Series A Biotech Startup, Seed Deep-Tech Spinout).
+- **Main Interface `↻ Live Check` + `Applied & Outdated` Panel:** Instant real-time freshness check button on Canvas, unified **`Applied (N)`** and **`Outdated (M)`** tabs covering both fellowships and tracked positions with `Verify ↗` / `Remove` actions.
+- **Smooth 60fps Pagination:** `PositionsTrackerScreen` now renders 25 rows initially with `Load More (+25)` so large datasets (600+ rows) stay instantaneous.
 
 ### `v1.17.0 (draft-17)` — Dedicated `🏛️ Faculty / PI` Track, Portals & Playbook
 - Added **strictly isolated `🏛️ Faculty` track** (Assistant Professor, Tenure-Track, Group Leader, Principal Investigator) alongside `Postdoc`, `PhD`, `Masters`, and `Bachelors`.

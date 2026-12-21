@@ -110,9 +110,11 @@ fun PositionsTrackerScreen(
         mutableStateOf(OpportunityLevel.defaultForProfile(profile))
     }
     var statusFilter by remember { mutableStateOf("All") }
+    var sectorFilter by remember { mutableStateOf("All") }
     var bookmarkedOnly by remember { mutableStateOf(false) }
     var sortBy by remember { mutableStateOf("Best Match") }
     var search by remember { mutableStateOf("") }
+    var visibleLimit by remember(activeLevel, statusFilter, sectorFilter, bookmarkedOnly, search) { mutableStateOf(25) }
     var showAddDialog by remember { mutableStateOf(false) }
     var showSummaryDialog by remember { mutableStateOf(false) }
 
@@ -135,13 +137,14 @@ fun PositionsTrackerScreen(
         }
     }
 
-    val filtered = remember(levelPositions, statusFilter, bookmarkedOnly, sortBy, search, profile) {
+    val filtered = remember(levelPositions, statusFilter, sectorFilter, bookmarkedOnly, sortBy, search, profile) {
         val q = search.trim().lowercase()
         val base = levelPositions.filter { p ->
             val okSt = statusFilter == "All" || p.applicationStatus == statusFilter
+            val okSec = sectorFilter == "All" || p.sectorLabel().equals(sectorFilter, ignoreCase = true)
             val okBm = !bookmarkedOnly || p.bookmarked
             val okQ = q.isEmpty() || "${p.positionTitle} ${p.institution} ${p.piOrLab} ${p.location} ${p.researchDomain} ${p.matchingSkills} ${p.sourcePlatform}".lowercase().contains(q)
-            okSt && okBm && okQ
+            okSt && okSec && okBm && okQ
         }
         when (sortBy) {
             "Net INR" -> base.sortedByDescending { it.monthlyNetInr }
@@ -258,6 +261,7 @@ fun PositionsTrackerScreen(
                             .clickable {
                                 activeLevel = lv
                                 statusFilter = "All"
+                                sectorFilter = "All"
                                 bookmarkedOnly = false
                             }
                             .padding(vertical = 7.dp, horizontal = 10.dp),
@@ -432,6 +436,24 @@ fun PositionsTrackerScreen(
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Text("Sector:", color = ScientificColors.TextMuted, fontSize = 9.5.sp)
+            listOf("All", "Academia", "Pharma", "Biotech", "Startup").forEach { sec ->
+                FilterChip(
+                    selected = sectorFilter == sec,
+                    onClick = { sectorFilter = sec },
+                    label = { Text(sec, fontSize = 9.5.sp) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = ScientificColors.VioletDim,
+                        selectedLabelColor = ScientificColors.Violet,
+                    ),
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text("Status:", color = ScientificColors.TextMuted, fontSize = 9.5.sp)
             listOf("All", "Discovered", "Shortlisted", "Contacting PI", "Applied", "Interview", "Offer").forEach { st ->
                 FilterChip(
@@ -472,7 +494,7 @@ fun PositionsTrackerScreen(
             }
         }
 
-        filtered.forEach { pos ->
+        filtered.take(visibleLimit).forEach { pos ->
             PositionCard(
                 pos = pos,
                 profile = profile,
@@ -485,6 +507,19 @@ fun PositionsTrackerScreen(
                 onDelete = { onDeletePosition(pos.id) },
                 onNotify = onNotify,
             )
+        }
+        if (filtered.size > visibleLimit) {
+            OutlinedButton(
+                onClick = { visibleLimit += 25 },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    "Load More (+25) • Showing $visibleLimit of ${filtered.size}",
+                    color = ScientificColors.Cyan,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
         Spacer(Modifier.height(14.dp))
     }

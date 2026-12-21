@@ -244,28 +244,49 @@ class UserPrefsStore(private val context: Context) {
 
     // ---------- Open-Ended 18-Column Positions Tracker (Sheet1!A2:R) ----------
 
+    fun loadCanvasEnabledTracks(profileId: String): Set<String> {
+        val raw = prefs.getString(pKey(profileId, "canvas_enabled_tracks"), null)
+            ?: return OpportunityLevel.defaultEnabledSet()
+        return runCatching {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { arr.getString(it) }.toSet()
+        }.getOrDefault(OpportunityLevel.defaultEnabledSet())
+    }
+
+    fun saveCanvasEnabledTracks(profileId: String, tracks: Set<String>) {
+        prefs.edit().putString(pKey(profileId, "canvas_enabled_tracks"), JSONArray(tracks.toList()).toString()).apply()
+    }
+
     fun loadTrackedPositions(profileId: String): List<TrackedPosition> {
         val raw = prefs.getString(pKey(profileId, "tracked_positions_a_r"), null)
         if (raw.isNullOrBlank()) {
             return if (profileId == DEFAULT_PROFILE_ID) {
-                prefs.edit().putBoolean(pKey(profileId, "faculty_seeded_v117"), true).apply()
-                defaultSeedPositions() + defaultFacultySeedPositions()
+                prefs.edit()
+                    .putBoolean(pKey(profileId, "faculty_seeded_v117"), true)
+                    .putBoolean(pKey(profileId, "industry_seeded_v118"), true)
+                    .apply()
+                defaultSeedPositions() + defaultFacultySeedPositions() + defaultIndustryStartupSeedPositions()
             } else emptyList()
         }
-        val parsed = runCatching {
+        var parsed = runCatching {
             val arr = JSONArray(raw)
             (0 until arr.length()).map { i -> parseTrackedPosition(arr.getJSONObject(i)) }
         }.getOrDefault(emptyList())
 
-        // Non-destructive one-time migration so existing users (incl. 592+ imported rows!) keep ALL data
-        // AND gain the 6 flagship Faculty / Group Leader calls immediately!
+        var dirty = false
         val facultySeeded = prefs.getBoolean(pKey(profileId, "faculty_seeded_v117"), false)
         if (profileId == DEFAULT_PROFILE_ID && !facultySeeded && parsed.none { it.level.equals("Faculty", ignoreCase = true) }) {
-            val merged = parsed + defaultFacultySeedPositions()
+            parsed = parsed + defaultFacultySeedPositions()
             prefs.edit().putBoolean(pKey(profileId, "faculty_seeded_v117"), true).apply()
-            saveTrackedPositions(profileId, merged)
-            return merged
+            dirty = true
         }
+        val indSeeded = prefs.getBoolean(pKey(profileId, "industry_seeded_v118"), false)
+        if (profileId == DEFAULT_PROFILE_ID && !indSeeded && parsed.none { it.level.equals("Industry", true) || it.level.equals("Startups", true) }) {
+            parsed = parsed + defaultIndustryStartupSeedPositions()
+            prefs.edit().putBoolean(pKey(profileId, "industry_seeded_v118"), true).apply()
+            dirty = true
+        }
+        if (dirty) saveTrackedPositions(profileId, parsed)
         return parsed
     }
 
@@ -338,6 +359,141 @@ class UserPrefsStore(private val context: Context) {
         readyDocs = o.optJSONArray("readyDocs")?.toStrings()?.toSet().orEmpty(),
         extraDocsNote = o.optString("extraDocsNote", ""),
         submittedUrl = o.optString("submittedUrl", ""),
+    )
+
+    private fun defaultIndustryStartupSeedPositions(): List<TrackedPosition> = listOf(
+        TrackedPosition(
+            id = "tp_ind_novartis",
+            level = "Industry",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Senior Scientist — Bio-Nanotech & Drug Delivery",
+            institution = "Novartis (NIBR)",
+            piOrLab = "Chemical Biology & Delivery R&D",
+            location = "Basel, Switzerland",
+            country = "Switzerland",
+            researchDomain = "Nucleic Acid Delivery, Biomaterials, Biophysics",
+            sourcePlatform = "BioSpace",
+            currency = "CHF", currencySymbol = "CHF ",
+            statedGrossSalary = "CHF 135,000/yr (+ bonus)",
+            grossAnnualLocal = 135000.0, taxDeductionPct = 20.0,
+            monthlyNetLocal = 9000.0, monthlyGrossInr = 1193625.0, monthlyNetInr = 954900.0,
+            matchingSkills = "DNA nanotech, hydrogels, nanoparticle characterization, microscopy",
+            applicationDeadline = "Rolling",
+            applicationLink = "https://www.novartis.com/careers",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/Switzerland/Novartis_NIBR/Delivery_RD",
+        ),
+        TrackedPosition(
+            id = "tp_ind_roche",
+            level = "Industry",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Scientist — 3D Organoids & High-Content Imaging",
+            institution = "Roche (pRED)",
+            piOrLab = "Translational Models & Imaging",
+            location = "Basel, Switzerland",
+            country = "Switzerland",
+            researchDomain = "Organoids, Confocal Imaging, Cancer Biology",
+            sourcePlatform = "PharmiWeb",
+            currency = "CHF", currencySymbol = "CHF ",
+            statedGrossSalary = "CHF 128,000/yr (+ bonus)",
+            grossAnnualLocal = 128000.0, taxDeductionPct = 20.0,
+            monthlyNetLocal = 8533.0, monthlyGrossInr = 1131733.0, monthlyNetInr = 905387.0,
+            matchingSkills = "3D cell culture, Airyscan/confocal, ImageJ/CellProfiler, cancer models",
+            applicationDeadline = "2027-03-15",
+            applicationLink = "https://careers.roche.com",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/Switzerland/Roche_pRED/Imaging_RD",
+        ),
+        TrackedPosition(
+            id = "tp_ind_biontech",
+            level = "Industry",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Scientist — Nucleic Acid Formulations & Biophysics",
+            institution = "BioNTech SE",
+            piOrLab = "RNA / Nanomedicine R&D",
+            location = "Mainz, Germany",
+            country = "Germany",
+            researchDomain = "Nucleic Acids, Nanocarriers, Biophysics",
+            sourcePlatform = "LinkedIn",
+            currency = "EUR", currencySymbol = "€",
+            statedGrossSalary = "€76,000/yr (+ bonus)",
+            grossAnnualLocal = 76000.0, taxDeductionPct = 35.0,
+            monthlyNetLocal = 4117.0, monthlyGrossInr = 630167.0, monthlyNetInr = 409608.0,
+            matchingSkills = "DNA/RNA self-assembly, TEM/Cryo-TEM, rheology, formulation analytics",
+            applicationDeadline = "Rolling",
+            applicationLink = "https://www.biontech.com/careers",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/Germany/BioNTech/RNA_RD",
+        ),
+        TrackedPosition(
+            id = "tp_ind_illumina",
+            level = "Industry",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Research Scientist — Surface Biophysics & DNA Assays",
+            institution = "Illumina",
+            piOrLab = "Advanced Science & Surface Tech",
+            location = "Cambridge, UK",
+            country = "United Kingdom",
+            researchDomain = "DNA Nanotechnology, Surface Biophysics, Fluorescence",
+            sourcePlatform = "LinkedIn",
+            currency = "GBP", currencySymbol = "£",
+            statedGrossSalary = "£62,000/yr (+ equity)",
+            grossAnnualLocal = 62000.0, taxDeductionPct = 27.0,
+            monthlyNetLocal = 3772.0, monthlyGrossInr = 608633.0, monthlyNetInr = 444302.0,
+            matchingSkills = "DNA functionalization, AFM, super-res fluorescence, quantitative analysis",
+            applicationDeadline = "2027-02-28",
+            applicationLink = "https://www.illumina.com/company/careers.html",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/United_Kingdom/Illumina/Surface_Biophysics",
+        ),
+        TrackedPosition(
+            id = "tp_st_spatial",
+            level = "Startups",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Assay Development Scientist — DNA Spatial Barcoding",
+            institution = "Biotech Startup (Series A)",
+            piOrLab = "Core Assay Team",
+            location = "Boston, USA",
+            country = "USA",
+            researchDomain = "DNA Nanotech, Super-Resolution, Spatial Biology",
+            sourcePlatform = "YC Startups",
+            currency = "USD", currencySymbol = "$",
+            statedGrossSalary = "$125,000/yr (+ startup equity)",
+            grossAnnualLocal = 125000.0, taxDeductionPct = 26.0,
+            monthlyNetLocal = 7708.0, monthlyGrossInr = 885417.0, monthlyNetInr = 655208.0,
+            matchingSkills = "DNA origami/barcoding, confocal/STED, Python, rapid prototyping",
+            applicationDeadline = "Rolling",
+            applicationLink = "https://www.workatastartup.com/jobs?query=biotech",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/USA/Biotech_Startup/Assay_Team",
+        ),
+        TrackedPosition(
+            id = "tp_st_stemcell",
+            level = "Startups",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Founding Scientist — 3D Stem Cell Scaffolds & Imaging",
+            institution = "Deep-Tech Bio Spinout (Seed)",
+            piOrLab = "R&D Founding Team",
+            location = "London, UK",
+            country = "United Kingdom",
+            researchDomain = "Stem Cells, Hydrogels, Tissue Engineering, Imaging",
+            sourcePlatform = "Wellfound",
+            currency = "GBP", currencySymbol = "£",
+            statedGrossSalary = "£58,000/yr (+ founding equity)",
+            grossAnnualLocal = 58000.0, taxDeductionPct = 26.0,
+            monthlyNetLocal = 3577.0, monthlyGrossInr = 569367.0, monthlyNetInr = 421332.0,
+            matchingSkills = "MSCs, biomaterial scaffolds, confocal imaging, independent ownership",
+            applicationDeadline = "Rolling",
+            applicationLink = "https://wellfound.com/jobs?q=biotech",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/United_Kingdom/Bio_Spinout/Founding_RD",
+        ),
     )
 
     private fun defaultFacultySeedPositions(): List<TrackedPosition> = listOf(

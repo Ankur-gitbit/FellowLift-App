@@ -1,6 +1,6 @@
 # FellowLift — Academic Fellowship & Grant Tracking (Android + Cross-Platform PWA)
 
-**Current Version / Draft:** `v1.17.0 (draft-17)` • `versionCode 17` • Updated `2026-12-21`  
+**Current Version / Draft:** `v1.18.0 (draft-18)` • `versionCode 18` • Updated `2026-12-21`  
 **Private GitHub Target:** [`github.com/Ankur-gitbit/FundIQ`](https://github.com/Ankur-gitbit/FundIQ) • [Releases & Downloads](https://github.com/Ankur-gitbit/FundIQ/releases/latest) • [Full Release Notes](./RELEASE_NOTES.md)
 
 A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android application** (plus an offline `web-preview/index.html` sharing the exact same verified dataset) tailored specifically to **Ankur Singh's** research profile:
@@ -16,7 +16,7 @@ A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android applicati
 1. **🎓 `Funding & Fellowship Opportunities` Hub**
    - Full Canvas Overview + 19 Country Sub-Sheets + Gantt Timeline + Finance Chart + Multi-user Profiles & CV Parser + 4-Step No-CV Personalization Wizard + Ideal Matching Labs Explorer (40 labs) + Active Social/Scientific Handles Pills & 1-Tap Sync + Open-Access Scanner + Manual Source Importer + Dual-Currency FX Converter & Calculator + Device Storage Backup/Restore + Dark/Light/System Theme, Font Scale (`85%–130%`), 5 UI Languages, and Landscape/Tablet/Foldable adaptive layout.
 2. **🧭 `Positions Tracker` Hub (`Sheet1!A2:R` Open-Ended Schema — Strict Single-Track Isolation)**
-   - **No Mixing Between Career/Education Levels:** Strictly shows **one** active track at a time — **`Postdoc`**, **`PhD`**, **`Masters`**, **`Bachelors`**, or **`🏛️ Faculty`** (Assistant Professor / Tenure-Track / Group Leader / PI; auto-defaulted from user profile, with dedicated **10 Faculty portals** incl. HigherEdJobs, AcademicJobsOnline, Chronicle, jobs.ac.uk & IIT/IISER/IISc, Faculty-specific required docs checklist, and 6 pre-seeded flagship Faculty calls added non-destructively!).
+   - **No Mixing Between Career/Education Levels:** Strictly shows **one** active track at a time — **`Postdoc`**, **`PhD`**, **`Masters`**, **`Bachelors`**, **`Faculty`**, **`Industry`**, or **`Startups`** — plus **Sector filter** (`All / Academia / Pharma / Biotech / Startup`) and smooth 25-row pagination (`Load More +25`). Also mirrored on the **Canvas** via multi-select toggles, **`↻ Live Check`**, and the **`Applied & Outdated`** panel!
    - **Bookmark, Share, Applied Links & Level-Specific Required Docs:** Per-position Bookmark toggle (`★ Saved` filter), 1-tap **Share Card** (full compensation, links & ready/missing doc list), **Applied Portal / Confirmation Receipt URL** + extra document notes, and expandable **level-specific Required Documents Checklist** (`Docs X/Y ready`).
    - **Strict 18/18 Completeness Rule (`Sheet1!A2:R`):** Date Discovered, Position Title, Institution, PI/Lab, Location, Research Domain, Source Platform, Stated Gross Salary, Tax %, Monthly Net Local, Monthly Gross INR, Monthly Net INR, Matching Skills, Deadline, Application Link, Status (`Discovered` default), Cover Letter Path/URL (`Col Q`), and Folder Path/URL (`Col R`).
    - **Master Google Sheet Target:** `"Postdoctoral Positions Tracker"` — ID: `1Q7OKEO6kS4dGRxl9Z0EypJsHq_7NhgHd_aak6cyFac8`.

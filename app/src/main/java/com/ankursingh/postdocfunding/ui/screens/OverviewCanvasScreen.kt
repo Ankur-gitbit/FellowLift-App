@@ -71,7 +71,10 @@ import com.ankursingh.postdocfunding.data.FundingProgram
 import com.ankursingh.postdocfunding.data.HouseholdMode
 import com.ankursingh.postdocfunding.data.ProgramRecommendation
 import com.ankursingh.postdocfunding.data.ProgramTrackerRecord
+import com.ankursingh.postdocfunding.data.TrackedPosition
 import com.ankursingh.postdocfunding.data.UserProfile
+import com.ankursingh.postdocfunding.ui.components.CanvasOpportunitiesCard
+import com.ankursingh.postdocfunding.ui.components.CanvasOutdatedAppliedCard
 import com.ankursingh.postdocfunding.ui.components.FinanceBarRow
 import com.ankursingh.postdocfunding.ui.components.FinanceComparisonChart
 import com.ankursingh.postdocfunding.ui.components.GanttChartCanvas
@@ -87,6 +90,10 @@ fun OverviewCanvasScreen(
     dataset: FundingDataset,
     activeProfile: UserProfile,
     degreeFilter: DegreeFilter,
+    trackedPositions: List<TrackedPosition>,
+    canvasEnabledTracks: Set<String>,
+    lastLiveCheckLabel: String,
+    isLiveChecking: Boolean,
     displaySettings: DisplaySettings,
     customLanguages: List<CustomLanguagePack>,
     effectiveFxToInr: Map<String, Double>,
@@ -98,6 +105,12 @@ fun OverviewCanvasScreen(
     computeFinancials: (FundingProgram) -> ComputedProgramFinancials,
     trackerFor: (String) -> ProgramTrackerRecord,
     onChangeDegreeFilter: (DegreeFilter) -> Unit,
+    onToggleCanvasTrack: (String) -> Unit,
+    onSetAllCanvasTracks: (Boolean) -> Unit,
+    onTogglePositionBookmark: (String) -> Unit,
+    onDeletePosition: (String) -> Unit,
+    onLiveCheckNow: () -> Unit,
+    onOpenPositionsTracker: () -> Unit,
     onOpenProfiles: () -> Unit,
     onOpenWizard: (forNewUser: Boolean) -> Unit,
     onOpenLabs: (countryCode: String) -> Unit,
@@ -298,13 +311,22 @@ fun OverviewCanvasScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Text(
-                    "Switch / CV",
-                    color = ScientificColors.Emerald,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { onOpenProfiles() },
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (isLiveChecking) "Checking…" else "↻ Live Check",
+                        color = ScientificColors.Cyan,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable(enabled = !isLiveChecking) { onLiveCheckNow() },
+                    )
+                    Text(
+                        "Switch / CV",
+                        color = ScientificColors.Emerald,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { onOpenProfiles() },
+                    )
+                }
             }
             Text(
                 activeProfile.cvSnippet.ifBlank { "Upload a CV/Resume to automatically scan research interests & score PhD/Postdoc calls." },
@@ -523,6 +545,29 @@ fun OverviewCanvasScreen(
                 )
             }
         }
+
+        // Cross-Track Opportunities Snapshot (Postdoc / PhD / Masters / Bachelors / Faculty / Industry / Startups)
+        CanvasOpportunitiesCard(
+            profile = activeProfile,
+            positions = trackedPositions,
+            enabledTracks = canvasEnabledTracks,
+            onToggleTrack = onToggleCanvasTrack,
+            onSetAllTracks = onSetAllCanvasTracks,
+            onToggleBookmark = onTogglePositionBookmark,
+            onOpenFullTracker = onOpenPositionsTracker,
+        )
+
+        // Applied & Outdated Information Tracker + 1-Tap Live Check
+        CanvasOutdatedAppliedCard(
+            programs = dataset.programs,
+            trackerFor = trackerFor,
+            positions = trackedPositions,
+            lastCheckLabel = lastLiveCheckLabel,
+            isChecking = isLiveChecking,
+            onLiveCheck = onLiveCheckNow,
+            onSelectProgram = onSelectProgram,
+            onDeletePosition = onDeletePosition,
+        )
 
         // Interactive Country Dropdown Selector
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

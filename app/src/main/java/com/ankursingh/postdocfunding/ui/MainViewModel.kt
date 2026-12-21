@@ -25,6 +25,7 @@ import com.ankursingh.postdocfunding.data.FundingRepository
 import com.ankursingh.postdocfunding.data.FxHistoryEntry
 import com.ankursingh.postdocfunding.data.HouseholdMode
 import com.ankursingh.postdocfunding.data.LabsRepository
+import com.ankursingh.postdocfunding.data.OpportunityLevel
 import com.ankursingh.postdocfunding.data.ProfileAuthConfig
 import com.ankursingh.postdocfunding.data.ProgramRecommendation
 import com.ankursingh.postdocfunding.data.ProgramTrackerRecord
@@ -72,6 +73,7 @@ data class MainUiState(
     val dataset: FundingDataset? = null,
     val activeHub: AppHub = AppHub.FUNDING,
     val trackedPositions: List<TrackedPosition> = emptyList(),
+    val canvasEnabledTracks: Set<String> = OpportunityLevel.defaultEnabledSet(),
     val labs: List<ResearchLab> = emptyList(),
     val displaySettings: DisplaySettings = DisplaySettings(),
     val customLanguages: List<CustomLanguagePack> = emptyList(),
@@ -230,6 +232,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 activeProfile = active,
                 customPrograms = customs,
                 trackedPositions = prefs.loadTrackedPositions(active.id),
+                canvasEnabledTracks = prefs.loadCanvasEnabledTracks(active.id),
                 degreeFilter = active.degreeTarget,
                 trackers = prefs.loadTrackers(active.id),
                 householdMode = prefs.loadHouseholdMode(active.id),
@@ -631,6 +634,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(index: Int) {
         _uiState.update { it.copy(selectedTabIndex = index) }
+    }
+
+    fun toggleCanvasTrack(trackLabel: String) {
+        val cur = _uiState.value.canvasEnabledTracks
+        val next = if (trackLabel in cur) cur - trackLabel else cur + trackLabel
+        prefs.saveCanvasEnabledTracks(_uiState.value.activeProfile.id, next)
+        _uiState.update { it.copy(canvasEnabledTracks = next) }
+    }
+
+    fun setAllCanvasTracks(enableAll: Boolean) {
+        val next = if (enableAll) OpportunityLevel.defaultEnabledSet() else emptySet()
+        prefs.saveCanvasEnabledTracks(_uiState.value.activeProfile.id, next)
+        _uiState.update { it.copy(canvasEnabledTracks = next) }
     }
 
     fun selectHub(hub: AppHub) {

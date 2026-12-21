@@ -613,6 +613,11 @@ object PositionSourceImporter {
     private fun detectLevel(text: String): String {
         val low = text.lowercase()
         return when {
+            low.contains("startup") || low.contains("spinout") || low.contains("founding scientist") ||
+                low.contains("seed stage") || low.contains("series a") || low.contains("wellfound") -> "Startups"
+            low.contains("pharma") || low.contains("biotech") || low.contains("novartis") ||
+                low.contains("roche") || low.contains("pfizer") || low.contains("biontech") ||
+                low.contains("illumina") || low.contains("senior scientist") || low.contains("r&d scientist") -> "Industry"
             low.contains("assistant professor") || low.contains("associate professor") ||
                 low.contains("tenure") || low.contains("group leader") ||
                 low.contains("principal investigator") || low.contains("faculty position") ||
@@ -626,6 +631,8 @@ object PositionSourceImporter {
     }
 
     private fun normalizeLevel(raw: String): String = when {
+        raw.contains("start", true) || raw.contains("spin", true) -> "Startups"
+        raw.contains("ind", true) || raw.contains("pharma", true) || raw.contains("bio", true) -> "Industry"
         raw.contains("fac", true) || raw.contains("prof", true) || raw.contains("pi", true) || raw.contains("group leader", true) || raw.contains("tenure", true) -> "Faculty"
         raw.contains("phd", true) || raw.contains("doc", true) -> "PhD"
         raw.contains("msc", true) || raw.contains("master", true) -> "Masters"
