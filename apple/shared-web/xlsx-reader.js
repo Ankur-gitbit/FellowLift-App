@@ -158,7 +158,10 @@
       const netLocal = parseNumber(pickField(r, [/net.*local/, /monthly\s*net\s*local/]));
       const skills = pickField(r, [/skill/, /keyword/, /match/, /req/]) || dom;
       const deadline = pickField(r, [/deadline/, /due/, /closing/, /date/]) || "Rolling";
-      const link = pickField(r, [/application\s*link/, /url/, /link/, /portal/, /apply/]) || "https://euraxess.ec.europa.eu";
+      const link = pickField(r, [/application\s*link/, /apply\s*url/, /apply\s*link/, /^url$/, /^link$/, /portal/, /apply/]) || "https://euraxess.ec.europa.eu";
+      const labUrl = pickField(r, [/lab\s*website/, /lab\s*url/, /lab\s*site/, /group\s*website/, /website/]) || "";
+      const instUrl = pickField(r, [/institute\s*website/, /institute\s*url/, /university\s*url/, /university\s*website/, /institution\s*url/, /org\s*url/]) || "";
+      const email = pickField(r, [/email/, /e-mail/, /contact\s*mail/]) || "";
       const status = pickField(r, [/status/, /stage/]) || "Discovered";
       const disc = pickField(r, [/discovered/]) || today;
       const lvlRaw = pickField(r, [/level/, /track/, /degree/]).toLowerCase();
@@ -196,6 +199,9 @@
         matchingSkills: skills,
         applicationDeadline: deadline,
         applicationLink: link,
+        labWebsite: labUrl,
+        instituteWebsite: instUrl,
+        contactEmail: email,
         applicationStatus: status,
         coverLetterUrlOrPath: pickField(r, [/cover\s*letter/]),
         driveFolderUrlOrPath: pickField(r, [/drive\s*folder/]),

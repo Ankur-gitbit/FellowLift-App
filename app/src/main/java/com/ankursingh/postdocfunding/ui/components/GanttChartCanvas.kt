@@ -79,7 +79,7 @@ fun GanttChartCanvas(
         return
     }
 
-    // Build month ticks
+    // Build month ticks starting on the 1st of startWindow's month so header aligns with gridlines!
     val monthTicks = buildList {
         var cur = startWindow.withDayOfMonth(1).plusMonths(1)
         while (!cur.isAfter(endWindow)) {
@@ -154,13 +154,13 @@ fun GanttChartCanvas(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "${p.countryCode} • ${Formatters.countdownBadge(p.daysToDeadline)}",
+                                text = "${p.deadlineDate ?: "Rolling"} • ${Formatters.countdownBadge(p.daysToDeadline)}",
                                 color = when {
                                     p.daysToDeadline != null && p.daysToDeadline in 0..45 -> ScientificColors.Coral
                                     p.status == "Open Now" -> ScientificColors.Emerald
                                     else -> ScientificColors.TextMuted
                                 },
-                                fontSize = 9.5.sp,
+                                fontSize = 9.sp,
                                 lineHeight = 12.sp,
                                 fontFamily = FontFamily.Monospace,
                                 maxLines = 1,
@@ -176,33 +176,49 @@ fun GanttChartCanvas(
                     .weight(1f)
                     .horizontalScroll(chartScroll),
             ) {
-                // Top month labels axis (clearly visible right above row 1!)
-                Row(
+                // Top month labels axis aligned to exact day offsets + TODAY pill
+                Box(
                     modifier = Modifier
                         .width(chartWidthDp)
-                        .height(30.dp)
+                        .height(34.dp)
                         .background(ScientificColors.BgCard),
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val slotDp = chartWidthDp / monthTicks.size.coerceAtLeast(1)
-                    monthTicks.forEach { tick ->
-                        Box(
-                            modifier = Modifier
-                                .width(slotDp)
-                                .height(30.dp)
-                                .border(0.5.dp, ScientificColors.BorderBright.copy(alpha = 0.6f))
-                                .padding(horizontal = 4.dp),
-                            contentAlignment = Alignment.CenterStart,
-                        ) {
-                            Text(
-                                text = Formatters.formatMonthYear(tick),
-                                color = ScientificColors.TextSecondary,
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                maxLines = 1,
-                            )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(34.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        var cursor = startWindow
+                        monthTicks.forEach { tick ->
+                            val daysInSeg = ChronoUnit.DAYS.between(cursor, tick).coerceAtLeast(1)
+                            val frac = daysInSeg.toFloat() / totalDays.toFloat()
+                            Box(
+                                modifier = Modifier
+                                    .width(chartWidthDp * frac)
+                                    .height(34.dp)
+                                    .border(0.5.dp, ScientificColors.BorderBright.copy(alpha = 0.5f))
+                                    .padding(horizontal = 3.dp),
+                                contentAlignment = Alignment.BottomStart,
+                            ) {
+                                Text(
+                                    text = Formatters.formatMonthYear(tick),
+                                    color = ScientificColors.TextSecondary,
+                                    fontSize = 8.5.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                            }
+                            cursor = tick
                         }
                     }
+                    Text(
+                        "▼ TODAY ${refDate.toString().substring(5)}",
+                        color = ScientificColors.Amber,
+                        fontSize = 7.5.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 6.dp, top = 2.dp),
+                    )
                 }
 
                 // Month labels overlaid neatly via Row

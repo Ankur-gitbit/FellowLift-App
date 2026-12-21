@@ -61,6 +61,8 @@
       for (let j = i; j < labs.length; j++) {
         const b = labs[j];
         if (b.countryCode !== a.countryCode) continue;
+        const isSameLab = a.id === b.id || (a.piName || "").toLowerCase() === (b.piName || "").toLowerCase();
+        if (cfg.allowSameLab === false && isSameLab) continue;
         const distKm = haversineKm(a.lat, a.lon, b.lat, b.lon);
         const sameCity = distKm <= 15 || (a.city || "").toLowerCase() === (b.city || "").toLowerCase();
         if (cfg.sameCityOnly && !sameCity) continue;
@@ -633,34 +635,68 @@
   }
 
   function renderImportModal(root, ctx) {
-    const { LEVELS, defaultLevel, onImportPositions, onImportJson, onToast, onClose } = ctx;
+    const { LEVELS, defaultLevel, initialFile, onImportPositions, onImportJson, onToast, onClose } = ctx;
     let parsedPos = [];
     let targetLevel = defaultLevel || "Postdoc";
-    let statusMsg = "Upload an .xlsx, .csv, .tsv, or .json sheet — or paste rows / Google Sheet link below.";
+    let statusMsg = "Drag & drop an .xlsx, .csv, .tsv, or .json file here — or paste rows / Google Sheet URL below.";
+
+    async function handleFileObject(f) {
+      if (!f) return;
+      const name = (f.name || "").toLowerCase();
+      try {
+        if (name.endsWith(".json")) {
+          const parsed = JSON.parse(await f.text());
+          if (Array.isArray(parsed)) {
+            parsedPos = window.FellowLiftImport.rowsToPositions(parsed, targetLevel, new Date().toISOString().slice(0, 10));
+            statusMsg = `Parsed ${parsedPos.length} entry(s) from ${f.name}.`;
+          } else {
+            onImportJson(parsed);
+            onToast(`Merged library backup ${f.name}!`);
+            onClose();
+            return;
+          }
+        } else if (name.endsWith(".xlsx")) {
+          const rows = await window.FellowLiftImport.parseXlsx(await f.arrayBuffer());
+          parsedPos = window.FellowLiftImport.rowsToPositions(rows, targetLevel, new Date().toISOString().slice(0, 10));
+          statusMsg = `Parsed ${parsedPos.length} row(s) from Excel ${f.name}.`;
+        } else {
+          const rows = window.FellowLiftImport.parseDelimited(await f.text());
+          parsedPos = window.FellowLiftImport.rowsToPositions(rows, targetLevel, new Date().toISOString().slice(0, 10));
+          statusMsg = `Parsed ${parsedPos.length} row(s) from ${f.name}.`;
+        }
+      } catch (err) {
+        parsedPos = [];
+        statusMsg = "Import error: " + (err?.message || "Could not parse file.");
+      }
+      draw();
+    }
 
     function draw() {
       root.classList.remove("hidden");
       root.innerHTML = `<div class="modal">
         <div class="row-sb"><h3 style="margin:0;">📥 Import Job Sheets & Libraries</h3><button class="ibtn" id="imClose">✕</button></div>
-        <div class="card" style="background:var(--elev);margin-top:9px;display:grid;gap:8px;">
-          <div class="row-sb">
-            <span style="font-size:10.5px;font-weight:700;">Fallback Track Level:</span>
-            <select id="imLvl">${LEVELS.map((l) => `<option ${l===targetLevel?"selected":""}>${l}</option>`).join("")}</select>
+        <div id="imDrop" class="dropzone" style="margin-top:9px;">
+          <div style="font-size:20px;">📎</div>
+          <div style="font-size:11.5px;font-weight:800;color:var(--cyan);">Drag &amp; Drop .xlsx, .csv, .tsv, or .json here</div>
+          <div style="font-size:9.5px;color:var(--tx2);margin:3px 0 8px;">Works directly on MacBook, Windows, Linux &amp; iPad</div>
+          <div class="row" style="justify-content:center;">
+            <span style="font-size:10px;color:var(--tx3);">Track:</span>
+            <select id="imLvl" style="font-size:10.5px;padding:4px 7px;">${LEVELS.map((l) => `<option ${l===targetLevel?"selected":""}>${l}</option>`).join("")}</select>
+            <label class="btn em" style="cursor:pointer;padding:6px 12px;">📂 Browse File<input type="file" id="imFile" accept=".xlsx,.csv,.tsv,.txt,.json" style="display:none;"/></label>
           </div>
-          <label class="btn em" style="justify-content:center;cursor:pointer;">📂 Choose .xlsx / .csv / .tsv / .json File<input type="file" id="imFile" accept=".xlsx,.csv,.tsv,.txt,.json" style="display:none;"/></label>
         </div>
 
         <div class="card" style="background:var(--elev);margin-top:9px;display:grid;gap:7px;">
-          <div style="font-size:10.5px;font-weight:800;color:var(--cyan);">Import from Google Sheet URL (Public CSV)</div>
+          <div style="font-size:10.5px;font-weight:800;color:var(--cyan);">Fetch Directly from Google Sheet URL (Public CSV)</div>
           <div class="row">
             <input id="imUrl" placeholder="https://docs.google.com/spreadsheets/d/..." style="flex:1;min-width:160px;" />
-            <button class="btn out" id="imFetch">Fetch</button>
+            <button class="btn" id="imFetch">Fetch Sheet</button>
           </div>
         </div>
 
         <div class="card" style="background:var(--elev);margin-top:9px;display:grid;gap:7px;">
           <div style="font-size:10.5px;font-weight:800;color:var(--amb);">Or Paste CSV / TSV Rows (with header row)</div>
-          <textarea id="imPaste" placeholder="Position Title,Institution,PI / Lab,Location,Salary,Deadline,Link" style="width:100%;height:76px;"></textarea>
+          <textarea id="imPaste" placeholder="Position Title,Institution,PI / Lab,Location,Salary,Deadline,Lab Website,Institute Website,Link" style="width:100%;height:70px;"></textarea>
           <button class="btn out" id="imParsePaste">Parse Pasted Text</button>
         </div>
 
@@ -676,37 +712,11 @@
 
       root.querySelector("#imClose").onclick = onClose;
       root.querySelector("#imLvl").onchange = (e) => { targetLevel = e.target.value; };
-      root.querySelector("#imFile").onchange = async (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const name = f.name.toLowerCase();
-        try {
-          if (name.endsWith(".json")) {
-            const parsed = JSON.parse(await f.text());
-            if (Array.isArray(parsed)) {
-              parsedPos = window.FellowLiftImport.rowsToPositions(parsed, targetLevel, new Date().toISOString().slice(0, 10));
-              statusMsg = `Parsed ${parsedPos.length} entry(s) from ${f.name}.`;
-            } else {
-              onImportJson(parsed);
-              onToast(`Merged library backup ${f.name}!`);
-              onClose();
-              return;
-            }
-          } else if (name.endsWith(".xlsx")) {
-            const rows = await window.FellowLiftImport.parseXlsx(await f.arrayBuffer());
-            parsedPos = window.FellowLiftImport.rowsToPositions(rows, targetLevel, new Date().toISOString().slice(0, 10));
-            statusMsg = `Parsed ${parsedPos.length} row(s) from Excel ${f.name}.`;
-          } else {
-            const rows = window.FellowLiftImport.parseDelimited(await f.text());
-            parsedPos = window.FellowLiftImport.rowsToPositions(rows, targetLevel, new Date().toISOString().slice(0, 10));
-            statusMsg = `Parsed ${parsedPos.length} row(s) from ${f.name}.`;
-          }
-        } catch (err) {
-          parsedPos = [];
-          statusMsg = "Import error: " + (err?.message || "Could not parse file.");
-        }
-        draw();
-      };
+      root.querySelector("#imFile").onchange = (e) => handleFileObject(e.target.files?.[0]);
+      const dz = root.querySelector("#imDrop");
+      dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag-on"); };
+      dz.ondragleave = () => dz.classList.remove("drag-on");
+      dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("drag-on"); handleFileObject(e.dataTransfer?.files?.[0]); };
       root.querySelector("#imFetch").onclick = async () => {
         let u = root.querySelector("#imUrl").value.trim();
         if (!u) return onToast("Paste a Google Sheet or CSV URL first.");
@@ -721,7 +731,7 @@
           statusMsg = `Fetched ${parsedPos.length} row(s) from Google Sheet URL!`;
         } catch (err) {
           parsedPos = [];
-          statusMsg = "Could not fetch URL (CORS or private sheet): " + (err?.message || "error") + ". Download as CSV/XLSX and choose file above.";
+          statusMsg = "Could not fetch URL (CORS or private sheet): " + (err?.message || "error") + ". Download as CSV/XLSX and drop it above.";
         }
         draw();
       };
@@ -739,6 +749,7 @@
       };
     }
     draw();
+    if (initialFile) handleFileObject(initialFile);
   }
 
   function renderDetailModal(root, ctx) {

@@ -1,7 +1,7 @@
 /* FellowLift v1.29.0 (draft-29) — Lab Recommendations, Interactive Network Map & GitHub Auto-Updater */
 (function () {
-  const CURRENT_VERSION = "1.30.0";
-  const CURRENT_DRAFT = "draft-30";
+  const CURRENT_VERSION = "1.31.0";
+  const CURRENT_DRAFT = "draft-31";
   const DEFAULT_REPO = "Ankur-gitbit/FellowLift-App";
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -577,10 +577,40 @@
     draw();
   }
 
+  function positionLinksFor(pos, labs) {
+    const cleanPi = String(pos.piOrLab || "").replace(/Prof\.\s*Dr\.\s*|Prof\.\s*|Dr\.\s*/gi, "").split("/")[0].trim();
+    const inst = String(pos.institution || "").trim();
+    const loc = String(pos.location || "").trim();
+    // Try matching curated lab directory for verified URLs & email!
+    const matchedLab = (labs || []).find((l) =>
+      (cleanPi && cleanPi.length >= 4 && (l.piName || "").toLowerCase().includes(cleanPi.toLowerCase().split(" ").pop())) ||
+      (inst && inst.length >= 4 && (l.institution || "").toLowerCase().includes(inst.toLowerCase().split(" ")[0]))
+    );
+    const qLab = encodeURIComponent(`${cleanPi} ${inst} lab website`.trim());
+    const qInst = encodeURIComponent(`${inst} official website`.trim());
+    const qFull = encodeURIComponent(`${cleanPi} ${inst}`.trim());
+    const qPi = encodeURIComponent(cleanPi || inst || pos.positionTitle || "");
+    const qLoc = encodeURIComponent(`${inst} ${loc}`.trim());
+    return {
+      email: pos.contactEmail || matchedLab?.email || "",
+      applyUrl: pos.applicationLink || "",
+      labUrl: pos.labWebsite || matchedLab?.websiteUrl || `https://www.google.com/search?q=${qLab}`,
+      labIsSearch: !(pos.labWebsite || matchedLab?.websiteUrl),
+      instUrl: pos.instituteWebsite || matchedLab?.instituteUrl || `https://www.google.com/search?q=${qInst}`,
+      instIsSearch: !(pos.instituteWebsite || matchedLab?.instituteUrl),
+      gMaps: matchedLab ? `https://maps.google.com/?q=${matchedLab.lat},${matchedLab.lon}` : `https://maps.google.com/?q=${qLoc}`,
+      scholar: `https://scholar.google.com/scholar?q=${qFull}`,
+      pubmed: `https://pubmed.ncbi.nlm.nih.gov/?term=${qPi}`,
+      orcid: `https://orcid.org/orcid-search/search?searchQuery=${qPi}`,
+      linkedin: `https://www.linkedin.com/search/results/people/?keywords=${qFull}`,
+      xSearch: `https://x.com/search?q=${qPi}`,
+    };
+  }
+
   window.FLV129 = {
     CURRENT_VERSION, CURRENT_DRAFT, DEFAULT_REPO,
     compareVersions, isPortableProgram, scoreLabsForProgram,
-    labLinksFor, renderLabInfoBlock,
+    labLinksFor, positionLinksFor, renderLabInfoBlock,
     renderLabRecommendationsModal, renderInteractiveNetworkModal,
     checkGithubUpdates, renderSettingsModal,
   };

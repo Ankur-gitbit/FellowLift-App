@@ -10,23 +10,32 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="./icon-192.png" />
-<title>FellowLift v1.30.0 (draft-30) — Android, iPhone, MacBook & Windows</title>
+<title>FellowLift v1.31.0 (draft-31) — Android, iPhone, MacBook & Windows</title>
 <style>
+/* Soft Pastel Design Language — calm slate-midnight dark & airy porcelain light */
 :root{
-  --bg:#070B14; --elev:#0E1525; --card:#131C30; --hdr:#1B2640; --bdr:#243350;
-  --tx:#EDF2F9; --tx2:#A2B2CB; --tx3:#6E819F;
-  --cyan:#22D3EE; --cyan-d:#0E3440; --em:#34D399; --em-d:#0E3629;
-  --amb:#FBBF24; --amb-d:#382A0D; --cor:#FB7185; --cor-d:#3F1722;
-  --vio:#A78BFA; --vio-d:#2A1E47; --gold:#E8C15A; --navy:#0B1930;
+  --bg:#0E1320; --elev:#151B2C; --card:#1B2235; --hdr:#232C44; --bdr:#2F3B58;
+  --tx:#EEF1F8; --tx2:#B0BBD1; --tx3:#7F8CA8;
+  --cyan:#8AD8F5; --cyan-d:#1A3544; --em:#93E2C5; --em-d:#17362D;
+  --amb:#F6DC96; --amb-d:#38301B; --cor:#F4A7BA; --cor-d:#3E222E;
+  --vio:#C8B8F8; --vio-d:#2A2444; --gold:#F2D492; --navy:#15223B;
   --fs:13px;
 }
 body.light{
-  --bg:#F4F6FA; --elev:#FFFFFF; --card:#FFFFFF; --hdr:#E9EEF5; --bdr:#D0DAE6;
-  --tx:#0B1930; --tx2:#44556E; --tx3:#6C7E96;
-  --cyan:#0284C7; --cyan-d:#E0F2FE; --em:#059669; --em-d:#D1FAE5;
-  --amb:#B45309; --amb-d:#FEF3C7; --cor:#E11D48; --cor-d:#FFE4E6;
-  --vio:#6D28D9; --vio-d:#EDE9FE;
+  --bg:#F6F8FC; --elev:#FFFFFF; --card:#FBFBFD; --hdr:#ECEFF7; --bdr:#D8DFEC;
+  --tx:#1C2538; --tx2:#4A5670; --tx3:#738099;
+  --cyan:#2B82A8; --cyan-d:#E3F4FB; --em:#2A8F6B; --em-d:#E1F6EE;
+  --amb:#A87A1E; --amb-d:#FCF4DD; --cor:#B84D6B; --cor-d:#FCE8EE;
+  --vio:#6A50B5; --vio-d:#F0ECFC;
 }
+.dropzone{border:1.5px dashed var(--cyan);border-radius:12px;padding:14px 12px;text-align:center;background:rgba(138,216,245,.07);transition:background .15s,border-color .15s;}
+.dropzone.drag-on{background:rgba(147,226,197,.22);border-color:var(--em);}
+.drop-overlay{position:fixed;inset:0;z-index:95;background:rgba(14,19,32,.84);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;}
+.drop-overlay-box{border:2.5px dashed var(--em);border-radius:20px;padding:36px 28px;text-align:center;background:var(--elev);color:var(--tx);max-width:440px;}
+.pencil-btn{border-radius:999px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--bdr);background:transparent;color:var(--tx3);transition:all .15s ease;}
+.pencil-btn.applied{background:var(--em);color:#0D241C;border-color:var(--em);box-shadow:0 2px 8px rgba(147,226,197,.35);}
+.gantt-axis{display:grid;grid-template-columns:126px 1fr;gap:6px;align-items:end;padding-bottom:4px;border-bottom:1px solid var(--bdr);margin-bottom:2px;}
+.gantt-months{position:relative;height:18px;display:flex;justify-content:space-between;font-size:8.5px;font-weight:800;color:var(--tx3);font-family:"SF Mono",ui-monospace,Menlo,monospace;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;font-size:var(--fs);overflow:hidden;}
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
@@ -133,8 +142,8 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     <div class="brand">
       <img src="./icon-192.png" alt="FellowLift" />
       <div style="min-width:0;">
-        <div class="brand-t">FellowLift <span class="badge">v1.30.0</span></div>
-        <div class="sub" id="hdrSub">Cross-Platform • draft-30</div>
+        <div class="brand-t">FellowLift <span class="badge">v1.31.0</span></div>
+        <div class="sub" id="hdrSub">Pastel Edition • draft-31</div>
       </div>
     </div>
     <div class="hdr-actions">
@@ -159,6 +168,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
 <button class="fab-menu" id="fabMenu" title="All Menu Options">☰ Menu</button>
 <button class="fab" id="fabLiveCheck">🔄 Live Check</button>
 <div id="modalRoot" class="modal-bg hidden"></div>
+<div id="dropOverlay" class="drop-overlay hidden"><div class="drop-overlay-box"><div style="font-size:36px;">📥</div><div style="font-size:17px;font-weight:800;color:var(--em);margin-top:8px;">Drop File to Upload</div><div style="font-size:11.5px;color:var(--tx2);margin-top:4px;">Accepts .xlsx, .csv, .tsv, or .json sheets &amp; backups</div></div></div>
 <div id="toast" class="toast hidden"></div>
 
 <script src="./app-data.js"></script>
@@ -214,7 +224,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     couples: {
       partnerA: { level: "Postdoc", domains: "Mechanobiology, DNA Nanotech, Cell Biology", skills: "Confocal Microscopy, BioAFM, Hydrogels" },
       partnerB: { level: "PhD", domains: "Cancer Biology, Organoids, Biophysics", skills: "Cell Culture, qPCR, Imaging" },
-      maxDistanceKm: 60, sameCityOnly: false, incomeBiasPct: 50, sortBy: "Joint Score",
+      maxDistanceKm: 60, sameCityOnly: false, allowSameLab: true, incomeBiasPct: 50, sortBy: "Joint Score",
     },
   });
 
@@ -355,12 +365,14 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
 
   function renderPositionExpandedHtml(p){
     const d = daysUntil(p.applicationDeadline);
+    const lk = X.positionLinksFor(p, V.labs || []);
     return `<div class="exp-panel">
       <div class="kv"><span>Level / Track</span><span>${esc(p.level)}</span></div>
       <div class="kv"><span>PI / Lab Group</span><span>${esc(p.piOrLab||"—")}</span></div>
       <div class="kv"><span>Institution</span><span>${esc(p.institution||"—")}</span></div>
       <div class="kv"><span>Location</span><span>${esc(p.location||"—")}</span></div>
       <div class="kv"><span>Source Platform</span><span>${esc(p.sourcePlatform||"—")}</span></div>
+      ${lk.email ? `<div class="kv" style="align-items:center;"><span>Email</span><span style="display:flex;gap:4px;align-items:center;"><a href="mailto:${esc(lk.email)}" style="color:var(--cyan);text-decoration:none;font-size:9.5px;" class="mono">${esc(lk.email)}</a><button class="chip on" data-copy-email="${esc(lk.email)}" style="padding:0 5px;font-size:8px;">Copy</button></span></div>` : ""}
       <div class="kv"><span>Stated Gross Salary</span><span class="mono">${esc(p.statedGrossSalary||"TBD")}</span></div>
       <div class="kv"><span>Tax / Deductions %</span><span class="mono">${Number(p.taxDeductionPct||0).toFixed(1)}%</span></div>
       <div class="kv"><span>Monthly Net Local</span><span class="mono">${esc((p.currencySymbol||"")+Math.round(p.monthlyNetLocal||0).toLocaleString("en-US"))}/mo</span></div>
@@ -369,7 +381,19 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       <div class="kv"><span>Matching Skills</span><span>${esc(p.matchingSkills||"—")}</span></div>
       <div class="kv"><span>Deadline</span><span class="mono" style="color:${isPast(p.applicationDeadline)?"var(--cor)":"var(--amb)"};">${esc(p.applicationDeadline||"Rolling")}${d!==null?` (${d}d)`:""}</span></div>
       <div class="kv"><span>Discovered / Inc.</span><span class="mono">${esc(p.dateDiscovered||TODAY)} / ${esc(p.dateIncorporated||TODAY)}</span></div>
-      <div class="row-sb" style="margin-top:3px;">
+      <div style="font-size:8.5px;font-weight:800;color:var(--cyan);margin-top:3px;">LAB, INSTITUTE &amp; DISCOVERY LINKS</div>
+      <div class="row" style="gap:4px;">
+        ${lk.applyUrl ? `<a class="chip em" href="${esc(lk.applyUrl)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">Listing ↗</a>` : ""}
+        <a class="chip on" href="${esc(lk.labUrl)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">${lk.labIsSearch ? "Find Lab ↗" : "Lab Site ↗"}</a>
+        <a class="chip" href="${esc(lk.instUrl)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">${lk.instIsSearch ? "Find Institute ↗" : "Institute ↗"}</a>
+        <a class="chip" href="${esc(lk.gMaps)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">Maps ↗</a>
+        <a class="chip" href="${esc(lk.scholar)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">Scholar ↗</a>
+        <a class="chip" href="${esc(lk.pubmed)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">PubMed ↗</a>
+        <a class="chip" href="${esc(lk.orcid)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">ORCID ↗</a>
+        <a class="chip" href="${esc(lk.linkedin)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">LinkedIn ↗</a>
+        <a class="chip" href="${esc(lk.xSearch)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">X ↗</a>
+      </div>
+      <div class="row-sb" style="margin-top:4px;">
         <span style="font-size:9.5px;font-weight:700;color:var(--tx3);">Status:</span>
         <select data-pstat="${p.id}" style="padding:4px 7px;font-size:10px;">
           ${STATUS_LIST.map(st=>`<option ${(p.applicationStatus||"Discovered")===st?"selected":""}>${st}</option>`).join("")}
@@ -539,9 +563,9 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       onApplyMerged: (obj) => applyStateObject(obj),
     });
   }
-  function openImport(){
+  function openImport(initialFile){
     F.renderImportModal(document.getElementById("modalRoot"), {
-      LEVELS, defaultLevel: state.posLevel, onToast: toast, onClose: closeModal,
+      LEVELS, defaultLevel: state.posLevel, initialFile: initialFile || null, onToast: toast, onClose: closeModal,
       onImportJson: (obj) => { const { merged } = F.mergeStates(state, obj); applyStateObject(merged); },
       onImportPositions: (newList) => {
         let added = 0;
@@ -721,12 +745,48 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       </div>
 
       <div class="card">
-        <button class="coll-hdr" data-coll="gantt"><span class="sec-h" style="margin:0;">Deadline Gantt Timeline Preview (tap bar for details)</span><span>${c.gantt?"▸":"▾"}</span></button>
-        ${!c.gantt ? `<div style="margin-top:7px;">${urgent.slice(0,6).map((p,i) => {
-          const d = Math.max(2, Math.min(120, daysUntil(p.deadlineDate)||30));
-          return `<div class="gantt-row" data-gidx="${i}"><div style="font-size:10px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.name)}</div>
-            <div class="gantt-track"><div class="gantt-bar" style="left:0;width:${Math.min(100,(d/120)*100)}%;background:${d<=45?"var(--cor)":"var(--cyan)"};"></div></div></div>`;
-        }).join("")}</div>` : ""}
+        <button class="coll-hdr" data-coll="gantt"><span class="sec-h" style="margin:0;">Deadline Gantt Timeline (Months &amp; Dates)</span><span>${c.gantt?"▸":"▾"}</span></button>
+        ${!c.gantt ? (() => {
+          const gItems = progsAll.filter(p => { const d = daysUntil(p.deadlineDate); return d !== null && d >= -10 && d <= 180; })
+            .sort((a,b)=>(daysUntil(a.deadlineDate)||999)-(daysUntil(b.deadlineDate)||999)).slice(0,8);
+          const spanDays = 180;
+          const baseDate = new Date(TODAY + "T00:00:00");
+          const months = [];
+          for (let m = 0; m < 6; m++) {
+            const md = new Date(baseDate.getFullYear(), baseDate.getMonth() + m, 1);
+            months.push(md.toLocaleDateString("en-US", { month: "short", year: "2-digit" }));
+          }
+          return `<div style="margin-top:8px;">
+            <div class="gantt-axis">
+              <span style="font-size:8.5px;color:var(--tx3);font-weight:800;">PROGRAM / DATE</span>
+              <div class="gantt-months">${months.map(ml=>`<span>${ml}</span>`).join("")}</div>
+            </div>
+            ${gItems.length ? gItems.map((p,i) => {
+              const d = Math.max(1, Math.min(spanDays, daysUntil(p.deadlineDate)||30));
+              const rawD = daysUntil(p.deadlineDate);
+              const pct = Math.min(100, (d/spanDays)*100);
+              const col = rawD <= 45 ? "var(--cor)" : (rawD <= 90 ? "var(--amb)" : "var(--em)");
+              const shortDt = String(p.deadlineDate||"").slice(5);
+              return `<div class="gantt-row" data-gidx="${i}">
+                <div style="min-width:0;">
+                  <div style="font-size:9.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.name)}</div>
+                  <div class="mono" style="font-size:8px;color:${col};">${esc(p.deadlineDate)} • ${rawD>=0?rawD+"d left":"past"}</div>
+                </div>
+                <div class="gantt-track" style="height:18px;background:repeating-linear-gradient(90deg,var(--elev) 0,var(--elev) calc(16.66% - 1px),var(--bdr) calc(16.66% - 1px),var(--bdr) 16.66%);">
+                  <div style="position:absolute;top:0;bottom:0;left:2%;width:2px;background:var(--gold);opacity:.85;" title="Today (${TODAY})"></div>
+                  <div class="gantt-bar" style="left:2%;top:3px;height:12px;width:${Math.max(4, pct-2)}%;background:${col};"></div>
+                  <span class="mono" style="position:absolute;top:3px;left:${Math.min(72, Math.max(8, pct + 1))}%;font-size:7.5px;font-weight:800;color:var(--tx);">${shortDt}</span>
+                </div>
+              </div>`;
+            }).join("") : `<div style="font-size:10px;color:var(--tx2);padding:8px 0;">No dated deadlines in the next 6 months.</div>`}
+            <div class="row" style="margin-top:5px;font-size:8.5px;color:var(--tx3);">
+              <span><b style="color:var(--gold);">|</b> Today (${TODAY})</span>
+              <span><b style="color:var(--cor);">■</b> ≤45d</span>
+              <span><b style="color:var(--amb);">■</b> 46–90d</span>
+              <span><b style="color:var(--em);">■</b> &gt;90d</span>
+            </div>
+          </div>`;
+        })() : ""}
       </div>
     </div>`;
 
@@ -749,11 +809,14 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       const id = el.dataset.texp; if (expandedTrackPos.has(id)) expandedTrackPos.delete(id); else expandedTrackPos.add(id); render();
     });
     main.querySelectorAll("[data-gidx]").forEach(el => el.onclick = () => {
-      const p = urgent[Number(el.dataset.gidx)]; if (!p) return; const f = progFin(p);
+      const gItems = progsAll.filter(p => { const d = daysUntil(p.deadlineDate); return d !== null && d >= -10 && d <= 180; })
+        .sort((a,b)=>(daysUntil(a.deadlineDate)||999)-(daysUntil(b.deadlineDate)||999)).slice(0,8);
+      const p = gItems[Number(el.dataset.gidx)]; if (!p) return; const f = progFin(p);
       F.renderDetailModal(document.getElementById("modalRoot"), {
-        badge: p.countryName, title: p.name, onClose: closeModal,
+        badge: `${p.countryName} • ${daysUntil(p.deadlineDate)}d`, title: p.name, onClose: closeModal,
         fields: [["Funder", p.funder], ["Net/mo", `${f.netMoLoc} • ${inrL(f.netMoInr)}`], ["PPP-Equiv India", inrL(p.pppEquivIndiaInrMo)], ["Tax %", p.effectiveTaxPct+"%"], ["Deadline", p.deadlineDate||"Rolling"], ["Eligibility", p.eligibilityIndian], ["Domains", (p.domainTags||[]).join(", ")]],
-        actions: `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener" style="text-decoration:none;">Open Portal ↗</a>`,
+        actions: `<button class="btn em" id="gdLabs">🔬 Matching Labs</button><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener" style="text-decoration:none;">Open Portal ↗</a>`,
+        onAfterRender: (r) => { const b = r.querySelector("#gdLabs"); if (b) b.onclick = () => openLabRecsForProg(p); },
       });
     });
     main.querySelectorAll("[data-tk]").forEach(el => el.onclick = () => {
@@ -847,7 +910,9 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       <div class="grid">
         ${filtered.length ? filtered.map(p => {
           const ticked = state.compareKeys.includes("pos_"+p.id), out = isPast(p.applicationDeadline), hasLetter = !!p.coverLetterText, exp = expandedPos.has(p.id);
-          return `<div class="card prog-card ${ticked?"ticked":""}" style="${out?"border-color:rgba(251,113,133,.5);":(exp?"border-color:var(--cyan);":"")}">
+          const isApplied = ["Applied","Interview","Offer"].includes(p.applicationStatus);
+          const lk = X.positionLinksFor(p, V.labs || []);
+          return `<div class="card prog-card ${ticked?"ticked":""}" style="${out?"border-color:rgba(244,167,186,.6);":(exp?"border-color:var(--cyan);":"")}">
             <div class="row-sb expand-tap" data-posexp="${p.id}" style="align-items:flex-start;">
               <div style="display:flex;gap:7px;flex:1;">
                 ${state.compareSelectMode?`<input type="checkbox" class="chk" ${ticked?"checked":""} data-cmp="pos_${p.id}" data-cmpt="${esc(p.positionTitle)}" />`:""}
@@ -856,14 +921,24 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
                   <div style="font-size:10px;color:var(--tx2);">${esc(p.piOrLab)} • ${esc(p.institution)} (${esc(p.location)})</div>
                 </div>
               </div>
-              <div class="row"><button class="chip ${p.bookmarked?"amb":""}" data-pbm="${p.id}">${p.bookmarked?"★":"☆"}</button><button class="chip cor" data-pdel="${p.id}">✕</button></div>
+              <div class="row" style="gap:4px;">
+                <button class="pencil-btn ${isApplied?"applied":""}" data-papp="${p.id}" title="${isApplied?"Applied (tap to unmark)":"Not applied yet (tap to mark Applied)"}">✎ ${isApplied?"Applied":""}</button>
+                <button class="chip ${p.bookmarked?"amb":""}" data-pbm="${p.id}">${p.bookmarked?"★":"☆"}</button>
+                <button class="chip cor" data-pdel="${p.id}">✕</button>
+              </div>
             </div>
             <div class="row" style="justify-content:space-between;background:var(--elev);padding:6px 9px;border-radius:8px;">
               <div><div class="kpi-l">Net/mo INR</div><div class="mono" style="font-weight:800;color:var(--cyan);font-size:10px;">${inrL(p.monthlyNetInr)}</div></div>
-              <div><div class="kpi-l">Status</div><div style="font-weight:700;font-size:10px;color:var(--em);">${esc(p.applicationStatus||"Discovered")}</div></div>
+              <div><div class="kpi-l">Status</div><div style="font-weight:700;font-size:10px;color:${isApplied?"var(--em)":"var(--tx2)"};">${esc(p.applicationStatus||"Discovered")}</div></div>
               <div><div class="kpi-l">Deadline</div><div class="mono" style="font-weight:800;font-size:10px;color:${out?"var(--cor)":"var(--amb)"};">${esc(p.applicationDeadline)}</div></div>
             </div>
-            ${exp ? renderPositionExpandedHtml(p) : `<div style="font-size:9px;color:var(--tx3);">Tap job title above to expand full A–R details, notes & status</div>`}
+            ${exp ? renderPositionExpandedHtml(p) : `<div class="row hscroll" style="flex-wrap:nowrap;gap:4px;">
+              ${lk.email ? `<button class="chip on" data-copy-email="${esc(lk.email)}" style="font-size:8.5px;padding:2px 6px;">✉ Copy Email</button>` : ""}
+              <a class="chip on" href="${esc(lk.labUrl)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;padding:2px 6px;">${lk.labIsSearch?"Lab ↗":"Lab Site ↗"}</a>
+              <a class="chip" href="${esc(lk.instUrl)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;padding:2px 6px;">Institute ↗</a>
+              <a class="chip" href="${esc(lk.gMaps)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;padding:2px 6px;">Map ↗</a>
+              <a class="chip" href="${esc(lk.scholar)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;padding:2px 6px;">Scholar ↗</a>
+            </div>`}
             <div class="row hscroll" style="flex-wrap:nowrap;gap:5px;">
               <button class="chip on" data-clgen="${p.id}">${hasLetter?"Regen Letter":"📝 Gen Cover Letter"}</button>
               ${hasLetter?`<button class="chip em" data-clview="${p.id}">View / Edit Letter</button>`:""}
@@ -871,7 +946,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
               <a class="chip" href="${esc(p.applicationLink)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--cyan);">Apply ↗</a>
             </div>
           </div>`;
-        }).join("") : `<div class="card" style="text-align:center;color:var(--tx2);font-size:11px;">No ${state.posLevel} entries yet. Tap <b>📥 Import</b> to load your existing Excel/CSV/Google Sheet, <b>＋ Add</b>, or run <b>🔄 Live Check</b>!</div>`}
+        }).join("") : `<div class="card" style="text-align:center;color:var(--tx2);font-size:11px;">No ${state.posLevel} entries yet. Tap <b>📥 Import</b> or <b>＋ Add</b> (supports Excel, Google Sheet URL &amp; Drag-and-Drop!).</div>`}
       </div>
     </div>`;
 
@@ -888,6 +963,15 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       const id = el.dataset.posexp;
       if (expandedPos.has(id)) expandedPos.delete(id); else { expandedPos.add(id); const p = state.positions.find(x=>x.id===id); if (p) recordVisit({ kind:"Position", id:p.id, title:p.positionTitle, sub:p.institution, level:p.level, tab:"positions" }); }
       render();
+    });
+    main.querySelectorAll("[data-papp]").forEach(el => el.onclick = (e) => {
+      e.stopPropagation();
+      const p = state.positions.find(x=>x.id===el.dataset.papp);
+      if (!p) return;
+      const wasApplied = ["Applied","Interview","Offer"].includes(p.applicationStatus);
+      p.applicationStatus = wasApplied ? "Discovered" : "Applied";
+      save(); render();
+      toast(wasApplied ? "Marked as Not Applied yet" : "✎ Marked as Applied ✓");
     });
     main.querySelectorAll("[data-pbm]").forEach(el => el.onclick = () => { const p = state.positions.find(x=>x.id===el.dataset.pbm); if(p){ p.bookmarked=!p.bookmarked; save(); render(); } });
     main.querySelectorAll("[data-pdel]").forEach(el => el.onclick = () => { state.positions = state.positions.filter(x=>x.id!==el.dataset.pdel); state.compareKeys = state.compareKeys.filter(k=>k!=="pos_"+el.dataset.pdel); save(); render(); toast("Position removed."); });
@@ -915,6 +999,13 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
             <input id="cpBSkl" value="${esc(cfg.partnerB.skills)}" placeholder="Skills…" style="width:100%;margin-top:4px;" />
           </div>
           <div class="row">${[15,40,80,150,500].map(d=>`<button class="chip ${cfg.maxDistanceKm===d?"on":""}" data-cpkm="${d}">${d===500?"Any":"≤"+d+"km"}</button>`).join("")}<button class="chip ${cfg.sameCityOnly?"amb":""}" id="cpSame">Same City</button></div>
+          <label class="row-sb" style="background:var(--elev);padding:7px 10px;border-radius:9px;border:1px solid var(--bdr);cursor:pointer;">
+            <div>
+              <div style="font-size:10.5px;font-weight:800;color:var(--tx);">Allow Same Lab / PI</div>
+              <div style="font-size:8.5px;color:var(--tx3);">${cfg.allowSameLab!==false ? "ON — both can work in the same lab/PI" : "OFF — matched only to different labs/PIs"}</div>
+            </div>
+            <input type="checkbox" class="chk" id="cpSameLab" ${cfg.allowSameLab!==false?"checked":""} />
+          </label>
           <div><div class="row-sb" style="font-size:9.5px;color:var(--tx2);"><span>Proximity</span><b style="color:var(--gold);">Bias ${cfg.incomeBiasPct}% Income</b><span>Max Income</span></div><input type="range" id="cpBias" min="0" max="100" value="${cfg.incomeBiasPct}" style="width:100%;accent-color:#E8C15A;" /></div>
         </div>
       </div>
@@ -957,6 +1048,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     document.getElementById("cpBDom").onchange = e => { cfg.partnerB.domains = e.target.value; save(); render(); };
     document.getElementById("cpBSkl").onchange = e => { cfg.partnerB.skills = e.target.value; save(); render(); };
     document.getElementById("cpSame").onclick = () => { cfg.sameCityOnly = !cfg.sameCityOnly; save(); render(); };
+    document.getElementById("cpSameLab").onchange = (e) => { cfg.allowSameLab = e.target.checked; save(); render(); toast(e.target.checked ? "Same Lab / PI allowed" : "Different Labs / PIs only"); };
     document.getElementById("cpBias").onchange = e => { cfg.incomeBiasPct = Number(e.target.value); save(); render(); };
     main.querySelectorAll("[data-cpkm]").forEach(el => el.onclick = () => { cfg.maxDistanceKm = Number(el.dataset.cpkm); save(); render(); });
     main.querySelectorAll("[data-prexp]").forEach(el => el.onclick = () => { const id = el.dataset.prexp; if (expandedPairs.has(id)) expandedPairs.delete(id); else expandedPairs.add(id); render(); });
@@ -968,15 +1060,26 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     root.classList.remove("hidden");
     root.innerHTML = `<div class="modal">
       <div class="row-sb"><h3 style="margin:0;">Add ${state.posLevel} Position</h3><button class="ibtn" id="mClose">✕</button></div>
+      <div class="card" style="background:var(--elev);margin-top:8px;display:grid;gap:6px;padding:9px;">
+        <div style="font-size:9.5px;font-weight:800;color:var(--cyan);">QUICK IMPORT (Google Sheet or Offline Excel / CSV)</div>
+        <div class="row" style="gap:6px;">
+          <button class="btn em" id="npImpExcel" style="flex:1;justify-content:center;font-size:10px;padding:6px 8px;">📄 Offline Excel / CSV</button>
+          <button class="btn on" id="npImpSheet" style="flex:1;justify-content:center;font-size:10px;padding:6px 8px;background:var(--cyan-d);color:var(--cyan);">🔗 Google Sheet URL</button>
+        </div>
+      </div>
       <div class="grid" style="margin-top:9px;gap:7px;">
         <input id="npTitle" placeholder="Position Title *" /><input id="npInst" placeholder="Institution / Company *" />
         <input id="npPi" placeholder="PI / Lab / Team" /><input id="npLoc" placeholder="City, Country" />
         <div class="row"><input id="npSal" type="number" placeholder="Est. Monthly Net INR" style="flex:1;" /><input id="npDl" type="date" value="2027-03-01" style="flex:1;" /></div>
         <input id="npSkills" placeholder="Matching skills / domains" /><input id="npUrl" placeholder="Application URL (https://...)" />
+        <input id="npLabUrl" placeholder="Lab Website (optional)" /><input id="npInstUrl" placeholder="Institute Website (optional)" />
+        <input id="npEmail" placeholder="Contact / PI Email (optional)" />
         <button class="btn em" id="npSave" style="justify-content:center;">Save to ${state.posLevel} Track</button>
       </div>
     </div>`;
     document.getElementById("mClose").onclick = closeModal;
+    document.getElementById("npImpExcel").onclick = () => openImport();
+    document.getElementById("npImpSheet").onclick = () => { openImport(); setTimeout(() => { const u = document.getElementById("imUrl"); if (u) u.focus(); }, 60); };
     document.getElementById("npSave").onclick = () => {
       const t = document.getElementById("npTitle").value.trim(); if (!t) return toast("Title is required.");
       const net = +document.getElementById("npSal").value || 0;
@@ -990,6 +1093,9 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
         matchingSkills:document.getElementById("npSkills").value.trim()||"Mechanobiology",
         applicationDeadline:document.getElementById("npDl").value||"Rolling",
         applicationLink:document.getElementById("npUrl").value.trim()||"https://euraxess.ec.europa.eu",
+        labWebsite:document.getElementById("npLabUrl").value.trim(),
+        instituteWebsite:document.getElementById("npInstUrl").value.trim(),
+        contactEmail:document.getElementById("npEmail").value.trim(),
         applicationStatus:"Discovered", notes:"", bookmarked:false,
       });
       save(); closeModal(); render(); toast("Added to "+state.posLevel+" track!");
@@ -1158,6 +1264,9 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
           <input id="srcUrl" placeholder="https://…" style="flex:1.2;min-width:110px;font-size:10.5px;padding:6px;" />
           <button class="btn" id="srcAdd" style="padding:6px 10px;font-size:10px;">＋ Add</button>
         </div>
+        <div id="srcDrop" class="dropzone" style="margin-top:7px;padding:8px;">
+          <div style="font-size:9.5px;font-weight:700;color:var(--cyan);">📎 Drag &amp; Drop a source file (.xlsx/.csv/.json) here to import</div>
+        </div>
       </div>
 
       <div class="card" style="background:var(--elev);margin-top:9px;">
@@ -1182,6 +1291,12 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       state.sources.push({ id:"src_"+Date.now(), name:nm, url:u||"https://euraxess.ec.europa.eu", kind:"Custom", enabled:true });
       save(); toast("Added source: " + nm); showLiveCheckReport(rep);
     };
+    const srcDz = document.getElementById("srcDrop");
+    if (srcDz) {
+      srcDz.ondragover = (e) => { e.preventDefault(); srcDz.classList.add("drag-on"); };
+      srcDz.ondragleave = () => srcDz.classList.remove("drag-on");
+      srcDz.ondrop = (e) => { e.preventDefault(); srcDz.classList.remove("drag-on"); const f = e.dataTransfer?.files?.[0]; if (f) openImport(f); };
+    }
     root.querySelectorAll("[data-fi]").forEach(el => el.onclick = () => { const it = items[Number(el.dataset.fi)]; if (addFeedItem(it)) { save(); render(); toast("Integrated: "+it.title.slice(0,26)); showLiveCheckReport(rep); } else toast("Already added."); });
     document.getElementById("lrAddPos").onclick = () => { let n=0; items.filter(x=>x.kind==="Position").forEach(it=>{ if(addFeedItem(it)) n++; }); save(); render(); toast(`Added ${n} position(s)!`); showLiveCheckReport(rep); };
     document.getElementById("lrAddFel").onclick = () => { let n=0; items.filter(x=>x.kind==="Fellowship").forEach(it=>{ if(addFeedItem(it)) n++; }); save(); render(); toast(`Added ${n} fellowship(s)!`); showLiveCheckReport(rep); };
@@ -1225,6 +1340,25 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
       toast("Copied email: " + email);
     }
+  });
+
+  // Global Drag-and-Drop onto app window for instant file upload (MacBook / Windows / Linux)
+  const dropOv = document.getElementById("dropOverlay");
+  let dragDepth = 0;
+  window.addEventListener("dragenter", (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+      dragDepth++; dropOv.classList.remove("hidden");
+    }
+  });
+  window.addEventListener("dragover", (e) => { e.preventDefault(); });
+  window.addEventListener("dragleave", () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) dropOv.classList.add("hidden");
+  });
+  window.addEventListener("drop", (e) => {
+    e.preventDefault(); dragDepth = 0; dropOv.classList.add("hidden");
+    const f = e.dataTransfer?.files?.[0];
+    if (f) openImport(f);
   });
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

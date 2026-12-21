@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -180,6 +181,10 @@ fun PositionsTrackerScreen(
                 onAddPosition(lvl, title, inst, pi, city, country, dom, src, cur, gross, tax, sk, dl, url)
                 activeLevel = OpportunityLevel.fromLabel(lvl)
                 showAddDialog = false
+            },
+            onOpenImport = {
+                showAddDialog = false
+                onOpenImport()
             },
             onDismiss = { showAddDialog = false },
         )
@@ -650,7 +655,32 @@ private fun PositionCard(
                 Text(pos.positionTitle, color = ScientificColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text("${pos.piOrLab} • ${pos.institution} (${pos.location})", color = ScientificColors.TextSecondary, fontSize = 10.5.sp)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                val isApplied = pos.applicationStatus in setOf("Applied", "Interview", "Offer")
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (isApplied) ScientificColors.Emerald else androidx.compose.ui.graphics.Color.Transparent)
+                        .border(
+                            1.dp,
+                            if (isApplied) ScientificColors.Emerald else ScientificColors.TextMuted.copy(alpha = 0.55f),
+                            RoundedCornerShape(14.dp),
+                        )
+                        .clickable {
+                            val next = if (isApplied) "Discovered" else "Applied"
+                            onUpdateStatus(next)
+                            onNotify(if (isApplied) "Marked as Not Applied yet" else "✎ Marked as Applied ✓")
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Default.Edit,
+                        contentDescription = if (isApplied) "Applied" else "Not Applied Yet",
+                        tint = if (isApplied) ScientificColors.BgObsidian else ScientificColors.TextMuted,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
                 IconButton(onClick = onToggleBookmark, modifier = Modifier.size(28.dp)) {
                     Icon(
                         if (pos.bookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
@@ -882,6 +912,7 @@ private fun AddTrackedPositionDialog(
         currency: String, grossAnnual: Double, taxPct: Double,
         skills: String, deadline: String, url: String,
     ) -> Unit,
+    onOpenImport: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     var level by remember { mutableStateOf(defaultLevel) }
@@ -912,6 +943,14 @@ private fun AddTrackedPositionDialog(
         ) {
             Text("Add $level Opportunity (A–R)", color = ScientificColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text("Enforces Completeness Rule: all 18 columns (A–R), nested folder & cover letter path auto-populated!", color = ScientificColors.Emerald, fontSize = 10.sp)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = onOpenImport, modifier = Modifier.weight(1f).height(34.dp)) {
+                    Text("📄 Excel / CSV", fontSize = 9.5.sp, fontWeight = FontWeight.Bold, color = ScientificColors.Emerald)
+                }
+                OutlinedButton(onClick = onOpenImport, modifier = Modifier.weight(1f).height(34.dp)) {
+                    Text("🔗 Google Sheet URL", fontSize = 9.5.sp, fontWeight = FontWeight.Bold, color = ScientificColors.Cyan)
+                }
+            }
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 OpportunityLevel.entries.forEach { lv ->

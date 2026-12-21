@@ -32,6 +32,7 @@ data class CouplesConfig(
     ),
     val maxDistanceKm: Int = 60,        // 10..500 km filter
     val sameCityOnly: Boolean = false,
+    val allowSameLab: Boolean = true,   // ON = allow same lab/PI, OFF = different labs/PIs only
     val incomeBiasPct: Int = 50,        // 0 = pure proximity, 100 = pure max net income gain
     val sortBy: String = "Joint Score", // "Joint Score" | "Net Savings" | "Shortest Distance" | "Lowest Tax"
 )
@@ -128,6 +129,8 @@ object CouplesMatcher {
             for (j in labs.indices) {
                 val b = labs[j]
                 if (b.countryCode != a.countryCode) continue
+                val isSameLab = a.id == b.id || a.piName.equals(b.piName, ignoreCase = true)
+                if (!cfg.allowSameLab && isSameLab) continue
                 // Avoid exact reverse duplicates when both partners have identical labs in same country (keep a.id <= b.id unless A/B differ)
                 if (i > j) continue
 

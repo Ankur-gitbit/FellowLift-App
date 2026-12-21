@@ -39,6 +39,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -214,6 +215,31 @@ fun CouplesHubScreen(
                             selected = config.sameCityOnly,
                             onClick = { onUpdateConfig(config.copy(sameCityOnly = !config.sameCityOnly)) },
                             label = { Text("Same City Only", fontSize = 9.5.sp) },
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(ScientificColors.BgCard)
+                            .border(0.75.dp, ScientificColors.Border, RoundedCornerShape(9.dp))
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Allow Same Lab / PI", color = ScientificColors.TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                if (config.allowSameLab) "ON — Person A & B can share the same lab / PI"
+                                else "OFF — matched only to different labs / PIs",
+                                color = ScientificColors.TextMuted,
+                                fontSize = 8.5.sp,
+                            )
+                        }
+                        Switch(
+                            checked = config.allowSameLab,
+                            onCheckedChange = { onUpdateConfig(config.copy(allowSameLab = it)) },
                         )
                     }
 
