@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -77,6 +79,8 @@ fun PositionsTrackerScreen(
     positions: List<TrackedPosition>,
     fxToInr: Map<String, Double>,
     compareKeys: Set<String> = emptySet(),
+    compareSelectMode: Boolean = false,
+    onToggleCompareSelectMode: (() -> Unit)? = null,
     onToggleCompare: ((TrackedPosition) -> Unit)? = null,
     onGenerateCoverLetter: (TrackedPosition) -> Unit,
     onAddPosition: (
@@ -344,6 +348,13 @@ fun PositionsTrackerScreen(
                 ActionChip("➕ Add ${activeLevel.label}", ScientificColors.Emerald, ScientificColors.EmeraldDim) { showAddDialog = true }
                 ActionChip("⏰ Auto-Sync", ScientificColors.Cyan, ScientificColors.CyanDim) { onOpenAutoSync() }
                 ActionChip("📥 Import Data", ScientificColors.Amber, ScientificColors.AmberDim) { onOpenImport() }
+                if (onToggleCompareSelectMode != null) {
+                    ActionChip(
+                        if (compareSelectMode) "☑ Selecting (${compareKeys.size}/10)" else "☑ Compare",
+                        if (compareSelectMode) ScientificColors.Cyan else ScientificColors.Violet,
+                        if (compareSelectMode) ScientificColors.CyanDim else ScientificColors.VioletDim,
+                    ) { onToggleCompareSelectMode() }
+                }
                 ActionChip("📋 Copy A–R TSV", ScientificColors.Cyan, ScientificColors.CyanDim) {
                     val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cb.setPrimaryClip(ClipData.newPlainText("${activeLevel.label} A–R TSV", CoverLetterGenerator.buildSheet1AtoRTsv(filtered)))
@@ -502,6 +513,7 @@ fun PositionsTrackerScreen(
                 profile = profile,
                 context = context,
                 inCompare = "pos_${pos.id}" in compareKeys,
+                showCheckbox = compareSelectMode,
                 onToggleCompare = onToggleCompare?.let { cb -> { cb(pos) } },
                 onGenerateCoverLetter = { onGenerateCoverLetter(pos) },
                 onUpdateStatus = { st -> onUpdateStatus(pos.id, st) },
@@ -536,6 +548,7 @@ private fun PositionCard(
     profile: UserProfile,
     context: Context,
     inCompare: Boolean = false,
+    showCheckbox: Boolean = false,
     onToggleCompare: (() -> Unit)? = null,
     onGenerateCoverLetter: () -> Unit,
     onUpdateStatus: (String) -> Unit,
@@ -589,12 +602,24 @@ private fun PositionCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(ScientificColors.BgCard)
-            .border(1.dp, if (pos.bookmarked) ScientificColors.Amber.copy(alpha = 0.65f) else ScientificColors.Border, RoundedCornerShape(12.dp))
+            .background(if (showCheckbox && inCompare) ScientificColors.CyanDim.copy(alpha = 0.25f) else ScientificColors.BgCard)
+            .border(1.dp, if (inCompare) ScientificColors.Cyan else if (pos.bookmarked) ScientificColors.Amber.copy(alpha = 0.65f) else ScientificColors.Border, RoundedCornerShape(12.dp))
+            .then(if (showCheckbox && onToggleCompare != null) Modifier.clickable { onToggleCompare() } else Modifier)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+            if (showCheckbox && onToggleCompare != null) {
+                Checkbox(
+                    checked = inCompare,
+                    onCheckedChange = { onToggleCompare() },
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = ScientificColors.Cyan,
+                        checkmarkColor = ScientificColors.BgObsidian,
+                    ),
+                    modifier = Modifier.size(28.dp),
+                )
+            }
             Column(modifier = Modifier.weight(1f)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     MiniBadge("Match $matchPct%", ScientificColors.Cyan, ScientificColors.CyanDim)

@@ -1,6 +1,6 @@
 # FellowLift — Academic Fellowship & Grant Tracking (Android + Cross-Platform PWA)
 
-**Current Version / Draft:** `v1.20.0 (draft-20)` • `versionCode 20` • Updated `2026-12-21`  
+**Current Version / Draft:** `v1.21.0 (draft-21)` • `versionCode 21` • Updated `2026-12-21`  
 **Private GitHub Repository:** [`github.com/Ankur-gitbit/FellowLift-App`](https://github.com/Ankur-gitbit/FellowLift-App) • [Releases & Downloads](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) • [Full Release Notes](./RELEASE_NOTES.md)
 
 A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android application** (plus an offline `web-preview/index.html` sharing the exact same verified dataset) tailored specifically to **Ankur Singh's** research profile:
@@ -47,7 +47,7 @@ A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android applicati
    - **GitHub Actions CI/CD:** `.github/workflows/build-and-release.yml` automatically builds & attaches downloadable artifacts and Release assets on every tag (`v*`).
 8. **⚖️ Side-by-Side Compare Matrix (2–10 Items — Fellowships + Open Jobs)**
    - Compare **2 to 10** opportunities simultaneously — freely mixing **Fellowships**, **Postdoc**, **PhD**, **Faculty**, **Industry/Pharma**, and **Startup** offers!
-   - Features a **sticky bottom Compare Tray**, frozen metric column, **auto-highlighted winners** (`Best Net/mo`, `Lowest Tax`, `Top Match`, `PPP`, `Savings`), **Extend In-Depth View (+9 rows)** toggle, inline **`+ Add / Edit`** search picker, and **1-tap CSV Export**.
+   - Features a **smooth horizontal scroll bar with `◀`/`▶` arrows**, zebra-striped `#1..#10` columns, **real `Checkbox` tickbox select mode** (`Pick on Lists` & inline picker with `Ticked Only`), **sticky bottom Compare Tray**, **auto-highlighted winners**, **Extend In-Depth View (+9 rows)** toggle, and **1-tap CSV Export**.
 9. **↻ Floating `Live Check` FAB & Detailed Stats Report (`v1.20.0`)**
    - Prominent bottom-right **`Live Check`** floating action button (stays lifted cleanly above the Compare Tray) opens a **2×3 stats report**: **Details Refreshed**, **New Data Found**, **Outdated Detected**, **Outdated Removed**, **Urgent ≤30d**, and **APIs Reachable**, plus per-source breakdown and confirmation-guarded **expired position cleanup**.
 

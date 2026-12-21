@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.20.0 (draft-20)`)
+# FellowLift — Release Notes (`v1.21.0 (draft-21)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.20.0 (draft-20)` • `versionCode 20` • **Date:** `2026-12-21`
+**Version / Draft:** `v1.21.0 (draft-21)` • `versionCode 21` • **Date:** `2026-12-21`
 
 ---
 
@@ -22,6 +22,11 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.21.0 (draft-21)` — Smooth Horizontal Compare Scroll & Tickbox Selection Mode
+- Added **animated `◀`/`▶` horizontal scroll controls**, live **horizontal scroll position bar**, column numbering (`#1..#10`), and alternating zebra-row shading to **`CompareMatrixDialog`**.
+- Added **`Checkbox` Tickbox Selection Mode** upon clicking **`Compare`** across **Canvas**, **Country Sub-Sheets**, **Positions Tracker**, and inside the Compare Matrix picker (with **`Ticked Only`** filter and automatic `10/10` guard).
+- Smoother workflow optimizations: memoized winner/candidate calculations, instant card tap-to-tick in Select Mode, and unified bottom Compare Tray controls (`Exit`, `Clear`, `Compare (N)`).
 
 ### `v1.20.0 (draft-20)` — Floating `Live Check` FAB & Stats Report Dialog
 - Replaced the tiny inline `Live Check` link with a prominent **bottom-right Floating Action Button (`ExtendedFloatingActionButton`)** accessible across both hubs (`Funding & Fellowship Opportunities` and `Positions Tracker`).

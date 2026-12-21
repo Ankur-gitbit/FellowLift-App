@@ -169,31 +169,47 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             )
         },
         bottomBar = {
-            if (state.compareKeys.isNotEmpty()) {
+            if (state.compareKeys.isNotEmpty() || state.compareSelectMode) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(ScientificColors.BgElevated)
-                        .border(0.75.dp, ScientificColors.Cyan.copy(alpha = 0.6f))
+                        .border(0.75.dp, ScientificColors.Cyan.copy(alpha = 0.65f))
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        if (state.compareKeys.size < 2) "⚖️ 1/10 selected — add 1 more" else "⚖️ ${state.compareKeys.size}/10 ready to compare",
+                        when {
+                            state.compareSelectMode && state.compareKeys.size < 2 -> "☑ Tick 2–10 items (${state.compareKeys.size}/10)"
+                            state.compareSelectMode -> "☑ ${state.compareKeys.size}/10 ticked — ready!"
+                            state.compareKeys.size < 2 -> "⚖️ 1/10 selected — tick 1 more"
+                            else -> "⚖️ ${state.compareKeys.size}/10 ready to compare"
+                        },
                         color = if (state.compareKeys.size >= 2) ScientificColors.Cyan else ScientificColors.Amber,
-                        fontSize = 11.sp,
+                        fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "Clear",
-                            color = ScientificColors.Coral,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clickable { vm.clearCompare() }.padding(horizontal = 4.dp),
-                        )
+                        if (state.compareSelectMode) {
+                            Text(
+                                "Exit",
+                                color = ScientificColors.TextSecondary,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.clickable { vm.setCompareSelectMode(false) }.padding(horizontal = 4.dp),
+                            )
+                        }
+                        if (state.compareKeys.isNotEmpty()) {
+                            Text(
+                                "Clear",
+                                color = ScientificColors.Coral,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.clickable { vm.clearCompare() }.padding(horizontal = 4.dp),
+                            )
+                        }
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(7.dp))
@@ -202,7 +218,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                                 .padding(horizontal = 11.dp, vertical = 6.dp),
                         ) {
                             Text(
-                                if (state.compareKeys.size >= 2) "Compare Now" else "Add Items",
+                                if (state.compareKeys.size >= 2) "Compare (${state.compareKeys.size})" else "Picker",
                                 color = if (state.compareKeys.size >= 2) ScientificColors.BgObsidian else ScientificColors.TextPrimary,
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.Bold,
@@ -457,6 +473,8 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     positions = state.trackedPositions,
                     fxToInr = vm.effectiveFxMap(),
                     compareKeys = state.compareKeys,
+                    compareSelectMode = state.compareSelectMode,
+                    onToggleCompareSelectMode = vm::toggleCompareSelectMode,
                     onToggleCompare = vm::toggleComparePosition,
                     onGenerateCoverLetter = vm::generateCoverLetterForPosition,
                     onAddPosition = vm::addTrackedPosition,
@@ -557,7 +575,13 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     onOpenDownloads = { vm.setShowDownloadsDialog(true) },
                     onOpenMyTracker = { vm.setShowMyTrackerDialog(true) },
                     activeTrackedCount = state.trackers.values.count { it.hasProgress() },
-                    onOpenCompare = { vm.setShowCompareDialog(true) },
+                    onOpenCompare = {
+                        if (state.compareKeys.size >= 2) vm.setShowCompareDialog(true)
+                        else vm.toggleCompareSelectMode()
+                    },
+                    compareKeys = state.compareKeys,
+                    compareSelectMode = state.compareSelectMode,
+                    onToggleComparePosition = vm::toggleComparePosition,
                     compareCount = state.compareKeys.size,
                     onOpenUploadSource = { vm.setShowUploadSourceDialog(true) },
                     onToggleBookmark = vm::toggleBookmark,
@@ -586,6 +610,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     computeFinancials = vm::computeFinancials,
                     trackerFor = vm::trackerFor,
                     compareKeys = state.compareKeys,
+                    compareSelectMode = state.compareSelectMode,
                     onToggleCompare = vm::toggleCompareProgram,
                     onToggleCardView = vm::toggleCardViewMode,
                     onUpdateFilter = { transform -> vm.updateCountryFilter(c.code, transform) },
@@ -827,6 +852,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             allCandidates = vm.buildAllCompareCandidates(),
             onToggleItem = { itItem -> vm.toggleCompareKey(itItem.key, itItem.title.take(26)) },
             onClearAll = vm::clearCompare,
+            onStartTickboxMode = { vm.setCompareSelectMode(true) },
             onDismiss = { vm.setShowCompareDialog(false) },
         )
     }

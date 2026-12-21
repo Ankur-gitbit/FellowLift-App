@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -61,6 +63,9 @@ fun CanvasOpportunitiesCard(
     profile: UserProfile,
     positions: List<TrackedPosition>,
     enabledTracks: Set<String>,
+    compareKeys: Set<String> = emptySet(),
+    compareSelectMode: Boolean = false,
+    onToggleCompare: ((TrackedPosition) -> Unit)? = null,
     onToggleTrack: (String) -> Unit,
     onSetAllTracks: (Boolean) -> Unit,
     onToggleBookmark: (String) -> Unit,
@@ -207,18 +212,32 @@ fun CanvasOpportunitiesCard(
             shown.forEach { p ->
                 val sec = p.sectorLabel()
                 val match = p.matchScoreFor(profile)
+                val inComp = "pos_${p.id}" in compareKeys
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(ScientificColors.BgElevated)
+                        .background(if (compareSelectMode && inComp) ScientificColors.CyanDim.copy(alpha = 0.3f) else ScientificColors.BgElevated)
+                        .border(0.75.dp, if (inComp) ScientificColors.Cyan else ScientificColors.Border.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
                         .clickable {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.applicationLink))) }
+                            if (compareSelectMode && onToggleCompare != null) onToggleCompare(p)
+                            else runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.applicationLink))) }
                         }
                         .padding(horizontal = 9.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
+                    if (compareSelectMode && onToggleCompare != null) {
+                        Checkbox(
+                            checked = inComp,
+                            onCheckedChange = { onToggleCompare(p) },
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = ScientificColors.Cyan,
+                                checkmarkColor = ScientificColors.BgObsidian,
+                            ),
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
                             p.positionTitle,

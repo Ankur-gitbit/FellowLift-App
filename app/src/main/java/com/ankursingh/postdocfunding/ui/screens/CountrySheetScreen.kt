@@ -30,6 +30,8 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -74,6 +76,7 @@ fun CountrySheetScreen(
     computeFinancials: (FundingProgram) -> ComputedProgramFinancials,
     trackerFor: (String) -> ProgramTrackerRecord,
     compareKeys: Set<String> = emptySet(),
+    compareSelectMode: Boolean = false,
     onToggleCompare: ((FundingProgram) -> Unit)? = null,
     onToggleCardView: () -> Unit,
     onUpdateFilter: ((TableFilterState) -> TableFilterState) -> Unit,
@@ -302,6 +305,7 @@ fun CountrySheetScreen(
                         fin = f,
                         tracker = tr,
                         inCompare = "prog_${p.id}" in compareKeys,
+                        showCheckbox = compareSelectMode,
                         onToggleCompare = onToggleCompare?.let { cb -> { cb(p) } },
                         onBookmark = { onToggleBookmark(p.id) },
                         onClick = { onSelectProgram(p) },
@@ -354,16 +358,31 @@ fun CountrySheetScreen(
                     filteredPrograms.forEachIndexed { idx, p ->
                         val bg = if (idx % 2 == 0) ScientificColors.BgElevated else ScientificColors.BgCard
                         val tr = trackerFor(p.id)
+                        val inCmp = "prog_${p.id}" in compareKeys
                         Row(
                             modifier = Modifier
                                 .width(frozenWidth)
                                 .height(rowHeight)
-                                .background(bg)
-                                .border(0.5.dp, ScientificColors.Border.copy(alpha = 0.65f))
-                                .clickable { onSelectProgram(p) }
+                                .background(if (inCmp && compareSelectMode) ScientificColors.CyanDim.copy(alpha = 0.45f) else bg)
+                                .border(0.5.dp, if (inCmp && compareSelectMode) ScientificColors.Cyan else ScientificColors.Border.copy(alpha = 0.65f))
+                                .clickable {
+                                    if (compareSelectMode && onToggleCompare != null) onToggleCompare(p) else onSelectProgram(p)
+                                }
                                 .padding(horizontal = 7.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            if (compareSelectMode && onToggleCompare != null) {
+                                Checkbox(
+                                    checked = inCmp,
+                                    onCheckedChange = { onToggleCompare(p) },
+                                    modifier = Modifier.size(24.dp).padding(end = 2.dp),
+                                    colors = CheckboxDefaults.colors(
+                                        checkedColor = ScientificColors.Cyan,
+                                        uncheckedColor = ScientificColors.TextSecondary,
+                                        checkmarkColor = ScientificColors.BgObsidian,
+                                    ),
+                                )
+                            }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = p.name,
@@ -430,10 +449,19 @@ fun CountrySheetScreen(
                     // Data rows
                     filteredPrograms.forEachIndexed { idx, p ->
                         val f = computeFinancials(p)
-                        val bg = if (idx % 2 == 0) ScientificColors.BgElevated else ScientificColors.BgCard
+                        val inCmp = "prog_${p.id}" in compareKeys
+                        val bg = if (inCmp && compareSelectMode) {
+                            ScientificColors.CyanDim.copy(alpha = 0.35f)
+                        } else if (idx % 2 == 0) {
+                            ScientificColors.BgElevated
+                        } else {
+                            ScientificColors.BgCard
+                        }
                         Row(
                             modifier = Modifier
-                                .clickable { onSelectProgram(p) },
+                                .clickable {
+                                    if (compareSelectMode && onToggleCompare != null) onToggleCompare(p) else onSelectProgram(p)
+                                },
                         ) {
                             scrollableCols.forEach { (col, width) ->
                                 DataCell(col, width, rowHeight, bg, p, f)
@@ -542,6 +570,7 @@ private fun ProgramCard(
     fin: ComputedProgramFinancials,
     tracker: ProgramTrackerRecord,
     inCompare: Boolean = false,
+    showCheckbox: Boolean = false,
     onToggleCompare: (() -> Unit)? = null,
     onBookmark: () -> Unit,
     onClick: () -> Unit,
@@ -550,9 +579,13 @@ private fun ProgramCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(ScientificColors.BgCard)
-            .border(1.dp, ScientificColors.Border, RoundedCornerShape(12.dp))
-            .clickable { onClick() }
+            .background(if (inCompare && showCheckbox) ScientificColors.CyanDim.copy(alpha = 0.25f) else ScientificColors.BgCard)
+            .border(
+                width = if (inCompare && showCheckbox) 1.5.dp else 1.dp,
+                color = if (inCompare && showCheckbox) ScientificColors.Cyan else ScientificColors.Border,
+                shape = RoundedCornerShape(12.dp),
+            )
+            .clickable { if (showCheckbox && onToggleCompare != null) onToggleCompare() else onClick() }
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
@@ -561,6 +594,18 @@ private fun ProgramCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
+            if (showCheckbox && onToggleCompare != null) {
+                Checkbox(
+                    checked = inCompare,
+                    onCheckedChange = { onToggleCompare() },
+                    modifier = Modifier.size(28.dp).padding(end = 6.dp),
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = ScientificColors.Cyan,
+                        uncheckedColor = ScientificColors.TextSecondary,
+                        checkmarkColor = ScientificColors.BgObsidian,
+                    ),
+                )
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(program.name, color = ScientificColors.TextPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                 Text("${program.funder} • ${program.category}", color = ScientificColors.TextSecondary, fontSize = 10.5.sp)

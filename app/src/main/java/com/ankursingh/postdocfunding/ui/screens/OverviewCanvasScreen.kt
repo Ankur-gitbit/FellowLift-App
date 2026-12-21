@@ -124,6 +124,9 @@ fun OverviewCanvasScreen(
     onOpenMyTracker: () -> Unit,
     activeTrackedCount: Int,
     onOpenCompare: () -> Unit,
+    compareKeys: Set<String> = emptySet(),
+    compareSelectMode: Boolean = false,
+    onToggleComparePosition: ((TrackedPosition) -> Unit)? = null,
     compareCount: Int,
     onOpenUploadSource: () -> Unit,
     onToggleBookmark: (String) -> Unit,
@@ -374,9 +377,13 @@ fun OverviewCanvasScreen(
                     onClick = onOpenMyTracker,
                 )
                 QuickToolPill(
-                    if (compareCount > 0) "⚖️ Compare ($compareCount)" else "⚖️ Compare",
-                    ScientificColors.Violet,
-                    ScientificColors.VioletDim,
+                    when {
+                        compareSelectMode -> "☑ Selecting ($compareCount)"
+                        compareCount > 0 -> "⚖️ Compare ($compareCount)"
+                        else -> "⚖️ Compare"
+                    },
+                    if (compareSelectMode) ScientificColors.Cyan else ScientificColors.Violet,
+                    if (compareSelectMode) ScientificColors.CyanDim else ScientificColors.VioletDim,
                     onClick = onOpenCompare,
                 )
                 QuickToolPill(strings.addBtn, ScientificColors.Amber, ScientificColors.AmberDim, onClick = onOpenUploadSource)
@@ -550,6 +557,9 @@ fun OverviewCanvasScreen(
             profile = activeProfile,
             positions = trackedPositions,
             enabledTracks = canvasEnabledTracks,
+            compareKeys = compareKeys,
+            compareSelectMode = compareSelectMode,
+            onToggleCompare = onToggleComparePosition,
             onToggleTrack = onToggleCanvasTrack,
             onSetAllTracks = onSetAllCanvasTracks,
             onToggleBookmark = onTogglePositionBookmark,

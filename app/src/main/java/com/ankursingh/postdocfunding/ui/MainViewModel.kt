@@ -127,6 +127,7 @@ data class MainUiState(
     val lastLiveCheckReport: LiveCheckReport? = null,
     // Side-by-side Compare Matrix state (2..10 items, mixing Fellowships & Positions!)
     val compareKeys: Set<String> = emptySet(),
+    val compareSelectMode: Boolean = false,
     val showCompareDialog: Boolean = false,
     // Biometric & Multi-User Security state
     val securitySettings: SecuritySettings = SecuritySettings(),
@@ -1607,6 +1608,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(showCompareDialog = show) }
     }
 
+    fun setCompareSelectMode(enabled: Boolean) {
+        _uiState.update {
+            it.copy(
+                compareSelectMode = enabled,
+                statusToast = if (enabled) "Tickbox Select ON — tick 2–10 items to compare!" else null,
+            )
+        }
+    }
+
+    fun toggleCompareSelectMode() {
+        setCompareSelectMode(!_uiState.value.compareSelectMode)
+    }
+
     fun toggleCompareKey(key: String, label: String = "item") {
         val cur = _uiState.value.compareKeys
         if (key in cur) {
@@ -1625,7 +1639,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleComparePosition(pos: TrackedPosition) = toggleCompareKey("pos_${pos.id}", pos.positionTitle.take(26))
 
     fun clearCompare() {
-        _uiState.update { it.copy(compareKeys = emptySet(), statusToast = "Cleared comparison list") }
+        _uiState.update { it.copy(compareKeys = emptySet(), compareSelectMode = false, statusToast = "Cleared comparison list") }
     }
 
     fun buildAllCompareCandidates(): List<CompareItem> {
