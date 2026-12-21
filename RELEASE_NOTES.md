@@ -11,13 +11,15 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 
 | Platform | Download / Launch | Format | Status |
 |---|---|---|---|
-| **Android** (Phone / Tablet / Foldable, API 26+) | [Latest Android APK](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) (`FellowLift-v1.22.0-Android.apk`) | Native Kotlin + Compose APK (~21 MB) | ✅ Native Compiled & Tested (`emulator-5554`) |
-| **Windows** (10/11) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) (`FellowLift-v1.22.0-PWA-Win-Mac-Linux-iOS.zip`) | Installable Offline PWA (Chrome/Edge) | ✅ Packaged (see `START_APP.md`) |
-| **macOS** (Apple Silicon & Intel) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) | Installable Offline PWA (Chrome / Safari "Add to Dock") | ✅ Packaged (see `START_APP.md`) |
-| **Linux** (x86_64 / ARM64) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) | Installable Offline PWA (Chrome/Chromium/Firefox) | ✅ Packaged (see `START_APP.md`) |
-| **iPhone / iPad** (iOS / iPadOS) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) | Safari "Add to Home Screen" PWA | ✅ Packaged (requires HTTPS host for SW) |
+| **Android** (Phone / Tablet / Foldable, API 26+) | [FellowLift-v1.22.0-Android.apk](https://github.com/Ankur-gitbit/FellowLift-App/releases/download/v1.22.0/FellowLift-v1.22.0-Android.apk) | Native Kotlin + Compose APK (~21 MB) | ✅ Native Compiled & Tested (clean brand-new state) |
+| **MacBook** (Apple Silicon `arm64`, macOS 13+) | [FellowLift-v1.22.0-macOS-arm64.dmg](https://github.com/Ankur-gitbit/FellowLift-App/releases/download/v1.22.0/FellowLift-v1.22.0-macOS-arm64.dmg) | Native Swift `.app` + `.dmg` (~3.0 MB) | ✅ Compiled, Ad-Hoc Signed & Verified |
+| **iPhone / iPad** (Native Source) | [FellowLift-v1.22.0-iOS-XcodeProject.zip](https://github.com/Ankur-gitbit/FellowLift-App/releases/download/v1.22.0/FellowLift-v1.22.0-iOS-XcodeProject.zip) | SwiftUI Xcode Project (~1.5 MB) | ✅ Ready to sign & run in Xcode 15+ |
+| **iPhone & MacBook** (Zero-Xcode Offline App) | [FellowLift-v1.22.0-iPhone-MacBook-PWA.zip](https://github.com/Ankur-gitbit/FellowLift-App/releases/download/v1.22.0/FellowLift-v1.22.0-iPhone-MacBook-PWA.zip) | Full-Parity Offline Apple-HIG PWA (~546 KB) | ✅ Packaged (clean brand-new state) |
+| **Windows / Linux / Cross-Platform** | [FellowLift-v1.22.0-PWA-Win-Mac-Linux-iOS.zip](https://github.com/Ankur-gitbit/FellowLift-App/releases/download/v1.22.0/FellowLift-v1.22.0-PWA-Win-Mac-Linux-iOS.zip) | Installable Offline PWA (~485 KB) | ✅ Packaged (see `START_APP.md`) |
 
-> **Honest Native Platform Note:** The full mobile app is built in **Kotlin + Jetpack Compose for Android** (using native `BiometricPrompt`, `AndroidKeyStore`, `JobScheduler`, `SharedPreferences`, and Android `Intent`s). Generating a native App Store **iOS `.ipa`** requires macOS with full Xcode + Apple Developer signing + migrating Android-only APIs to **Compose Multiplatform / KMP**. Native standalone `.exe`/`.dmg`/`.AppImage` installers require Desktop JVM (`Compose Desktop`) or `Tauri`/`Electron` wrapping. The bundled offline-first **PWA** provides immediate smooth access across Windows, macOS, Linux, and iPhone/iPad today.
+> **Clean First-Launch Guarantee:** All `v1.22.0` release builds ship in a **brand-new, un-used state** — blank default profile (`"New Researcher"`), **0** pre-populated positions, **0** bookmarks, **0** past applications, and no personal Google Sheet IDs or handles. The public reference catalog of 69 global fellowships, 19 countries, and 40 research labs is ready to personalize via CV upload or the setup wizard.
+
+> **Honest Native Platform Note:** Generating a signed App Store **iOS `.ipa`** requires macOS with full **Xcode.app** + an Apple Developer signing team. The MacBook **`.dmg`** is already natively compiled for Apple Silicon (`arm64`) and ad-hoc signed. Standalone Windows `.exe` / Linux `.AppImage` installers require Desktop JVM or Tauri/Electron wrapping; the bundled offline-first **PWA** provides immediate smooth access across Windows and Linux today.
 
 ---
 

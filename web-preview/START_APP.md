@@ -1,11 +1,11 @@
 # FellowLift — Running on Windows, macOS, Linux, iPhone & Android
 
 ## 1. Android (Recommended — Full Native App)
-- Download **`FellowLift-v1.16.0-Android.apk`** from GitHub Releases and install directly on Android 8.0+ (phones, tablets, foldables).
+- Download **`FellowLift-v1.22.0-Android.apk`** from GitHub Releases and install directly on Android 8.0+ (phones, tablets, foldables).
 - Includes native Biometrics (`BiometricPrompt` + `AndroidKeyStore`), `JobScheduler` daily auto-sync, `.xlsx`/CSV/PDF/Image importer, custom languages + RTL, and offline downloads.
 
 ## 2. Windows, macOS & Linux (Installable Offline Desktop App — PWA)
-1. Unzip **`FellowLift-v1.16.0-PWA-Win-Mac-Linux-iOS.zip`**.
+1. Unzip **`FellowLift-v1.22.0-PWA-Win-Mac-Linux-iOS.zip`**.
 2. Open a terminal inside the folder and start a local server (one-liner):
    - **macOS / Linux / Windows (Python 3):** `python3 -m http.server 8080`
    - Or open `index.html` directly in Chrome / Edge / Brave / Firefox for instant offline use!

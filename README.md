@@ -3,9 +3,9 @@
 **Current Version / Draft:** `v1.22.0 (draft-22)` • `versionCode 22` • Updated `2026-12-21`  
 **Private GitHub Repository:** [`github.com/Ankur-gitbit/FellowLift-App`](https://github.com/Ankur-gitbit/FellowLift-App) • [Releases & Downloads](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) • [Full Release Notes](./RELEASE_NOTES.md)
 
-A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android application** (plus an offline `web-preview/index.html` sharing the exact same verified dataset) tailored specifically to **Ankur Singh's** research profile:
+A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android application** — plus a **native Apple Silicon macOS `.app`/`.dmg`**, a **SwiftUI iPhone/iPad Xcode project**, and an **installable cross-platform offline PWA** (Windows, Linux, macOS, iOS) — designed to launch in a **brand-new, blank state** ready for any researcher to personalize via CV upload or the setup wizard.
 
-- **Research Domain:** Programmable DNA nanotechnology (`4WJ-X`, `PX1`, `TT1`, crossover/tensegrity scaffolds), mechanobiology (`Piezo1/ERK/Drp1`, `YAP/TAZ`, focal adhesions, `LLPS`), cell & cancer biology, MSC tri-lineage differentiation, tissue regeneration / organoids, biophysics, and advanced microscopy (`Airyscan 2`, `TCS SP8`, `STED/STORM`, `SEM/TEM/Cryo-TEM`, `BioAFM`).
+- **Research Domains Covered:** Life sciences, biotechnology, DNA/RNA nanotechnology, mechanobiology, cell & cancer biology, stem cells & tissue regeneration, biophysics, organoids, and advanced microscopy (customizable to any discipline via CV parsing or custom keywords).
 - **Countries Curated (19 Tabs = 18 International + India Baseline):** USA, Germany, UK, Switzerland, France, Sweden, Denmark, Netherlands, Singapore, Japan, Spain, Canada, Australia, Belgium, Norway, Italy, Israel, Hong Kong, and India (PPP = `1.00×` anchor).
 - **Programs Covered:** **69** reputable funding schemes (**59 Postdoc + 10 flagship PhD**) across national fellowships, global portable fellowships (`EMBO`, `MSCA 2027`, `HFSP`), institutional tracks (`ETHZ`, `EMBL`, `MBI`, `A*STAR`, `Janelia`, `MPG-WIS`), and return/re-entry benchmarks (`India Alliance ECF`, `Ramalingaswami`, `ANRF N-PDF`), plus **40 curated labs** (`assets/labs_directory.json`).
 
@@ -19,7 +19,7 @@ A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android applicati
    - **No Mixing Between Career/Education Levels:** Strictly shows **one** active track at a time — **`Postdoc`**, **`PhD`**, **`Masters`**, **`Bachelors`**, **`Faculty`**, **`Industry`**, or **`Startups`** — plus **Sector filter** (`All / Academia / Pharma / Biotech / Startup`) and smooth 25-row pagination (`Load More +25`). Also mirrored on the **Canvas** via multi-select toggles, **`↻ Live Check`**, and the **`Applied & Outdated`** panel!
    - **Bookmark, Share, Applied Links & Level-Specific Required Docs:** Per-position Bookmark toggle (`★ Saved` filter), 1-tap **Share Card** (full compensation, links & ready/missing doc list), **Applied Portal / Confirmation Receipt URL** + extra document notes, and expandable **level-specific Required Documents Checklist** (`Docs X/Y ready`).
    - **Strict 18/18 Completeness Rule (`Sheet1!A2:R`):** Date Discovered, Position Title, Institution, PI/Lab, Location, Research Domain, Source Platform, Stated Gross Salary, Tax %, Monthly Net Local, Monthly Gross INR, Monthly Net INR, Matching Skills, Deadline, Application Link, Status (`Discovered` default), Cover Letter Path/URL (`Col Q`), and Folder Path/URL (`Col R`).
-   - **Master Google Sheet Target:** `"Postdoctoral Positions Tracker"` — ID: `1Q7OKEO6kS4dGRxl9Z0EypJsHq_7NhgHd_aak6cyFac8`.
+   - **Master Google Sheet Target:** Link your own Google Sheet or Excel workbook (ships blank with no pre-existing personal data).
    - **8 Career Portal Deep-Links:** Nature Careers, Science Careers, JobRxiv, Owl Index, AcademicTransfer, EURAXESS, LinkedIn, and X/Twitter (pre-filled with active user keywords).
    - **Automated Local Folder Archiving & Cover Letters:** Generates tailored `[PI_Name]_Cover_Letter.txt` inside `Prospective_postdoc/[Country]/[University]/[PI_Name]/` with 1-tap Share to Google Docs/Drive.
    - **Export & Daily Summary:** 1-tap **Copy A–R TSV** (paste into `Sheet1!A2`), **Export A–R CSV**, **Open Master Sheet**, and **Daily Positions Summary (INR)** dialog.
@@ -41,8 +41,12 @@ A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android applicati
    - Uses native persisted Android `JobScheduler` (`RECEIVE_BOOT_COMPLETED`, survives reboots, zero extra Gradle deps) + `POST_NOTIFICATIONS` alerts + automatic stale catch-up on app open.
    - Configurable **frequency** (`Every 6h / Twice Daily / Daily 24h / Weekly 7d / Manual Only`), **preferred daily cue time (`HH:MM`)**, **Wi-Fi Only** toggle, **custom extra cue keywords**, **urgent deadline alert window (`14d / 30d / 45d / Off`)**, and per-stream toggles (OpenAlex/Crossref/Bluesky/Reddit feeds, live FX `open.er-api.com`, connected handles `ORCID / Scholar / Bluesky`).
    - Full **Sync Run History Log** (last 20 runs) with instant **`⚡ Sync All Now`** cue.
-7. **🌍 Cross-Platform Support & Downloads (`v1.15.0`)**
-   - **Android (Native):** `FellowLift-v1.16.0-Android.apk` (API 26+, phones/tablets/foldables).
+7. **🌍 Cross-Platform Downloads (`v1.22.0 • Clean First-Launch State`)**
+   - **Android (Native):** `FellowLift-v1.22.0-Android.apk` (API 26+, phones/tablets/foldables).
+   - **MacBook (Apple Silicon Native):** `FellowLift-v1.22.0-macOS-arm64.dmg` (Swift + AppKit + WKWebView `.app` + Finder Save).
+   - **iPhone / iPad (Native Source):** `FellowLift-v1.22.0-iOS-XcodeProject.zip` (SwiftUI Xcode project).
+   - **iPhone & MacBook (Zero-Xcode PWA):** `FellowLift-v1.22.0-iPhone-MacBook-PWA.zip`.
+   - **Windows / Linux / Cross-Platform PWA:** `FellowLift-v1.22.0-PWA-Win-Mac-Linux-iOS.zip`.
    - **Windows / macOS / Linux / iPhone & iPad (Installable Offline PWA):** `FellowLift-v1.16.0-PWA-Win-Mac-Linux-iOS.zip` (`web-preview/manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, and `START_APP.md`).
    - **GitHub Actions CI/CD:** `.github/workflows/build-and-release.yml` automatically builds & attaches downloadable artifacts and Release assets on every tag (`v*`).
 8. **⚖️ Side-by-Side Compare Matrix (2–10 Items — Fellowships + Open Jobs)**
