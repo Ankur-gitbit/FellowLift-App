@@ -313,22 +313,13 @@ fun OverviewCanvasScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        if (isLiveChecking) "Checking…" else "↻ Live Check",
-                        color = ScientificColors.Cyan,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable(enabled = !isLiveChecking) { onLiveCheckNow() },
-                    )
-                    Text(
-                        "Switch / CV",
-                        color = ScientificColors.Emerald,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable { onOpenProfiles() },
-                    )
-                }
+                Text(
+                    "Switch / CV",
+                    color = ScientificColors.Emerald,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable { onOpenProfiles() },
+                )
             }
             Text(
                 activeProfile.cvSnippet.ifBlank { "Upload a CV/Resume to automatically scan research interests & score PhD/Postdoc calls." },

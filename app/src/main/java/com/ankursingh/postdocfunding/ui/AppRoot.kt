@@ -22,10 +22,12 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Radar
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -65,6 +67,7 @@ import com.ankursingh.postdocfunding.ui.components.ExcludedCountriesDialog
 import com.ankursingh.postdocfunding.ui.components.FellowshipTrackerDialog
 import com.ankursingh.postdocfunding.ui.components.ImportPositionsDialog
 import com.ankursingh.postdocfunding.ui.components.LabMatcherDialog
+import com.ankursingh.postdocfunding.ui.components.LiveCheckReportDialog
 import com.ankursingh.postdocfunding.ui.components.LiveScannerDialog
 import com.ankursingh.postdocfunding.ui.components.LockScreenOverlay
 import com.ankursingh.postdocfunding.ui.components.PersonalizationWizardDialog
@@ -140,6 +143,31 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
     Scaffold(
         containerColor = ScientificColors.BgObsidian,
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { vm.runLiveCheckWithReport() },
+                containerColor = ScientificColors.Cyan,
+                contentColor = ScientificColors.BgObsidian,
+                icon = {
+                    if (state.isAutoSyncing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = ScientificColors.BgObsidian,
+                        )
+                    } else {
+                        Icon(Icons.Default.Refresh, contentDescription = "Live Check", modifier = Modifier.size(19.dp))
+                    }
+                },
+                text = {
+                    Text(
+                        if (state.isAutoSyncing) "Checking…" else "Live Check",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+            )
+        },
         bottomBar = {
             if (state.compareKeys.isNotEmpty()) {
                 Row(
@@ -512,7 +540,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     onSetAllCanvasTracks = vm::setAllCanvasTracks,
                     onTogglePositionBookmark = vm::toggleTrackedPositionBookmark,
                     onDeletePosition = vm::deleteTrackedPosition,
-                    onLiveCheckNow = { vm.triggerFullSyncNow("Live Check") },
+                    onLiveCheckNow = { vm.runLiveCheckWithReport() },
                     onOpenPositionsTracker = { vm.selectHub(AppHub.TRACKER) },
                     onOpenProfiles = { vm.setShowProfilesDialog(true) },
                     onOpenWizard = vm::openPersonalizationWizard,
@@ -776,6 +804,20 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             onPickFile = vm::parseFellowshipFileIntoDraft,
             onSave = vm::saveCustomProgram,
             onDismiss = { vm.setShowUploadSourceDialog(false) },
+        )
+    }
+
+    if (state.showLiveCheckReportDialog) {
+        LiveCheckReportDialog(
+            report = state.lastLiveCheckReport,
+            isChecking = state.isAutoSyncing,
+            onRunAgain = { vm.runLiveCheckWithReport() },
+            onRemoveOutdatedPositions = vm::removeExpiredPositionsFromReport,
+            onOpenScannerFeed = {
+                vm.setShowLiveCheckReportDialog(false)
+                vm.setShowScannerDialog(true)
+            },
+            onDismiss = { vm.setShowLiveCheckReportDialog(false) },
         )
     }
 

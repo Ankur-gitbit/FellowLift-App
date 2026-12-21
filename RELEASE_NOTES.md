@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.19.0 (draft-19)`)
+# FellowLift — Release Notes (`v1.20.0 (draft-20)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.19.0 (draft-19)` • `versionCode 19` • **Date:** `2026-12-21`
+**Version / Draft:** `v1.20.0 (draft-20)` • `versionCode 20` • **Date:** `2026-12-21`
 
 ---
 
@@ -22,6 +22,10 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.20.0 (draft-20)` — Floating `Live Check` FAB & Stats Report Dialog
+- Replaced the tiny inline `Live Check` link with a prominent **bottom-right Floating Action Button (`ExtendedFloatingActionButton`)** accessible across both hubs (`Funding & Fellowship Opportunities` and `Positions Tracker`).
+- Added **`LiveCheckReportDialog`** showing **Details Refreshed**, **New Data Found**, **Outdated Found**, **Outdated Removed**, **Urgent (≤30d)**, **APIs Reachable**, per-source status breakdown, new discoveries preview, and confirmation-guarded **`Remove Expired Position(s)`** cleanup (never deletes Applied/Interview/Offer items or fellowships).
 
 ### `v1.19.0 (draft-19)` — Side-by-Side Compare Matrix (2–10 Fellowships & Job Offers)
 - Added unified **`CompareItem`** model and full-screen **`CompareMatrixDialog`** supporting **2 to 10** items side-by-side — mixing Fellowships, Postdoc, PhD, Faculty, Industry/Pharma, and Startup offers freely!

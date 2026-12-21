@@ -1,6 +1,6 @@
 # FellowLift — Academic Fellowship & Grant Tracking (Android + Cross-Platform PWA)
 
-**Current Version / Draft:** `v1.19.0 (draft-19)` • `versionCode 19` • Updated `2026-12-21`  
+**Current Version / Draft:** `v1.20.0 (draft-20)` • `versionCode 20` • Updated `2026-12-21`  
 **Private GitHub Repository:** [`github.com/Ankur-gitbit/FellowLift-App`](https://github.com/Ankur-gitbit/FellowLift-App) • [Releases & Downloads](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) • [Full Release Notes](./RELEASE_NOTES.md)
 
 A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android application** (plus an offline `web-preview/index.html` sharing the exact same verified dataset) tailored specifically to **Ankur Singh's** research profile:
@@ -48,6 +48,8 @@ A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android applicati
 8. **⚖️ Side-by-Side Compare Matrix (2–10 Items — Fellowships + Open Jobs)**
    - Compare **2 to 10** opportunities simultaneously — freely mixing **Fellowships**, **Postdoc**, **PhD**, **Faculty**, **Industry/Pharma**, and **Startup** offers!
    - Features a **sticky bottom Compare Tray**, frozen metric column, **auto-highlighted winners** (`Best Net/mo`, `Lowest Tax`, `Top Match`, `PPP`, `Savings`), **Extend In-Depth View (+9 rows)** toggle, inline **`+ Add / Edit`** search picker, and **1-tap CSV Export**.
+9. **↻ Floating `Live Check` FAB & Detailed Stats Report (`v1.20.0`)**
+   - Prominent bottom-right **`Live Check`** floating action button (stays lifted cleanly above the Compare Tray) opens a **2×3 stats report**: **Details Refreshed**, **New Data Found**, **Outdated Detected**, **Outdated Removed**, **Urgent ≤30d**, and **APIs Reachable**, plus per-source breakdown and confirmation-guarded **expired position cleanup**.
 
 > **Note on Google Sheets & Login-Walled Platforms:** A standalone Android APK cannot run unattended `sheets_agent:call` writes or scrape login-walled LinkedIn/X/Instagram feeds without server-side OAuth/API credentials. FundIQ transparently marks what syncs live (ORCID, OpenAlex, Crossref, Bluesky, Reddit JSON, live FX `open.er-api.com`) and provides clean Copy TSV, Export CSV, and pre-filled deep-link fallbacks.
 

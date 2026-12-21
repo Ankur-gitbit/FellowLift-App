@@ -26,6 +26,7 @@ import com.ankursingh.postdocfunding.data.FundingRepository
 import com.ankursingh.postdocfunding.data.FxHistoryEntry
 import com.ankursingh.postdocfunding.data.HouseholdMode
 import com.ankursingh.postdocfunding.data.LabsRepository
+import com.ankursingh.postdocfunding.data.LiveCheckReport
 import com.ankursingh.postdocfunding.data.OpportunityLevel
 import com.ankursingh.postdocfunding.data.ProfileAuthConfig
 import com.ankursingh.postdocfunding.data.ProgramRecommendation
@@ -122,6 +123,8 @@ data class MainUiState(
     val syncRunLog: List<SyncRunLogEntry> = emptyList(),
     val showAutoSyncDialog: Boolean = false,
     val isAutoSyncing: Boolean = false,
+    val showLiveCheckReportDialog: Boolean = false,
+    val lastLiveCheckReport: LiveCheckReport? = null,
     // Side-by-side Compare Matrix state (2..10 items, mixing Fellowships & Positions!)
     val compareKeys: Set<String> = emptySet(),
     val showCompareDialog: Boolean = false,
@@ -1654,6 +1657,110 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setShowAutoSyncDialog(show: Boolean) {
         _uiState.update { it.copy(showAutoSyncDialog = show) }
+    }
+
+    fun setShowLiveCheckReportDialog(show: Boolean) {
+        _uiState.update { it.copy(showLiveCheckReportDialog = show) }
+    }
+
+    /** Full live check with rich stats report: refreshed details, new discoveries, outdated & removed counts! */
+    fun runLiveCheckWithReport() {
+        if (_uiState.value.isAutoSyncing) {
+            _uiState.update { it.copy(showLiveCheckReportDialog = true) }
+            return
+        }
+        val prevTitles = _uiState.value.discoveredItems.map { it.title.lowercase().take(60) }.toSet()
+        val prevRemoved = _uiState.value.lastLiveCheckReport?.outdatedRemovedCount ?: 0
+        val startMs = System.currentTimeMillis()
+        _uiState.update { it.copy(isAutoSyncing = true, showLiveCheckReportDialog = true) }
+
+        viewModelScope.launch {
+            val out = withContext(Dispatchers.IO) {
+                SyncEngine.runFullSync(getApplication(), "Live Check")
+            }
+            val elapsed = (System.currentTimeMillis() - startMs).coerceAtLeast(1L)
+            val newItems = out.discoveredItems.filter { it.title.lowercase().take(60) !in prevTitles }
+            val stateSnap = _uiState.value
+            val progs = stateSnap.dataset?.programs.orEmpty()
+            val pos = stateSnap.trackedPositions
+
+            val outdatedProgs = progs.count { (it.daysToDeadline != null && it.daysToDeadline < 0) || it.status.contains("Closed", true) }
+            val outdatedPos = pos.count { it.isDeadlinePast() && !it.isApplied() }
+            val fxCount = out.fxUpdatedMap?.size ?: 0
+            val handleCount = out.handlePosts.size
+            val detailsRefreshed = fxCount + handleCount + out.scanStatuses.count { it.status == "OK" }
+            val apisOk = (if (fxCount > 0) 1 else 0) + out.scanStatuses.count { it.status == "OK" }
+            val apisTotal = 1 + out.scanStatuses.count { it.status != "Manual Search" }.coerceAtLeast(if (out.logEntry.status == "Offline") 3 else 0)
+
+            val sourceLines = buildList {
+                add("Live FX (open.er-api.com)" to if (fxCount > 0) "$fxCount rates OK" else if (out.logEntry.status == "Offline") "Offline" else "Cached")
+                out.scanStatuses.forEach { st ->
+                    add(st.sourceName to if (st.status == "OK") "${st.itemCount} items OK" else st.status)
+                }
+                if (out.handleStatuses.isNotEmpty()) {
+                    out.handleStatuses.forEach { st -> add(st.sourceName to st.status) }
+                }
+            }
+
+            val report = LiveCheckReport(
+                timestamp = out.updatedConfig.lastSyncTimestamp,
+                durationMs = elapsed,
+                status = out.logEntry.status,
+                totalProgramsAudited = progs.size,
+                totalPositionsAudited = pos.size,
+                fxRatesRefreshed = fxCount,
+                handlesSyncedCount = handleCount,
+                detailsRefreshed = detailsRefreshed,
+                newItemsFound = newItems.size,
+                totalFeedItems = out.discoveredItems.size,
+                outdatedProgramsCount = outdatedProgs,
+                outdatedPositionsCount = outdatedPos,
+                outdatedRemovedCount = prevRemoved,
+                urgentDeadlinesCount = out.urgentCount,
+                apisOkCount = apisOk,
+                apisTotalCount = apisTotal.coerceAtLeast(1),
+                sourceLines = sourceLines,
+                newItemTitles = newItems.map { it.title },
+            )
+
+            _uiState.update { cur ->
+                val nextFx = out.fxUpdatedMap ?: cur.fxOverrides
+                cur.copy(
+                    isAutoSyncing = false,
+                    autoSyncConfig = out.updatedConfig,
+                    syncRunLog = prefs.loadSyncRunLog(),
+                    discoveredItems = if (out.discoveredItems.isNotEmpty()) out.discoveredItems else cur.discoveredItems,
+                    scanStatuses = if (out.scanStatuses.isNotEmpty()) out.scanStatuses else cur.scanStatuses,
+                    handleSyncPosts = if (out.handlePosts.isNotEmpty()) out.handlePosts else cur.handleSyncPosts,
+                    handleSyncStatuses = if (out.handleStatuses.isNotEmpty()) out.handleStatuses else cur.handleSyncStatuses,
+                    fxOverrides = nextFx,
+                    fxHistory = prefs.loadFxHistory(),
+                    lastLiveCheckReport = report,
+                    scanBanner = "Live Check: ${out.updatedConfig.lastSyncSummary}",
+                )
+            }
+        }
+    }
+
+    fun removeExpiredPositionsFromReport() {
+        val state = _uiState.value
+        val toRemove = state.trackedPositions.filter { it.isDeadlinePast() && !it.isApplied() }
+        if (toRemove.isEmpty()) return
+        val remaining = state.trackedPositions.filterNot { it.isDeadlinePast() && !it.isApplied() }
+        prefs.saveTrackedPositions(state.activeProfile.id, remaining)
+        val prevReport = state.lastLiveCheckReport
+        val updatedReport = prevReport?.copy(
+            outdatedPositionsCount = 0,
+            outdatedRemovedCount = prevReport.outdatedRemovedCount + toRemove.size,
+            totalPositionsAudited = remaining.size,
+        )
+        _uiState.update {
+            it.copy(
+                trackedPositions = remaining,
+                lastLiveCheckReport = updatedReport,
+                statusToast = "🧹 Removed ${toRemove.size} expired position(s) — applied items kept safe!",
+            )
+        }
     }
 
     fun updateAutoSyncConfig(cfg: AutoSyncConfig) {
