@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.21.0 (draft-21)`)
+# FellowLift — Release Notes (`v1.22.0 (draft-22)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.21.0 (draft-21)` • `versionCode 21` • **Date:** `2026-12-21`
+**Version / Draft:** `v1.22.0 (draft-22)` • `versionCode 22` • **Date:** `2026-12-21`
 
 ---
 
@@ -22,6 +22,16 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.22.0 (draft-22)` — CSV Weekly Storage, Daily 12:00 AM IST Color-Coded Excel (`.xlsx`), Provenance Dates & Reshufflable Datasheet
+- **Weekly CSV Auto-Storage (`WeeklyCsvJobService`):** Records all Fellowships, Positions, and metadata to `fellowlift_storage/fellowlift_master_weekly.csv` every 7 days via persisted Android `JobScheduler` (with app-open catch-up).
+- **Daily 12:00 AM IST Color-Coded Excel Sync (`DailyIstExcelReceiver` + `WorkbookExporter`):** Pure-Kotlin zero-dependency OOXML `.xlsx` generator rebuilds a 4-sheet workbook (`Master_Datasheet`, `Positions_A_R`, `Compare_Short`, `Compare_Extended`) every midnight **IST (`Asia/Kolkata`)**:
+  - **Outdated rows:** **Red font (`#C62828`)** on soft red fill (`#FFEBEE`).
+  - **Upcoming rows:** **Black font (`#000000`)** on crisp white/light zebra rows.
+  - **Salary heatmap:** Smooth 11-step **Green (highest) → Yellow (mid) → Red (lowest)** gradient.
+- **Short & Extended Comparative Exports:** Export both Short and Extended comparisons as `.csv` or color-coded `.xlsx` from **Export & Compare** tab and directly inside `CompareMatrixDialog`.
+- **Provenance Dates Everywhere:** Every Fellowship and Position now tracks & displays both **Date Discovered** and **Date Incorporated** (persisted safely with zero data loss).
+- **Interactive Reshufflable Datasheet (`DatasheetStorageDialog`):** Rearrange columns (`◀`/`▶`) and rows (`▲`/`▼`) with persisted custom order honored in both the live color-coded grid and CSV/Excel exports.
 
 ### `v1.21.0 (draft-21)` — Smooth Horizontal Compare Scroll & Tickbox Selection Mode
 - Added **animated `◀`/`▶` horizontal scroll controls**, live **horizontal scroll position bar**, column numbering (`#1..#10`), and alternating zebra-row shading to **`CompareMatrixDialog`**.

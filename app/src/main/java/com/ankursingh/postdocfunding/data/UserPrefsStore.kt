@@ -323,6 +323,7 @@ class UserPrefsStore(private val context: Context) {
                     put("readyDocs", JSONArray(p.readyDocs.toList()))
                     put("extraDocsNote", p.extraDocsNote)
                     put("submittedUrl", p.submittedUrl)
+                    put("dateIncorporated", p.dateIncorporated.ifBlank { p.dateDiscovered })
                 },
             )
         }
@@ -359,6 +360,7 @@ class UserPrefsStore(private val context: Context) {
         readyDocs = o.optJSONArray("readyDocs")?.toStrings()?.toSet().orEmpty(),
         extraDocsNote = o.optString("extraDocsNote", ""),
         submittedUrl = o.optString("submittedUrl", ""),
+        dateIncorporated = o.optString("dateIncorporated", "").ifBlank { o.optString("dateDiscovered", "2026-12-21") },
     )
 
     private fun defaultIndustryStartupSeedPositions(): List<TrackedPosition> = listOf(
@@ -1176,6 +1178,8 @@ class UserPrefsStore(private val context: Context) {
         put("degreeLevel", p.degreeLevel)
         put("isCustom", p.isCustom)
         put("sourceOrigin", p.sourceOrigin)
+        put("discoveredDate", p.discoveredDate)
+        put("incorporatedDate", p.incorporatedDate)
         put("domainTags", JSONArray(p.domainTags))
         put("url", p.url)
         put("matchedLabs", p.matchedLabs)
@@ -1231,12 +1235,97 @@ class UserPrefsStore(private val context: Context) {
         degreeLevel = o.optString("degreeLevel", "Postdoc"),
         isCustom = true,
         sourceOrigin = o.optString("sourceOrigin", "Uploaded Source"),
+        discoveredDate = o.optString("discoveredDate", java.time.LocalDate.now().toString()),
+        incorporatedDate = o.optString("incorporatedDate", java.time.LocalDate.now().toString()),
         domainTags = o.optJSONArray("domainTags")?.toStrings().orEmpty(),
         url = o.getString("url"),
         matchedLabs = o.getString("matchedLabs"),
         priority = o.getString("priority"),
         notes = o.getString("notes"),
     )
+
+    fun loadStorageScheduleConfig(): StorageScheduleConfig {
+        val raw = prefs.getString("storage_schedule_config_v1", null) ?: return StorageScheduleConfig()
+        return runCatching {
+            val o = JSONObject(raw)
+            StorageScheduleConfig(
+                csvWeeklyEnabled = o.optBoolean("csvWeeklyEnabled", true),
+                lastCsvUpdateEpochMs = o.optLong("lastCsvUpdateEpochMs", 0L),
+                lastCsvTimestamp = o.optString("lastCsvTimestamp", "Never"),
+                lastCsvRowCount = o.optInt("lastCsvRowCount", 0),
+                lastCsvFilePath = o.optString("lastCsvFilePath", ""),
+                lastCsvSizeBytes = o.optLong("lastCsvSizeBytes", 0L),
+                excelDailyIstEnabled = o.optBoolean("excelDailyIstEnabled", true),
+                lastExcelUpdateEpochMs = o.optLong("lastExcelUpdateEpochMs", 0L),
+                lastExcelTimestampIst = o.optString("lastExcelTimestampIst", "Never"),
+                lastExcelIstDateKey = o.optString("lastExcelIstDateKey", ""),
+                lastExcelRowCount = o.optInt("lastExcelRowCount", 0),
+                lastExcelFilePath = o.optString("lastExcelFilePath", ""),
+                lastExcelSizeBytes = o.optLong("lastExcelSizeBytes", 0L),
+            )
+        }.getOrDefault(StorageScheduleConfig())
+    }
+
+    fun saveStorageScheduleConfig(cfg: StorageScheduleConfig) {
+        val o = JSONObject().apply {
+            put("csvWeeklyEnabled", cfg.csvWeeklyEnabled)
+            put("lastCsvUpdateEpochMs", cfg.lastCsvUpdateEpochMs)
+            put("lastCsvTimestamp", cfg.lastCsvTimestamp)
+            put("lastCsvRowCount", cfg.lastCsvRowCount)
+            put("lastCsvFilePath", cfg.lastCsvFilePath)
+            put("lastCsvSizeBytes", cfg.lastCsvSizeBytes)
+            put("excelDailyIstEnabled", cfg.excelDailyIstEnabled)
+            put("lastExcelUpdateEpochMs", cfg.lastExcelUpdateEpochMs)
+            put("lastExcelTimestampIst", cfg.lastExcelTimestampIst)
+            put("lastExcelIstDateKey", cfg.lastExcelIstDateKey)
+            put("lastExcelRowCount", cfg.lastExcelRowCount)
+            put("lastExcelFilePath", cfg.lastExcelFilePath)
+            put("lastExcelSizeBytes", cfg.lastExcelSizeBytes)
+        }
+        prefs.edit().putString("storage_schedule_config_v1", o.toString()).apply()
+    }
+
+    fun loadDatasheetLayout(profileId: String): DatasheetLayoutPrefs {
+        val raw = prefs.getString(pKey(profileId, "datasheet_layout_v1"), null) ?: return DatasheetLayoutPrefs()
+        return runCatching {
+            val o = JSONObject(raw)
+            DatasheetLayoutPrefs(
+                columnOrder = o.optJSONArray("columnOrder")?.toStrings() ?: DatasheetColumn.defaultOrder(),
+                rowOrder = o.optJSONArray("rowOrder")?.toStrings().orEmpty(),
+            )
+        }.getOrDefault(DatasheetLayoutPrefs())
+    }
+
+    fun saveDatasheetLayout(profileId: String, layout: DatasheetLayoutPrefs) {
+        val o = JSONObject().apply {
+            put("columnOrder", JSONArray(layout.columnOrder))
+            put("rowOrder", JSONArray(layout.rowOrder))
+        }
+        prefs.edit().putString(pKey(profileId, "datasheet_layout_v1"), o.toString()).apply()
+    }
+
+    fun loadProgramIncorporatedDates(profileId: String): Map<String, String> {
+        val raw = prefs.getString(pKey(profileId, "prog_incorporated_dates_v1"), null) ?: return emptyMap()
+        return runCatching {
+            val o = JSONObject(raw)
+            val m = mutableMapOf<String, String>()
+            o.keys().forEach { k -> m[k] = o.optString(k, "") }
+            m.filterValues { it.isNotBlank() }
+        }.getOrDefault(emptyMap())
+    }
+
+    fun saveProgramIncorporatedDates(profileId: String, map: Map<String, String>) {
+        val o = JSONObject()
+        map.forEach { (k, v) -> o.put(k, v) }
+        prefs.edit().putString(pKey(profileId, "prog_incorporated_dates_v1"), o.toString()).apply()
+    }
+
+    fun loadCompareKeys(profileId: String): Set<String> =
+        prefs.getStringSet(pKey(profileId, "compare_keys_v1"), emptySet())?.toSet().orEmpty()
+
+    fun saveCompareKeys(profileId: String, keys: Set<String>) {
+        prefs.edit().putStringSet(pKey(profileId, "compare_keys_v1"), keys.toSet()).apply()
+    }
 
     private fun JSONArray.toStrings(): List<String> = (0 until length()).map { getString(it) }
 }

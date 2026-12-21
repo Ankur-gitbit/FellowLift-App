@@ -15,6 +15,9 @@ import com.ankursingh.postdocfunding.data.ComputedProgramFinancials
 import com.ankursingh.postdocfunding.data.ConnectedHandles
 import com.ankursingh.postdocfunding.data.Country
 import com.ankursingh.postdocfunding.data.CustomLanguagePack
+import com.ankursingh.postdocfunding.data.DatasheetColumn
+import com.ankursingh.postdocfunding.data.DatasheetLayoutPrefs
+import com.ankursingh.postdocfunding.data.DatasheetRow
 import com.ankursingh.postdocfunding.data.DegreeFilter
 import com.ankursingh.postdocfunding.data.DiscoveredOpportunity
 import com.ankursingh.postdocfunding.data.DisplaySettings
@@ -37,12 +40,14 @@ import com.ankursingh.postdocfunding.data.SecurityAuditEntry
 import com.ankursingh.postdocfunding.data.SecuritySettings
 import com.ankursingh.postdocfunding.data.SecurityStore
 import com.ankursingh.postdocfunding.data.SortColumn
+import com.ankursingh.postdocfunding.data.StorageScheduleConfig
 import com.ankursingh.postdocfunding.data.SyncRunLogEntry
 import com.ankursingh.postdocfunding.data.TableFilterState
 import com.ankursingh.postdocfunding.data.TrackedPosition
 import com.ankursingh.postdocfunding.data.UserPrefsStore
 import com.ankursingh.postdocfunding.data.UserProfile
 import com.ankursingh.postdocfunding.sync.AutoSyncScheduler
+import com.ankursingh.postdocfunding.sync.StorageSyncScheduler
 import com.ankursingh.postdocfunding.sync.SyncEngine
 import com.ankursingh.postdocfunding.util.AppStrings
 import com.ankursingh.postdocfunding.util.BiometricAuthManager
@@ -58,7 +63,9 @@ import com.ankursingh.postdocfunding.util.ParsedCvResult
 import com.ankursingh.postdocfunding.util.PositionImportResult
 import com.ankursingh.postdocfunding.util.PositionSourceImporter
 import com.ankursingh.postdocfunding.util.SourceScanner
+import com.ankursingh.postdocfunding.util.StorageArchiveManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -129,6 +136,13 @@ data class MainUiState(
     val compareKeys: Set<String> = emptySet(),
     val compareSelectMode: Boolean = false,
     val showCompareDialog: Boolean = false,
+    // Interactive Datasheet, Weekly CSV Storage & Daily 12:00 AM IST Excel (.xlsx) Sync
+    val storageScheduleConfig: StorageScheduleConfig = StorageScheduleConfig(),
+    val datasheetLayout: DatasheetLayoutPrefs = DatasheetLayoutPrefs(),
+    val programIncorporatedDates: Map<String, String> = emptyMap(),
+    val showDatasheetDialog: Boolean = false,
+    val datasheetInitialTab: Int = 0,
+    val isUpdatingStorage: Boolean = false,
     // Biometric & Multi-User Security state
     val securitySettings: SecuritySettings = SecuritySettings(),
     val authConfigs: Map<String, ProfileAuthConfig> = emptyMap(),
@@ -192,7 +206,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val syncCfg = prefs.loadAutoSyncConfig()
             val syncLog = prefs.loadSyncRunLog()
             val cachedItems = prefs.loadLatestSyncedItems()
+            val storageCfg = prefs.loadStorageScheduleConfig()
             AutoSyncScheduler.schedule(getApplication(), syncCfg)
+            StorageSyncScheduler.scheduleAll(getApplication(), storageCfg)
             val lockOnStart = secSettings.biometricLoginEnabled &&
                 secSettings.requireAuthOnLaunch &&
                 (authCfgs[active.id]?.isProtected == true)
@@ -209,6 +225,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     biometricStatus = bioStatus,
                     autoSyncConfig = syncCfg,
                     syncRunLog = syncLog,
+                    storageScheduleConfig = storageCfg,
                     discoveredItems = if (cachedItems.isNotEmpty()) cachedItems else it.discoveredItems,
                     isAppLocked = lockOnStart,
                 )
@@ -216,6 +233,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // Smart app-open cue if last real-time sync is stale
             if (syncCfg.enabled && syncCfg.isStale()) {
                 triggerFullSyncNow("App-Open Cue", silentIfOffline = true)
+            }
+            // Background catch-up for Weekly CSV storage & Daily 12:00 AM IST Excel (.xlsx)
+            // Delayed slightly so first frame renders instantaneously with zero CPU contention.
+            if (storageCfg.isWeeklyCsvStale() || storageCfg.isDailyIstExcelStale()) {
+                viewModelScope.launch(Dispatchers.IO) {
+                    delay(12_000L)
+                    var latest = storageCfg
+                    if (storageCfg.isWeeklyCsvStale()) {
+                        runCatching { latest = StorageArchiveManager.updateWeeklyCsvArchive(getApplication()) }
+                    }
+                    if (storageCfg.isDailyIstExcelStale()) {
+                        runCatching { latest = StorageArchiveManager.updateDailyIstExcelArchive(getApplication()) }
+                    }
+                    _uiState.update { it.copy(storageScheduleConfig = latest) }
+                }
             }
             applyActiveProfileState(baseDs, profiles, active)
         } catch (e: Exception) {
@@ -245,6 +277,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 trackers = prefs.loadTrackers(active.id),
                 householdMode = prefs.loadHouseholdMode(active.id),
                 fxOverrides = prefs.loadFxOverrides(active.id),
+                compareKeys = prefs.loadCompareKeys(active.id),
+                datasheetLayout = prefs.loadDatasheetLayout(active.id),
+                programIncorporatedDates = prefs.loadProgramIncorporatedDates(active.id),
                 selectedProgram = null,
             )
         }
@@ -401,6 +436,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(lastParsedCv = res) }
             onParsed(res)
         }
+    }
+
+    fun showToast(msg: String) {
+        _uiState.update { it.copy(statusToast = msg) }
     }
 
     fun clearToast() {
@@ -1623,14 +1662,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleCompareKey(key: String, label: String = "item") {
         val cur = _uiState.value.compareKeys
+        val profileId = _uiState.value.activeProfile.id
         if (key in cur) {
-            _uiState.update { it.copy(compareKeys = cur - key, statusToast = "Removed from Compare (${cur.size - 1}/${CompareItem.MAX_COMPARE})") }
+            val next = cur - key
+            prefs.saveCompareKeys(profileId, next)
+            _uiState.update { it.copy(compareKeys = next, statusToast = "Removed from Compare (${next.size}/${CompareItem.MAX_COMPARE})") }
         } else {
             if (cur.size >= CompareItem.MAX_COMPARE) {
                 _uiState.update { it.copy(statusToast = "Compare limit reached (max ${CompareItem.MAX_COMPARE} items). Remove one first.") }
                 return
             }
-            _uiState.update { it.copy(compareKeys = cur + key, statusToast = "Added \"$label\" to Compare (${cur.size + 1}/${CompareItem.MAX_COMPARE})") }
+            val next = cur + key
+            prefs.saveCompareKeys(profileId, next)
+            _uiState.update { it.copy(compareKeys = next, statusToast = "Added \"$label\" to Compare (${next.size}/${CompareItem.MAX_COMPARE})") }
         }
     }
 
@@ -1639,18 +1683,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleComparePosition(pos: TrackedPosition) = toggleCompareKey("pos_${pos.id}", pos.positionTitle.take(26))
 
     fun clearCompare() {
+        prefs.saveCompareKeys(_uiState.value.activeProfile.id, emptySet())
         _uiState.update { it.copy(compareKeys = emptySet(), compareSelectMode = false, statusToast = "Cleared comparison list") }
     }
 
     fun buildAllCompareCandidates(): List<CompareItem> {
         val state = _uiState.value
         val fxMap = effectiveFxMap()
+        val incMap = state.programIncorporatedDates
+        val defaultDate = state.dataset?.meta?.referenceDate?.ifBlank { LocalDate.now().toString() } ?: LocalDate.now().toString()
         val progItems = state.dataset?.programs.orEmpty().map { p ->
             val fin = computeFinancials(p)
             val tr = trackerFor(p.id)
             val pb = FellowshipPlaybookProvider.forProgram(p)
             val dDone = pb.documents.count { it.id in tr.readyDocuments }
-            CompareItem.fromProgram(p, fin, tr, "$dDone/${pb.documents.size}")
+            val disc = p.discoveredDate.ifBlank { defaultDate }
+            val inc = incMap[p.id] ?: p.incorporatedDate.ifBlank { disc }
+            CompareItem.fromProgram(p.copy(discoveredDate = disc, incorporatedDate = inc), fin, tr, "$dDone/${pb.documents.size}")
         }
         val posItems = state.trackedPositions.map { pos ->
             val reqDocs = OpportunityLevel.requiredDocsForLevel(pos.level)
@@ -1659,6 +1708,155 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             CompareItem.fromPosition(pos, pos.matchScoreFor(state.activeProfile), "$dDone/${reqDocs.size}", fx)
         }
         return progItems + posItems
+    }
+
+    // ---------- Interactive Reshufflable Datasheet, Weekly CSV & Daily 12 AM IST Excel ----------
+
+    fun setShowDatasheetDialog(show: Boolean, initialTab: Int = 0) {
+        _uiState.update { it.copy(showDatasheetDialog = show, datasheetInitialTab = initialTab) }
+    }
+
+    fun buildDatasheetRows(): List<DatasheetRow> {
+        val state = _uiState.value
+        val ds = state.dataset ?: return emptyList()
+        val fxMap = effectiveFxMap()
+        val incMap = state.programIncorporatedDates
+        val defaultDate = ds.meta.referenceDate.ifBlank { LocalDate.now().toString() }
+        val today = LocalDate.now()
+        val list = mutableListOf<DatasheetRow>()
+
+        ds.programs.forEach { p ->
+            val fin = computeFinancials(p)
+            val iso = p.deadlineDate
+            val isOutdated = !iso.isNullOrBlank() && runCatching { LocalDate.parse(iso).isBefore(today) }.getOrDefault(false)
+            val isUpcoming = !iso.isNullOrBlank() && !isOutdated
+            val tr = trackerFor(p.id)
+            val disc = p.discoveredDate.ifBlank { defaultDate }
+            val inc = incMap[p.id] ?: p.incorporatedDate.ifBlank { disc }
+            list.add(
+                DatasheetRow(
+                    rowKey = "prog_${p.id}",
+                    kind = "Fellowship",
+                    title = p.name,
+                    institution = p.funder,
+                    location = p.countryName,
+                    netMonthlyInr = fin.netMonthlyInr,
+                    grossAnnualInr = fin.grossAnnualInr,
+                    netMonthlyLocalFormatted = Formatters.formatLocal(p.currencySymbol, fin.netMonthlyLocal) + "/mo",
+                    taxPct = p.effectiveTaxPct,
+                    deadline = iso ?: "Rolling",
+                    status = "${p.status}${if (tr.stage != ApplicationStage.NOT_STARTED) " • ${tr.stage.label}" else ""}",
+                    matchPct = p.fitScore,
+                    discoveredDate = disc,
+                    incorporatedDate = inc,
+                    sourceOrLevel = "${p.degreeLevel} • ${p.sourceOrigin}",
+                    isOutdated = isOutdated,
+                    isUpcoming = isUpcoming,
+                    url = p.url,
+                ),
+            )
+        }
+
+        state.trackedPositions.forEach { pos ->
+            val fx = fxMap[pos.currency] ?: 95.0
+            val outdated = pos.isDeadlinePast(today)
+            val disc = pos.dateDiscovered.ifBlank { defaultDate }
+            val inc = pos.dateIncorporated.ifBlank { disc }
+            list.add(
+                DatasheetRow(
+                    rowKey = "pos_${pos.id}",
+                    kind = "Position",
+                    title = pos.positionTitle,
+                    institution = "${pos.piOrLab} • ${pos.institution}",
+                    location = pos.location,
+                    netMonthlyInr = pos.monthlyNetInr,
+                    grossAnnualInr = pos.grossAnnualLocal * fx,
+                    netMonthlyLocalFormatted = if (pos.monthlyNetLocal > 0) "${Formatters.formatLocal(pos.currencySymbol, pos.monthlyNetLocal)}/mo" else pos.statedGrossSalary,
+                    taxPct = pos.taxDeductionPct,
+                    deadline = pos.applicationDeadline,
+                    status = pos.applicationStatus,
+                    matchPct = pos.matchScoreFor(state.activeProfile),
+                    discoveredDate = disc,
+                    incorporatedDate = inc,
+                    sourceOrLevel = "${pos.level} • ${pos.sourcePlatform}",
+                    isOutdated = outdated,
+                    isUpcoming = !outdated,
+                    url = pos.applicationLink,
+                ),
+            )
+        }
+
+        return StorageArchiveManager.applyRowOrder(list, state.datasheetLayout.rowOrder)
+    }
+
+    fun moveDatasheetColumn(fromIdx: Int, toIdx: Int) {
+        val state = _uiState.value
+        val cur = DatasheetColumn.orderedFrom(state.datasheetLayout.columnOrder).map { it.id }.toMutableList()
+        if (fromIdx !in cur.indices || toIdx !in cur.indices) return
+        val item = cur.removeAt(fromIdx)
+        cur.add(toIdx, item)
+        val updated = state.datasheetLayout.copy(columnOrder = cur)
+        prefs.saveDatasheetLayout(state.activeProfile.id, updated)
+        _uiState.update { it.copy(datasheetLayout = updated) }
+    }
+
+    fun moveDatasheetRow(rowKey: String, delta: Int) {
+        val state = _uiState.value
+        val curKeys = buildDatasheetRows().map { it.rowKey }.toMutableList()
+        val idx = curKeys.indexOf(rowKey)
+        val target = idx + delta
+        if (idx < 0 || target !in curKeys.indices) return
+        val moved = curKeys.removeAt(idx)
+        curKeys.add(target, moved)
+        val updated = state.datasheetLayout.copy(rowOrder = curKeys)
+        prefs.saveDatasheetLayout(state.activeProfile.id, updated)
+        _uiState.update { it.copy(datasheetLayout = updated) }
+    }
+
+    fun resetDatasheetLayout() {
+        val state = _uiState.value
+        val reset = DatasheetLayoutPrefs()
+        prefs.saveDatasheetLayout(state.activeProfile.id, reset)
+        _uiState.update { it.copy(datasheetLayout = reset, statusToast = "Reset column & row order to defaults") }
+    }
+
+    fun updateStorageScheduleConfig(cfg: StorageScheduleConfig) {
+        prefs.saveStorageScheduleConfig(cfg)
+        StorageSyncScheduler.scheduleAll(getApplication(), cfg)
+        _uiState.update {
+            it.copy(
+                storageScheduleConfig = cfg,
+                statusToast = "Storage schedule updated (CSV weekly: ${if (cfg.csvWeeklyEnabled) "ON" else "OFF"}, Excel 12 AM IST: ${if (cfg.excelDailyIstEnabled) "ON" else "OFF"})",
+            )
+        }
+    }
+
+    fun refreshWeeklyCsvNow() {
+        _uiState.update { it.copy(isUpdatingStorage = true) }
+        viewModelScope.launch {
+            val updated = withContext(Dispatchers.IO) { StorageArchiveManager.updateWeeklyCsvArchive(getApplication()) }
+            _uiState.update {
+                it.copy(
+                    isUpdatingStorage = false,
+                    storageScheduleConfig = updated,
+                    statusToast = "Weekly CSV updated (${updated.lastCsvRowCount} rows, ${StorageArchiveManager.formatBytes(updated.lastCsvSizeBytes)})",
+                )
+            }
+        }
+    }
+
+    fun refreshDailyExcelNow() {
+        _uiState.update { it.copy(isUpdatingStorage = true) }
+        viewModelScope.launch {
+            val updated = withContext(Dispatchers.IO) { StorageArchiveManager.updateDailyIstExcelArchive(getApplication()) }
+            _uiState.update {
+                it.copy(
+                    isUpdatingStorage = false,
+                    storageScheduleConfig = updated,
+                    statusToast = "Daily IST Excel (.xlsx) rebuilt (${updated.lastExcelRowCount} rows, ${StorageArchiveManager.formatBytes(updated.lastExcelSizeBytes)})",
+                )
+            }
+        }
     }
 
     fun buildSelectedCompareItems(): List<CompareItem> {

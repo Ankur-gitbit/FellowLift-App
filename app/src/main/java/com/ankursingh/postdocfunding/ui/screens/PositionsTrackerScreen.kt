@@ -666,6 +666,12 @@ private fun PositionCard(
 
         Text("Domain (F): ${pos.researchDomain}", color = ScientificColors.TextSecondary, fontSize = 10.sp)
         Text("Skills (M): ${pos.matchingSkills}", color = ScientificColors.Cyan, fontSize = 10.sp)
+        Text(
+            "Discovered: ${pos.dateDiscovered.ifBlank { "—" }}  •  Incorporated: ${pos.dateIncorporated.ifBlank { pos.dateDiscovered.ifBlank { "—" } }}",
+            color = ScientificColors.TextMuted,
+            fontSize = 9.sp,
+            fontFamily = FontFamily.Monospace,
+        )
 
         // Status Switcher Row (Col P)
         Row(

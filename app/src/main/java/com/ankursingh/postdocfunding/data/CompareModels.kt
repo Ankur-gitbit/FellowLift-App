@@ -31,6 +31,8 @@ data class CompareItem(
     val skillsOrDomains: String,
     val docsReadyLabel: String,
     val url: String,
+    val discoveredDate: String = "",
+    val incorporatedDate: String = "",
 ) {
     companion object {
         const val MIN_COMPARE = 2
@@ -68,6 +70,8 @@ data class CompareItem(
             skillsOrDomains = p.domainTags.joinToString(", ").ifBlank { p.category },
             docsReadyLabel = docsReady,
             url = p.url,
+            discoveredDate = p.discoveredDate.ifBlank { "Curated" },
+            incorporatedDate = p.incorporatedDate.ifBlank { p.discoveredDate.ifBlank { "Curated" } },
         )
 
         fun fromPosition(
@@ -102,6 +106,8 @@ data class CompareItem(
             skillsOrDomains = pos.matchingSkills.ifBlank { pos.researchDomain },
             docsReadyLabel = docsReady,
             url = pos.applicationLink,
+            discoveredDate = pos.dateDiscovered,
+            incorporatedDate = pos.dateIncorporated.ifBlank { pos.dateDiscovered },
         )
     }
 }

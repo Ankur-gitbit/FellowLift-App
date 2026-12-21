@@ -64,6 +64,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.ankursingh.postdocfunding.data.CompareItem
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
 import com.ankursingh.postdocfunding.util.Formatters
+import com.ankursingh.postdocfunding.util.StorageArchiveManager
+import com.ankursingh.postdocfunding.util.WorkbookExporter
 import kotlinx.coroutines.launch
 
 @Composable
@@ -220,6 +222,24 @@ fun CompareMatrixDialog(
                         label = { Text("Export CSV", fontSize = 10.sp) },
                         leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(13.dp)) },
                     )
+                    FilterChip(
+                        selected = false,
+                        onClick = {
+                            val bytes = WorkbookExporter.buildCompareOnlyXlsx(items, extended = inDepth)
+                            val name = if (inDepth) "FellowLift_Compare_Extended.xlsx" else "FellowLift_Compare_Short.xlsx"
+                            runCatching {
+                                StorageArchiveManager.shareBytes(
+                                    context = context,
+                                    fileName = name,
+                                    mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                    bytes = bytes,
+                                    chooserTitle = "Share $name",
+                                )
+                            }
+                        },
+                        label = { Text(if (inDepth) "Ext .xlsx" else "Short .xlsx", fontSize = 10.sp) },
+                        leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(13.dp)) },
+                    )
                 }
                 if (items.isNotEmpty()) {
                     FilterChip(
@@ -356,6 +376,8 @@ fun CompareMatrixDialog(
                             MatrixCell("Portable / Loc", labelW, 38.dp, ScientificColors.BgHeader, ScientificColors.TextSecondary, bold = true)
                             MatrixCell("Docs Ready", labelW, 38.dp, ScientificColors.BgHeader, ScientificColors.TextSecondary, bold = true)
                             MatrixCell("Skills / Fields", labelW, 54.dp, ScientificColors.BgHeader, ScientificColors.TextSecondary, bold = true)
+                            MatrixCell("Discovered", labelW, 36.dp, ScientificColors.BgHeader, ScientificColors.TextSecondary, bold = true)
+                            MatrixCell("Incorporated", labelW, 36.dp, ScientificColors.BgHeader, ScientificColors.TextSecondary, bold = true)
                             MatrixCell("Listing Link", labelW, 38.dp, ScientificColors.BgHeader, ScientificColors.Sky, bold = true)
                         }
                     }
@@ -451,6 +473,8 @@ fun CompareMatrixDialog(
                                     MatrixCell(itItem.portableOrReloc, colW, 38.dp, rowBgEven, ScientificColors.TextSecondary)
                                     MatrixCell(itItem.docsReadyLabel, colW, 38.dp, rowBgOdd, ScientificColors.Emerald, mono = true)
                                     MatrixCell(itItem.skillsOrDomains, colW, 54.dp, rowBgEven, ScientificColors.TextSecondary)
+                                    MatrixCell(itItem.discoveredDate.ifBlank { "—" }, colW, 36.dp, rowBgOdd, ScientificColors.TextSecondary, mono = true)
+                                    MatrixCell(itItem.incorporatedDate.ifBlank { "—" }, colW, 36.dp, rowBgEven, ScientificColors.Cyan, mono = true)
                                     Box(
                                         modifier = Modifier
                                             .width(colW)
@@ -479,7 +503,7 @@ fun CompareMatrixDialog(
                     Icon(if (inDepth) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        if (inDepth) "Collapse to Core Metrics" else "Extend List — View In-Depth Comparative (+9 Rows)",
+                        if (inDepth) "Collapse to Core Metrics" else "Extend List — View In-Depth Comparative (+11 Rows)",
                         color = ScientificColors.Violet,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,

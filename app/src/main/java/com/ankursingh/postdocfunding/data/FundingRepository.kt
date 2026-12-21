@@ -120,6 +120,8 @@ object FundingRepository {
                 degreeLevel = obj.optString("degreeLevel", "Postdoc"),
                 isCustom = obj.optBoolean("isCustom", false),
                 sourceOrigin = obj.optString("sourceOrigin", "Curated"),
+                discoveredDate = obj.optString("discoveredDate", "").ifBlank { meta.referenceDate },
+                incorporatedDate = obj.optString("incorporatedDate", "").ifBlank { meta.referenceDate },
                 domainTags = obj.getJSONArray("domainTags").toStringList(),
                 url = obj.getString("url"),
                 matchedLabs = obj.getString("matchedLabs"),

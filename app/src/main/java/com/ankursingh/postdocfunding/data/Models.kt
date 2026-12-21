@@ -100,6 +100,8 @@ data class FundingProgram(
     val degreeLevel: String = "Postdoc", // "Postdoc" | "PhD"
     val isCustom: Boolean = false,
     val sourceOrigin: String = "Curated",
+    val discoveredDate: String = "",
+    val incorporatedDate: String = "",
     val domainTags: List<String>,
     val url: String,
     val matchedLabs: String,

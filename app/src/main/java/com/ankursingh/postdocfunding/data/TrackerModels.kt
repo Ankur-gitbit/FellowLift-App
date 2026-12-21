@@ -184,6 +184,7 @@ data class TrackedPosition(
     val readyDocs: Set<String> = emptySet(),
     val extraDocsNote: String = "",
     val submittedUrl: String = "",
+    val dateIncorporated: String = "",
 ) {
     fun isComplete18of18(): Boolean = listOf(
         dateDiscovered, positionTitle, institution, piOrLab, location, researchDomain,

@@ -179,6 +179,12 @@ fun ProgramDetailSheet(
                 }
                 DetailPill("${program.durationMonths} mo", ScientificColors.TextSecondary, ScientificColors.BgCard)
             }
+            Text(
+                "Discovered: ${program.discoveredDate.ifBlank { "Curated" }}  •  Incorporated into memory: ${program.incorporatedDate.ifBlank { program.discoveredDate.ifBlank { "Curated" } }}",
+                color = ScientificColors.TextMuted,
+                fontSize = 9.5.sp,
+                fontFamily = FontFamily.Monospace,
+            )
 
             // Financial Breakdown Card
             SectionBox("Financial Breakdown (Gross → Net → Savings → PPP)") {

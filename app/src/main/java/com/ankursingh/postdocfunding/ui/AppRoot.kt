@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -62,6 +63,7 @@ import com.ankursingh.postdocfunding.ui.components.AutoSyncDialog
 import com.ankursingh.postdocfunding.ui.components.CompareMatrixDialog
 import com.ankursingh.postdocfunding.ui.components.CurrencyToolsDialog
 import com.ankursingh.postdocfunding.ui.components.CustomLanguageDialog
+import com.ankursingh.postdocfunding.ui.components.DatasheetStorageDialog
 import com.ankursingh.postdocfunding.ui.components.DownloadsDialog
 import com.ankursingh.postdocfunding.ui.components.ExcludedCountriesDialog
 import com.ankursingh.postdocfunding.ui.components.FellowshipTrackerDialog
@@ -326,31 +328,11 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     }
                     IconButton(
                         modifier = Modifier.size(36.dp),
-                        onClick = {
-                            val activeList = if (state.selectedTabIndex == 0) {
-                                if (state.overviewCountryCode == "ALL") ds.programs
-                                else ds.programs.filter { it.countryCode == state.overviewCountryCode }
-                            } else {
-                                val code = countries.getOrNull(state.selectedTabIndex - 1)?.code ?: ""
-                                val raw = ds.programs.filter { it.countryCode == code }
-                                vm.applyFilterAndSort(raw, vm.filterForCountry(code))
-                            }
-                            val csv = Formatters.buildCsv(
-                                programs = activeList,
-                                compute = vm::computeFinancials,
-                                tracker = vm::trackerFor,
-                            )
-                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/csv"
-                                putExtra(Intent.EXTRA_SUBJECT, "FellowLift Export (${state.activeProfile.name})")
-                                putExtra(Intent.EXTRA_TEXT, csv)
-                            }
-                            context.startActivity(Intent.createChooser(sendIntent, "Export CSV to Google Sheets / Drive"))
-                        },
+                        onClick = { vm.setShowDatasheetDialog(true, initialTab = 0) },
                     ) {
                         Icon(
-                            Icons.Default.Share,
-                            contentDescription = "Export CSV",
+                            Icons.Default.TableChart,
+                            contentDescription = "Datasheet, Weekly CSV & Daily 12 AM IST Excel",
                             tint = ScientificColors.Emerald,
                             modifier = Modifier.size(18.dp),
                         )
@@ -854,6 +836,26 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             onClearAll = vm::clearCompare,
             onStartTickboxMode = { vm.setCompareSelectMode(true) },
             onDismiss = { vm.setShowCompareDialog(false) },
+        )
+    }
+
+    if (state.showDatasheetDialog) {
+        DatasheetStorageDialog(
+            initialTab = state.datasheetInitialTab,
+            rows = vm.buildDatasheetRows(),
+            positions = state.trackedPositions,
+            compareItems = vm.buildSelectedCompareItems(),
+            layoutPrefs = state.datasheetLayout,
+            storageConfig = state.storageScheduleConfig,
+            isBusy = state.isUpdatingStorage,
+            onMoveColumn = vm::moveDatasheetColumn,
+            onMoveRow = vm::moveDatasheetRow,
+            onResetLayout = vm::resetDatasheetLayout,
+            onUpdateScheduleConfig = vm::updateStorageScheduleConfig,
+            onRefreshWeeklyCsvNow = vm::refreshWeeklyCsvNow,
+            onRefreshDailyExcelNow = vm::refreshDailyExcelNow,
+            onToast = vm::showToast,
+            onDismiss = { vm.setShowDatasheetDialog(false) },
         )
     }
 
