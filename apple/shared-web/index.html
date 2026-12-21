@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FellowLift" />
+<meta name="theme-color" content="#0B1930" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<link rel="icon" type="image/png" href="./icon-192.png" />
+<title>FellowLift v1.22.0 (draft-22) — iPhone & MacBook Edition</title>
+<style>
+:root{
+  --bg:#070B14; --elev:#0E1525; --card:#131C30; --hdr:#1B2640; --bdr:#243350;
+  --tx:#EDF2F9; --tx2:#A2B2CB; --tx3:#6E819F;
+  --cyan:#22D3EE; --cyan-d:#0E3440; --em:#34D399; --em-d:#0E3629;
+  --amb:#FBBF24; --amb-d:#382A0D; --cor:#FB7185; --cor-d:#3F1722;
+  --vio:#A78BFA; --vio-d:#2A1E47; --gold:#E8C15A; --navy:#0B1930;
+  --fs:13px;
+}
+body.light{
+  --bg:#F4F6FA; --elev:#FFFFFF; --card:#FFFFFF; --hdr:#E9EEF5; --bdr:#D0DAE6;
+  --tx:#0B1930; --tx2:#44556E; --tx3:#6C7E96;
+  --cyan:#0284C7; --cyan-d:#E0F2FE; --em:#059669; --em-d:#D1FAE5;
+  --amb:#B45309; --amb-d:#FEF3C7; --cor:#E11D48; --cor-d:#FFE4E6;
+  --vio:#6D28D9; --vio-d:#EDE9FE;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;font-size:var(--fs);overflow:hidden;}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--elev);border-bottom:1px solid var(--bdr);flex-shrink:0;}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;}
+.brand img{width:30px;height:30px;border-radius:8px;border:1px solid rgba(232,193,90,.45);}
+.brand-t{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;white-space:nowrap;}
+.badge{font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px;background:var(--amb-d);color:var(--amb);}
+.sub{font-size:10px;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hdr-actions{display:flex;gap:5px;flex-shrink:0;}
+.ibtn{background:var(--card);border:1px solid var(--bdr);color:var(--tx);border-radius:9px;padding:6px 9px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+.ibtn:active{transform:scale(.96);}
+.desktop-nav{display:flex;gap:6px;padding:6px 14px;background:var(--elev);border-bottom:1px solid var(--bdr);overflow-x:auto;flex-shrink:0;}
+.ntab{background:transparent;border:1px solid transparent;color:var(--tx2);padding:6px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.ntab.active{background:var(--cyan-d);color:var(--cyan);border-color:rgba(34,211,238,.35);}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 96px;}
+.bottom-nav{display:none;background:var(--elev);border-top:1px solid var(--bdr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;flex-shrink:0;}
+.btab{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:var(--tx2);font-size:9.5px;font-weight:700;padding:4px 8px;border-radius:10px;cursor:pointer;}
+.btab span.ic{font-size:16px;line-height:1.1;}
+.btab.active{color:var(--cyan);background:var(--cyan-d);}
+@media(max-width:760px){
+  .desktop-nav{display:none;}
+  .bottom-nav{display:flex;}
+  main{padding:10px 10px 104px;}
+  header{padding:8px 10px;}
+}
+.grid{display:grid;gap:10px;}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,.14);}
+body.light .card{box-shadow:0 2px 8px rgba(11,25,48,.06);}
+.kpi-l{font-size:10px;color:var(--tx3);font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+.kpi-v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;}
+.kpi-s{font-size:10px;color:var(--tx2);}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.row-sb{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid var(--bdr);background:var(--elev);color:var(--tx2);cursor:pointer;white-space:nowrap;}
+.chip.on{background:var(--cyan-d);color:var(--cyan);border-color:var(--cyan);}
+.chip.em{background:var(--em-d);color:var(--em);border-color:rgba(52,211,153,.4);}
+.chip.cor{background:var(--cor-d);color:var(--cor);border-color:rgba(251,113,133,.4);}
+.chip.amb{background:var(--amb-d);color:var(--amb);border-color:rgba(251,191,36,.4);}
+.btn{background:var(--cyan);color:#06121A;border:none;border-radius:9px;padding:8px 13px;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+.btn.em{background:var(--em);color:#041A12;}
+.btn.vio{background:var(--vio);color:#120829;}
+.btn.out{background:transparent;color:var(--tx);border:1px solid var(--bdr);}
+.btn:active{transform:scale(.97);}
+input,select,textarea{background:var(--elev);border:1px solid var(--bdr);color:var(--tx);border-radius:9px;padding:8px 10px;font-size:12px;font-family:inherit;outline:none;}
+input:focus,select:focus{border-color:var(--cyan);}
+.sec-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--cyan);margin:0 0 8px;}
+.prog-card{display:flex;flex-direction:column;gap:7px;}
+.prog-card.ticked{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan);}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;}
+.tag{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--hdr);color:var(--tx2);}
+.hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{border-collapse:collapse;width:100%;font-size:11px;}
+th,td{padding:7px 9px;border:1px solid #D0D7DE;text-align:left;vertical-align:middle;white-space:nowrap;}
+th{background:#0B1930;color:#FFFFFF;font-weight:800;position:sticky;top:0;z-index:2;}
+.ds-upcoming{background:#FFFFFF;color:#000000;}
+.ds-upcoming-alt{background:#F4F6F9;color:#000000;}
+.ds-outdated{background:#FFEBEE;color:#C62828;font-weight:700;}
+.cmp-wrap{display:flex;border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
+.cmp-labels{flex-shrink:0;width:130px;background:var(--hdr);}
+.cmp-labels div{height:40px;padding:4px 8px;display:flex;align-items:center;font-size:10px;font-weight:700;border-bottom:1px solid var(--bdr);color:var(--tx2);}
+.cmp-cols{display:flex;overflow-x:auto;scroll-behavior:smooth;flex:1;}
+.cmp-col{flex-shrink:0;width:170px;border-left:1px solid var(--bdr);}
+.cmp-col div{height:40px;padding:4px 8px;display:flex;align-items:center;font-size:10.5px;border-bottom:1px solid var(--bdr);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cmp-col div.head{height:58px;flex-direction:column;align-items:flex-start;justify-content:center;background:var(--card);font-weight:800;white-space:normal;}
+.cmp-col div.win{background:var(--em-d);color:var(--em);font-weight:800;}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;background:var(--em);color:#041A12;border:none;border-radius:999px;padding:12px 16px;font-weight:800;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;gap:6px;}
+@media(max-width:760px){.fab{bottom:calc(72px + env(safe-area-inset-bottom));}}
+.tray{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:35;background:var(--hdr);border:1px solid var(--cyan);border-radius:12px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);}
+@media(min-width:761px){.tray{bottom:16px;right:160px;left:auto;max-width:520px;}}
+.modal-bg{position:fixed;inset:0;background:rgba(3,7,18,.72);z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(6px);}
+.modal{background:var(--elev);border:1px solid var(--cyan);border-radius:16px;max-width:760px;width:100%;max-height:90dvh;overflow-y:auto;padding:16px;}
+.hidden{display:none!important;}
+.toast{position:fixed;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border:1px solid var(--gold);padding:8px 14px;border-radius:999px;font-size:11.5px;font-weight:700;z-index:80;box-shadow:0 6px 20px rgba(0,0,0,.4);}
+.prog-bar{height:5px;border-radius:3px;background:var(--hdr);overflow:hidden;}
+.prog-bar>i{display:block;height:100%;background:var(--cyan);}
+.legend-grad{display:inline-block;width:72px;height:10px;border-radius:3px;background:linear-gradient(90deg,#A5D6A7,#FFF59D,#FFCDD2);vertical-align:middle;}
+.gantt-row{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--bdr);}
+.gantt-track{position:relative;height:16px;background:var(--elev);border-radius:4px;overflow:hidden;}
+.gantt-bar{position:absolute;top:2px;height:12px;border-radius:3px;background:var(--cyan);}
+.chk{width:18px;height:18px;accent-color:#22D3EE;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <img src="./icon-192.png" alt="FellowLift" />
+      <div style="min-width:0;">
+        <div class="brand-t">FellowLift <span class="badge">v1.22.0</span></div>
+        <div class="sub" id="hdrSub">iPhone & MacBook Edition • draft-22</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="ibtn" id="btnFontDown" title="Smaller text">A−</button>
+      <button class="ibtn" id="btnFontUp" title="Larger text">A+</button>
+      <button class="ibtn" id="btnTheme" title="Toggle Light/Dark">◐</button>
+    </div>
+  </header>
+
+  <nav class="desktop-nav" id="desktopNav"></nav>
+  <main id="main"></main>
+  <nav class="bottom-nav" id="bottomNav"></nav>
+</div>
+
+<div id="compareTray" class="tray hidden"></div>
+<button class="fab" id="fabLiveCheck">🔄 Live Check</button>
+<div id="modalRoot" class="modal-bg hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="./app-data.js"></script>
+<script src="./xlsx-writer.js"></script>
+<script>
+(function(){
+  const DATA = window.FELLOWLIFT_DATA;
+  const DS = DATA.dataset;
+  const TODAY = new Date().toISOString().slice(0,10);
+  const STORE_KEY = "fellowlift_apple_state_v1";
+  const LEVELS = ["Postdoc","PhD","Masters","Bachelors","Faculty","Industry","Startups"];
+  const COLS_DEF = [
+    {id:"title", label:"Title / Program"},
+    {id:"kind", label:"Type"},
+    {id:"institution", label:"Funder / Lab"},
+    {id:"location", label:"Location"},
+    {id:"salaryInr", label:"Net/mo (INR)"},
+    {id:"grossInr", label:"Gross/yr (INR)"},
+    {id:"salaryLocal", label:"Net/mo (Local)"},
+    {id:"tax", label:"Tax %"},
+    {id:"deadline", label:"Deadline"},
+    {id:"status", label:"Status"},
+    {id:"match", label:"Fit / Match %"},
+    {id:"discovered", label:"Date Discovered"},
+    {id:"incorporated", label:"Date Incorporated"},
+    {id:"source", label:"Level / Source"}
+  ];
+
+  const defaultState = () => ({
+    tab: "canvas",
+    country: "ALL",
+    cTab: "USA",
+    cSearch: "",
+    cSort: "fit",
+    posLevel: "Postdoc",
+    posSearch: "",
+    posSavedOnly: false,
+    urgentDays: 90,
+    enabledTracks: LEVELS.slice(),
+    fx: Object.assign({}, DS.fxToInr),
+    trackers: {},
+    positions: DATA.seedPositions.map(p => Object.assign({}, p)),
+    compareKeys: [],
+    compareSelectMode: false,
+    compareExtended: false,
+    colOrder: COLS_DEF.map(c => c.id),
+    rowOrder: [],
+    dsFilter: "All",
+    dsSearch: "",
+    dsReorder: false,
+    light: false,
+    fontSize: 13,
+    weeklyCsvAt: "",
+    weeklyCsvMs: 0,
+    dailyExcelIstDate: "",
+    dailyExcelIstAt: "",
+    lastLiveCheck: null,
+  });
+
+  let state = Object.assign(defaultState(), JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
+  if (!state.positions || !state.positions.length) state.positions = DATA.seedPositions.slice();
+  if (!state.colOrder || !state.colOrder.length) state.colOrder = COLS_DEF.map(c => c.id);
+  function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+
+  function istDateKey(d = new Date()){
+    return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+  }
+  function istTimestamp(d = new Date()){
+    return new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}).format(d) + " IST";
+  }
+
+  function toast(msg){
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.classList.remove("hidden");
+    clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.add("hidden"), 2600);
+  }
+
+  function inrL(v){ return v && v > 0 ? "₹" + (v/100000).toFixed(2) + "L" : "TBD"; }
+  function isPast(iso){
+    const m = String(iso||"").match(/(\d{4}-\d{2}-\d{2})/);
+    if (!m) return false;
+    return m[1] < TODAY;
+  }
+  function daysUntil(iso){
+    const m = String(iso||"").match(/(\d{4}-\d{2}-\d{2})/);
+    if (!m) return null;
+    const diff = (new Date(m[1]+"T00:00:00") - new Date(TODAY+"T00:00:00")) / 86400000;
+    return Math.round(diff);
+  }
+  function progFin(p){
+    const fx = state.fx[p.currency] || DS.fxToInr[p.currency] || 1;
+    return {
+      netMoInr: p.netMonthlyLocal * fx,
+      grossYrInr: p.grossAnnualLocal * fx,
+      netMoLoc: p.currencySymbol + Math.round(p.netMonthlyLocal).toLocaleString("en-US") + "/mo",
+    };
+  }
+  function csvCell(v){
+    const s = String(v ?? "").replace(/\r?\n/g," ");
+    return /[",]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+  }
+
+  function downloadFile(name, bytesOrText, mime){
+    const bytes = typeof bytesOrText === "string" ? new TextEncoder().encode(bytesOrText) : bytesOrText;
+    // If inside native macOS FellowLift.app WKWebView, invoke native NSSavePanel!
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.fellowliftSave) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      window.webkit.messageHandlers.fellowliftSave.postMessage({ name, mime, base64: btoa(bin) });
+      toast("Saving " + name + " via Finder…");
+      return;
+    }
+    const blob = new Blob([bytes], { type: mime });
+    // iPhone Share Sheet if available
+    if (navigator.canShare && /iPhone|iPad/.test(navigator.userAgent)) {
+      const f = new File([blob], name, { type: mime });
+      if (navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: name }).catch(()=>{});
+        return;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast("Downloaded " + name);
+  }
+
+  function buildDatasheetRows(){
+    const rows = [];
+    DS.programs.forEach(p => {
+      const f = progFin(p);
+      const t = state.trackers["prog_"+p.id] || {};
+      const out = isPast(p.deadlineDate);
+      rows.push({
+        key: "prog_"+p.id, kind:"Fellowship", title:p.name, institution:p.funder,
+        location:p.countryName, salaryInrNum:f.netMoInr, salaryInr:inrL(f.netMoInr)+"/mo",
+        grossInrNum:f.grossYrInr, grossInr:inrL(f.grossYrInr)+"/yr", salaryLocal:f.netMoLoc,
+        tax:p.effectiveTaxPct.toFixed(1)+"%", deadline:p.deadlineDate||"Rolling",
+        status:p.status + (t.stage ? " • "+t.stage : ""), match:p.fitScore+"%", matchNum:p.fitScore,
+        discovered:p.discoveredDate || DS.meta.referenceDate,
+        incorporated:p.incorporatedDate || DS.meta.referenceDate,
+        source:p.degreeLevel+" • Curated", outdated:out, url:p.url,
+        taxNum:p.effectiveTaxPct, pppInr:p.pppEquivIndiaInrMo, savingsInr:p.estSavingsMonthlyInr,
+        elig:p.eligibilityIndian, skills:(p.domainTags||[]).join(", "), extra:p.durationMonths+" mo",
+      });
+    });
+    state.positions.forEach(p => {
+      const fx = state.fx[p.currency] || DS.fxToInr[p.currency] || 1;
+      const out = isPast(p.applicationDeadline);
+      rows.push({
+        key:"pos_"+p.id, kind:"Position", title:p.positionTitle,
+        institution:p.piOrLab+" • "+p.institution, location:p.location,
+        salaryInrNum:p.monthlyNetInr, salaryInr:inrL(p.monthlyNetInr)+"/mo",
+        grossInrNum:p.grossAnnualLocal*fx, grossInr:inrL(p.grossAnnualLocal*fx)+"/yr",
+        salaryLocal:p.currencySymbol+Math.round(p.monthlyNetLocal).toLocaleString("en-US")+"/mo",
+        tax:Number(p.taxDeductionPct).toFixed(1)+"%", deadline:p.applicationDeadline||"Rolling",
+        status:p.applicationStatus||"Discovered", match:"85%", matchNum:85,
+        discovered:p.dateDiscovered||TODAY, incorporated:p.dateIncorporated||p.dateDiscovered||TODAY,
+        source:p.level+" • "+p.sourcePlatform, outdated:out, url:p.applicationLink,
+        taxNum:Number(p.taxDeductionPct)||0, pppInr:null, savingsInr:null,
+        elig:"Verify on listing", skills:p.matchingSkills||p.researchDomain, extra:p.sourcePlatform,
+      });
+    });
+    if (state.rowOrder && state.rowOrder.length) {
+      const idx = Object.fromEntries(state.rowOrder.map((k,i)=>[k,i]));
+      rows.sort((a,b)=>(idx[a.key]??999999)-(idx[b.key]??999999));
+    }
+    return rows;
+  }
+
+  function orderedCols(){
+    const map = Object.fromEntries(COLS_DEF.map(c=>[c.id,c]));
+    const out = [];
+    state.colOrder.forEach(id => { if (map[id] && !out.includes(map[id])) out.push(map[id]); });
+    COLS_DEF.forEach(c => { if (!out.includes(c)) out.push(c); });
+    return out;
+  }
+
+  function selectedCompareRows(){
+    return buildDatasheetRows().filter(r => state.compareKeys.includes(r.key));
+  }
+
+  function exportMasterCsv(){
+    const cols = orderedCols();
+    const rows = buildDatasheetRows();
+    const lines = [cols.map(c=>csvCell(c.label)).concat(["Timeline State","URL"]).join(",")];
+    rows.forEach(r => {
+      lines.push(cols.map(c=>csvCell(r[c.id])).concat([r.outdated?"OUTDATED":"Upcoming", r.url]).join(","));
+    });
+    downloadFile(`FellowLift_Master_${TODAY}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
+  }
+
+  function exportCompareCsv(extended){
+    const items = selectedCompareRows();
+    const hdr = extended
+      ? ["#","Type","Title","Funder / Lab","Location","Net/mo (INR)","Gross/yr (INR)","Net/mo (Local)","Tax %","Fit/Match %","Deadline","Status","Eligibility","Skills / Domains","Date Discovered","Date Incorporated","State","URL"]
+      : ["#","Type","Title","Location","Net/mo (INR)","Gross/yr (INR)","Tax %","Fit/Match %","Deadline","Status","Date Discovered","Date Incorporated","State"];
+    const lines = [hdr.map(csvCell).join(",")];
+    items.forEach((r,i) => {
+      const vals = extended
+        ? [i+1,r.kind,r.title,r.institution,r.location,r.salaryInr,r.grossInr,r.salaryLocal,r.tax,r.match,r.deadline,r.status,r.elig,r.skills,r.discovered,r.incorporated,r.outdated?"OUTDATED":"Upcoming",r.url]
+        : [i+1,r.kind,r.title,r.location,r.salaryInr,r.grossInr,r.tax,r.match,r.deadline,r.status,r.discovered,r.incorporated,r.outdated?"OUTDATED":"Upcoming"];
+      lines.push(vals.map(csvCell).join(","));
+    });
+    downloadFile(`FellowLift_Compare_${extended?"Extended":"Short"}_${TODAY}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
+  }
+
+  function sheetFromRows(name, headers, rowList, colKeyFn, salKey){
+    const sals = rowList.map(r => r[salKey]).filter(v => v > 0);
+    const minS = sals.length ? Math.min(...sals) : 0;
+    const maxS = sals.length ? Math.max(...sals) : 0;
+    const rows = rowList.map((r,idx) => {
+      const base = r.outdated ? 4 : (idx % 2 === 0 ? 2 : 3);
+      const b = window.FellowLiftXlsx.salaryBucket(r[salKey], minS, maxS);
+      const salStyle = b === null ? base : 5 + b;
+      return colKeyFn(r, idx, base, salStyle);
+    });
+    return { name, headers, rows };
+  }
+
+  function exportFullXlsx(){
+    const cols = orderedCols();
+    const allRows = buildDatasheetRows();
+    const cmp = selectedCompareRows();
+    const ts = istTimestamp();
+    const s1 = sheetFromRows(
+      "Master_Datasheet",
+      cols.map(c=>c.label).concat(["Timeline State","URL","Updated (IST)"]),
+      allRows,
+      (r,_i,base,salS) => cols.map(c => ({ text:r[c.id], style:(c.id==="salaryInr"||c.id==="grossInr")?salS:base }))
+        .concat([{text:r.outdated?"OUTDATED":"Upcoming",style:base},{text:r.url,style:base},{text:ts,style:base}]),
+      "salaryInrNum"
+    );
+    const posRows = allRows.filter(r=>r.kind==="Position");
+    const s2 = sheetFromRows(
+      "Positions_A_S",
+      ["Date Discovered","Title","Institution / Lab","Location","Net/mo (INR)","Gross/yr (INR)","Tax %","Deadline","Status","Skills","Date Incorporated","State","Link"],
+      posRows,
+      (r,_i,base,salS) => [
+        {text:r.discovered,style:base},{text:r.title,style:base},{text:r.institution,style:base},{text:r.location,style:base},
+        {text:r.salaryInr,style:salS},{text:r.grossInr,style:salS},{text:r.tax,style:base},{text:r.deadline,style:base},
+        {text:r.status,style:base},{text:r.skills,style:base},{text:r.incorporated,style:base},
+        {text:r.outdated?"OUTDATED":"Upcoming",style:base},{text:r.url,style:base}
+      ],
+      "salaryInrNum"
+    );
+    const s3 = sheetFromRows(
+      "Compare_Short",
+      ["#","Type","Title","Location","Net/mo (INR)","Tax %","Match %","Deadline","Discovered","Incorporated","State"],
+      cmp,
+      (r,i,base,salS) => [
+        {text:String(i+1),style:base},{text:r.kind,style:base},{text:r.title,style:base},{text:r.location,style:base},
+        {text:r.salaryInr,style:salS},{text:r.tax,style:base},{text:r.match,style:base},{text:r.deadline,style:base},
+        {text:r.discovered,style:base},{text:r.incorporated,style:base},{text:r.outdated?"OUTDATED":"Upcoming",style:base}
+      ],
+      "salaryInrNum"
+    );
+    const s4 = sheetFromRows(
+      "Compare_Extended",
+      ["#","Type","Title","Funder / Lab","Location","Net/mo (INR)","Gross/yr (INR)","Net/mo (Local)","Tax %","Match %","Deadline","Status","Eligibility","Skills","Discovered","Incorporated","State","URL"],
+      cmp,
+      (r,i,base,salS) => [
+        {text:String(i+1),style:base},{text:r.kind,style:base},{text:r.title,style:base},{text:r.institution,style:base},
+        {text:r.location,style:base},{text:r.salaryInr,style:salS},{text:r.grossInr,style:salS},{text:r.salaryLocal,style:base},
+        {text:r.tax,style:base},{text:r.match,style:base},{text:r.deadline,style:base},{text:r.status,style:base},
+        {text:r.elig,style:base},{text:r.skills,style:base},{text:r.discovered,style:base},{text:r.incorporated,style:base},
+        {text:r.outdated?"OUTDATED":"Upcoming",style:base},{text:r.url,style:base}
+      ],
+      "salaryInrNum"
+    );
+    const bytes = window.FellowLiftXlsx.buildXlsxBytes([s1,s2,s3,s4]);
+    downloadFile(`FellowLift_Daily_IST_${istDateKey()}.xlsx`, bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    state.dailyExcelIstDate = istDateKey();
+    state.dailyExcelIstAt = ts;
+    save();
+  }
+
+  function exportCompareXlsx(extended){
+    const cmp = selectedCompareRows();
+    const s = sheetFromRows(
+      extended?"Compare_Extended":"Compare_Short",
+      extended
+        ? ["#","Type","Title","Funder / Lab","Location","Net/mo (INR)","Gross/yr (INR)","Net/mo (Local)","Tax %","Match %","Deadline","Status","Eligibility","Skills","Discovered","Incorporated","State","URL"]
+        : ["#","Type","Title","Location","Net/mo (INR)","Tax %","Match %","Deadline","Discovered","Incorporated","State"],
+      cmp,
+      (r,i,base,salS) => extended
+        ? [{text:String(i+1),style:base},{text:r.kind,style:base},{text:r.title,style:base},{text:r.institution,style:base},{text:r.location,style:base},{text:r.salaryInr,style:salS},{text:r.grossInr,style:salS},{text:r.salaryLocal,style:base},{text:r.tax,style:base},{text:r.match,style:base},{text:r.deadline,style:base},{text:r.status,style:base},{text:r.elig,style:base},{text:r.skills,style:base},{text:r.discovered,style:base},{text:r.incorporated,style:base},{text:r.outdated?"OUTDATED":"Upcoming",style:base},{text:r.url,style:base}]
+        : [{text:String(i+1),style:base},{text:r.kind,style:base},{text:r.title,style:base},{text:r.location,style:base},{text:r.salaryInr,style:salS},{text:r.tax,style:base},{text:r.match,style:base},{text:r.deadline,style:base},{text:r.discovered,style:base},{text:r.incorporated,style:base},{text:r.outdated?"OUTDATED":"Upcoming",style:base}],
+      "salaryInrNum"
+    );
+    downloadFile(`FellowLift_Compare_${extended?"Extended":"Short"}_${TODAY}.xlsx`, window.FellowLiftXlsx.buildXlsxBytes([s]), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }
+
+  function runWeeklyCsvSnapshot(silent){
+    state.weeklyCsvMs = Date.now();
+    state.weeklyCsvAt = istTimestamp();
+    save();
+    if (!silent) toast("Weekly CSV snapshot recorded (" + buildDatasheetRows().length + " entries)");
+  }
+
+  // Catch-up cues on open
+  const nowIstKey = istDateKey();
+  if (!state.weeklyCsvMs || (Date.now() - state.weeklyCsvMs) >= 7*86400000) runWeeklyCsvSnapshot(true);
+  if (state.dailyExcelIstDate !== nowIstKey) {
+    state.dailyExcelIstDate = nowIstKey;
+    state.dailyExcelIstAt = istTimestamp();
+    save();
+  }
+
+  function toggleCompare(key, title){
+    const i = state.compareKeys.indexOf(key);
+    if (i >= 0) { state.compareKeys.splice(i,1); toast(`Removed (${state.compareKeys.length}/10)`); }
+    else if (state.compareKeys.length >= 10) { toast("Max 10 items in Compare."); return; }
+    else { state.compareKeys.push(key); toast(`Ticked ${title.slice(0,22)} (${state.compareKeys.length}/10)`); }
+    save(); render();
+  }
+
+  const TABS = [
+    {id:"canvas", ic:"📊", label:"Canvas"},
+    {id:"countries", ic:"🌍", label:"Countries"},
+    {id:"positions", ic:"🧭", label:"Positions"},
+    {id:"compare", ic:"⚖️", label:"Compare"},
+    {id:"datasheet", ic:"🗂️", label:"Datasheet"},
+  ];
+
+  function renderNav(){
+    const d = document.getElementById("desktopNav");
+    const b = document.getElementById("bottomNav");
+    d.innerHTML = TABS.map(t => `<button class="ntab ${state.tab===t.id?"active":""}" data-tab="${t.id}">${t.ic} ${t.label}${t.id==="compare"&&state.compareKeys.length?` (${state.compareKeys.length})`:""}${t.id==="positions"?` (${state.positions.length})`:""}</button>`).join("");
+    b.innerHTML = TABS.map(t => `<button class="btab ${state.tab===t.id?"active":""}" data-tab="${t.id}"><span class="ic">${t.ic}</span><span>${t.label}${t.id==="compare"&&state.compareKeys.length?` (${state.compareKeys.length})`:""}</span></button>`).join("");
+    document.querySelectorAll("[data-tab]").forEach(el => el.onclick = () => { state.tab = el.dataset.tab; save(); render(); });
+  }
+
+  function renderTray(){
+    const tray = document.getElementById("compareTray");
+    if (!state.compareKeys.length && !state.compareSelectMode) { tray.classList.add("hidden"); return; }
+    tray.classList.remove("hidden");
+    tray.innerHTML = `<div style="font-size:11px;font-weight:800;color:var(--cyan);">☑ ${state.compareKeys.length}/10 ticked</div>
+      <div class="row" style="gap:5px;">
+        <button class="btn out" style="padding:5px 9px;font-size:10px;" id="trExit">Exit</button>
+        <button class="btn out" style="padding:5px 9px;font-size:10px;color:var(--cor);" id="trClear">Clear</button>
+        <button class="btn" style="padding:5px 10px;font-size:10px;" id="trGo">Compare (${state.compareKeys.length})</button>
+      </div>`;
+    document.getElementById("trExit").onclick = () => { state.compareSelectMode = false; save(); render(); };
+    document.getElementById("trClear").onclick = () => { state.compareKeys = []; state.compareSelectMode = false; save(); render(); };
+    document.getElementById("trGo").onclick = () => { state.tab = "compare"; save(); render(); };
+  }
+
+  function renderCanvas(main){
+    const progs = state.country === "ALL" ? DS.programs : DS.programs.filter(p => p.countryCode === state.country);
+    const elig = progs.filter(p => p.eligibilityIndian === "Eligible");
+    const avgNet = progs.length ? progs.reduce((a,p)=>a+progFin(p).netMoInr,0)/progs.length : 0;
+    const avgFit = progs.length ? Math.round(progs.reduce((a,p)=>a+p.fitScore,0)/progs.length) : 0;
+    const urgent = DS.programs.filter(p => { const d = daysUntil(p.deadlineDate); return d !== null && d >= 0 && d <= state.urgentDays; })
+      .sort((a,b)=>(daysUntil(a.deadlineDate)||999)-(daysUntil(b.deadlineDate)||999)).slice(0,8);
+    const outdatedCount = buildDatasheetRows().filter(r=>r.outdated).length;
+    const trackPos = state.positions.filter(p => state.enabledTracks.includes(p.level));
+
+    main.innerHTML = `<div class="grid" style="gap:12px;">
+      <div class="card">
+        <div class="row-sb">
+          <div>
+            <div class="sec-h">FellowLift Overview Canvas</div>
+            <div style="font-size:11px;color:var(--tx2);">Ankur Singh • ${DS.programs.length} Fellowships • ${state.positions.length} Tracked Positions • ${DS.countries.length} Countries</div>
+          </div>
+          <select id="cvCountry">
+            <option value="ALL" ${state.country==="ALL"?"selected":""}>All Countries (${DS.programs.length})</option>
+            ${DS.countries.map(c=>`<option value="${c.code}" ${state.country===c.code?"selected":""}>${c.flag} ${c.name}</option>`).join("")}
+          </select>
+        </div>
+        <div class="grid kpis" style="margin-top:10px;">
+          <div class="card" style="background:var(--elev);"><div class="kpi-l">Avg Net/mo (INR)</div><div class="kpi-v" style="color:var(--cyan);">${inrL(avgNet)}</div><div class="kpi-s">After est. tax</div></div>
+          <div class="card" style="background:var(--elev);"><div class="kpi-l">Eligible Programs</div><div class="kpi-v" style="color:var(--em);">${elig.length}/${progs.length}</div><div class="kpi-s">Indian passport</div></div>
+          <div class="card" style="background:var(--elev);"><div class="kpi-l">Avg Fit Score</div><div class="kpi-v" style="color:var(--amb);">${avgFit}%</div><div class="kpi-s">DNA / Mechanobio</div></div>
+          <div class="card" style="background:var(--elev);"><div class="kpi-l">Outdated Tracked</div><div class="kpi-v" style="color:var(--cor);">${outdatedCount}</div><div class="kpi-s">Red in Datasheet</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-sb">
+          <div class="sec-h" style="margin:0;color:var(--cor);">🚨 Global Urgent Radar (≤${state.urgentDays}d)</div>
+          <div class="row">${[45,90,120].map(d=>`<button class="chip ${state.urgentDays===d?"cor":""}" data-ud="${d}">≤${d}d</button>`).join("")}</div>
+        </div>
+        <div class="grid" style="margin-top:8px;">
+          ${urgent.length ? urgent.map(p => {
+            const d = daysUntil(p.deadlineDate);
+            const f = progFin(p);
+            const ticked = state.compareKeys.includes("prog_"+p.id);
+            return `<div class="row-sb" style="padding:8px 10px;border-radius:10px;background:var(--elev);border:1px solid var(--bdr);">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:12px;">${p.name}</div>
+                <div style="font-size:10px;color:var(--tx2);">${p.countryName} • Fit ${p.fitScore}% • Net ${inrL(f.netMoInr)}/mo</div>
+              </div>
+              <div class="row">
+                <span class="tag" style="background:var(--cor-d);color:var(--cor);">${d}d left</span>
+                <button class="chip ${ticked?"on":""}" data-cmp="prog_${p.id}" data-cmpt="${p.name.replace(/"/g,"")}">${ticked?"✓":"＋"}</button>
+              </div>
+            </div>`;
+          }).join("") : `<div style="color:var(--tx2);font-size:11px;">No calls within ≤${state.urgentDays} days.</div>`}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-sb">
+          <div class="sec-h" style="margin:0;">Career Track Toggles (${trackPos.length} shown)</div>
+          <button class="chip ${state.compareSelectMode?"on":""}" id="cvCmpMode">☑ ${state.compareSelectMode?"Selecting…":"Compare Mode"}</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          ${LEVELS.map(lv => {
+            const on = state.enabledTracks.includes(lv);
+            return `<button class="chip ${on?"on":""}" data-tk="${lv}">${on?"✓ ":""}${lv}</button>`;
+          }).join("")}
+        </div>
+        <div class="grid" style="margin-top:8px;">
+          ${trackPos.slice(0,6).map(p => {
+            const ticked = state.compareKeys.includes("pos_"+p.id);
+            return `<div class="row-sb" style="padding:7px 10px;background:var(--elev);border-radius:9px;border:1px solid var(--bdr);">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                ${state.compareSelectMode?`<input type="checkbox" class="chk" ${ticked?"checked":""} data-cmp="pos_${p.id}" data-cmpt="${p.positionTitle.replace(/"/g,"")}" />`:""}
+                <div style="min-width:0;">
+                  <div style="font-weight:700;font-size:11.5px;">${p.positionTitle}</div>
+                  <div style="font-size:9.5px;color:var(--tx2);">${p.level} • ${p.institution} • ${inrL(p.monthlyNetInr)}/mo • DL: ${p.applicationDeadline}</div>
+                </div>
+              </div>
+              ${isPast(p.applicationDeadline)?`<span class="tag" style="background:var(--cor-d);color:var(--cor);">Outdated</span>`:""}
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-h">Deadline Gantt Timeline Preview</div>
+        ${urgent.slice(0,6).map(p => {
+          const d = Math.max(2, Math.min(120, daysUntil(p.deadlineDate)||30));
+          const pct = Math.min(100, (d/120)*100);
+          return `<div class="gantt-row">
+            <div style="font-size:10.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</div>
+            <div class="gantt-track"><div class="gantt-bar" style="left:0;width:${pct}%;background:${d<=45?"var(--cor)":"var(--cyan)"};"></div></div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+
+    document.getElementById("cvCountry").onchange = e => { state.country = e.target.value; save(); render(); };
+    document.getElementById("cvCmpMode").onclick = () => { state.compareSelectMode = !state.compareSelectMode; save(); render(); };
+    main.querySelectorAll("[data-ud]").forEach(el => el.onclick = () => { state.urgentDays = +el.dataset.ud; save(); render(); });
+    main.querySelectorAll("[data-tk]").forEach(el => el.onclick = () => {
+      const lv = el.dataset.tk;
+      const i = state.enabledTracks.indexOf(lv);
+      if (i >= 0) state.enabledTracks.splice(i,1); else state.enabledTracks.push(lv);
+      save(); render();
+    });
+    bindCompareTriggers(main);
+  }
+
+  function renderCountries(main){
+    const cList = DS.countries.filter(c => c.code !== "IND");
+    const curC = DS.countries.find(c => c.code === state.cTab) || cList[0];
+    let progs = DS.programs.filter(p => p.countryCode === curC.code);
+    if (state.cSearch.trim()) {
+      const q = state.cSearch.toLowerCase();
+      progs = progs.filter(p => (p.name+" "+p.funder+" "+(p.domainTags||[]).join(" ")).toLowerCase().includes(q));
+    }
+    if (state.cSort === "net") progs.sort((a,b)=>progFin(b).netMoInr-progFin(a).netMoInr);
+    else if (state.cSort === "tax") progs.sort((a,b)=>a.effectiveTaxPct-b.effectiveTaxPct);
+    else progs.sort((a,b)=>b.fitScore-a.fitScore);
+
+    main.innerHTML = `<div class="grid" style="gap:10px;">
+      <div class="row hscroll" style="flex-wrap:nowrap;padding-bottom:4px;">
+        ${cList.map(c=>`<button class="chip ${curC.code===c.code?"on":""}" data-cc="${c.code}">${c.flag} ${c.shortName}</button>`).join("")}
+      </div>
+      <div class="card">
+        <div class="row-sb">
+          <div>
+            <div style="font-weight:800;font-size:15px;">${curC.flag} ${curC.name} (${curC.tier})</div>
+            <div style="font-size:10.5px;color:var(--tx2);">${curC.hubCity} • 1 ${curC.currency} = ₹${(state.fx[curC.currency]||curC.fxToInr).toFixed(2)} • PPP ${curC.stats.pppPriceRatioVsIndia.toFixed(2)}× India</div>
+          </div>
+          <button class="chip ${state.compareSelectMode?"on":""}" id="cCmpMode">☑ ${state.compareSelectMode?"Done Picking":"Compare Tickboxes"}</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="cSearch" placeholder="Search programs, funders…" value="${state.cSearch}" style="flex:1;min-width:150px;" />
+          <select id="cSort">
+            <option value="fit" ${state.cSort==="fit"?"selected":""}>Sort: Fit %</option>
+            <option value="net" ${state.cSort==="net"?"selected":""}>Sort: Net/mo INR</option>
+            <option value="tax" ${state.cSort==="tax"?"selected":""}>Sort: Lowest Tax</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid">
+        ${progs.map(p => {
+          const f = progFin(p);
+          const tr = state.trackers["prog_"+p.id] || {};
+          const ticked = state.compareKeys.includes("prog_"+p.id);
+          return `<div class="card prog-card ${ticked?"ticked":""}">
+            <div class="row-sb" style="align-items:flex-start;">
+              <div style="display:flex;gap:8px;align-items:flex-start;flex:1;">
+                ${state.compareSelectMode?`<input type="checkbox" class="chk" ${ticked?"checked":""} data-cmp="prog_${p.id}" data-cmpt="${p.name.replace(/"/g,"")}" />`:""}
+                <div>
+                  <div style="font-weight:800;font-size:13.5px;">${p.name}</div>
+                  <div style="font-size:10.5px;color:var(--tx2);">${p.funder} • ${p.degreeLevel} • ${p.eligibilityIndian}</div>
+                </div>
+              </div>
+              <button class="chip ${tr.bookmarked?"amb":""}" data-bm="prog_${p.id}">${tr.bookmarked?"★ Saved":"☆ Save"}</button>
+            </div>
+            <div class="row" style="justify-content:space-between;background:var(--elev);padding:8px 10px;border-radius:9px;">
+              <div><div class="kpi-l">Net/mo</div><div class="mono" style="font-weight:800;color:var(--cyan);">${f.netMoLoc} • ${inrL(f.netMoInr)}</div></div>
+              <div><div class="kpi-l">PPP India</div><div class="mono" style="font-weight:800;color:var(--vio);">${inrL(p.pppEquivIndiaInrMo)}</div></div>
+              <div><div class="kpi-l">Deadline</div><div class="mono" style="font-weight:800;color:${isPast(p.deadlineDate)?"var(--cor)":"var(--amb)"};">${p.deadlineDate||"Rolling"}</div></div>
+            </div>
+            <div class="row-sb">
+              <div class="mono" style="font-size:9.5px;color:var(--tx3);">Discovered: ${p.discoveredDate||DS.meta.referenceDate} • Incorporated: ${p.incorporatedDate||DS.meta.referenceDate}</div>
+              <div class="row">
+                <button class="chip ${ticked?"on":""}" data-cmp="prog_${p.id}" data-cmpt="${p.name.replace(/"/g,"")}">${ticked?"✓ Ticked":"+ Compare"}</button>
+                <a class="chip" href="${p.url}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--cyan);">Portal ↗</a>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+
+    main.querySelectorAll("[data-cc]").forEach(el => el.onclick = () => { state.cTab = el.dataset.cc; save(); render(); });
+    document.getElementById("cSearch").oninput = e => { state.cSearch = e.target.value; save(); renderCountries(main); };
+    document.getElementById("cSort").onchange = e => { state.cSort = e.target.value; save(); render(); };
+    document.getElementById("cCmpMode").onclick = () => { state.compareSelectMode = !state.compareSelectMode; save(); render(); };
+    main.querySelectorAll("[data-bm]").forEach(el => el.onclick = () => {
+      const k = el.dataset.bm;
+      state.trackers[k] = state.trackers[k] || {};
+      state.trackers[k].bookmarked = !state.trackers[k].bookmarked;
+      save(); render();
+    });
+    bindCompareTriggers(main);
+  }
+
+  function renderPositions(main){
+    const filtered = state.positions.filter(p => {
+      if (p.level !== state.posLevel) return false;
+      if (state.posSavedOnly && !p.bookmarked) return false;
+      if (state.posSearch.trim()) {
+        const q = state.posSearch.toLowerCase();
+        return (p.positionTitle+" "+p.institution+" "+p.piOrLab+" "+p.location+" "+p.matchingSkills).toLowerCase().includes(q);
+      }
+      return true;
+    });
+
+    main.innerHTML = `<div class="grid" style="gap:10px;">
+      <div class="row hscroll" style="flex-wrap:nowrap;padding-bottom:4px;">
+        ${LEVELS.map(lv => `<button class="chip ${state.posLevel===lv?"on":""}" data-lv="${lv}">${lv} (${state.positions.filter(x=>x.level===lv).length})</button>`).join("")}
+      </div>
+      <div class="card">
+        <div class="row-sb">
+          <div style="font-weight:800;">${state.posLevel} Track (Isolated)</div>
+          <div class="row">
+            <button class="chip ${state.posSavedOnly?"amb":""}" id="pSaved">★ Saved</button>
+            <button class="chip ${state.compareSelectMode?"on":""}" id="pCmpMode">☑ Compare</button>
+            <button class="btn em" id="btnAddPos" style="padding:5px 10px;font-size:10.5px;">＋ Add</button>
+          </div>
+        </div>
+        <input id="pSearch" placeholder="Search title, PI, lab, skill…" value="${state.posSearch}" style="width:100%;margin-top:8px;" />
+      </div>
+      <div class="grid">
+        ${filtered.length ? filtered.map(p => {
+          const ticked = state.compareKeys.includes("pos_"+p.id);
+          const out = isPast(p.applicationDeadline);
+          return `<div class="card prog-card ${ticked?"ticked":""}" style="${out?"border-color:rgba(251,113,133,.5);":""}">
+            <div class="row-sb" style="align-items:flex-start;">
+              <div style="display:flex;gap:8px;flex:1;">
+                ${state.compareSelectMode?`<input type="checkbox" class="chk" ${ticked?"checked":""} data-cmp="pos_${p.id}" data-cmpt="${p.positionTitle.replace(/"/g,"")}" />`:""}
+                <div>
+                  <div style="font-weight:800;font-size:13px;color:${out?"var(--cor)":"var(--tx)"};">${p.positionTitle}</div>
+                  <div style="font-size:10.5px;color:var(--tx2);">${p.piOrLab} • ${p.institution} (${p.location})</div>
+                </div>
+              </div>
+              <div class="row">
+                <button class="chip ${p.bookmarked?"amb":""}" data-pbm="${p.id}">${p.bookmarked?"★":"☆"}</button>
+                <button class="chip cor" data-pdel="${p.id}">✕</button>
+              </div>
+            </div>
+            <div class="row" style="justify-content:space-between;background:var(--elev);padding:7px 10px;border-radius:8px;">
+              <div><div class="kpi-l">Net/mo INR</div><div class="mono" style="font-weight:800;color:var(--cyan);">${inrL(p.monthlyNetInr)}</div></div>
+              <div><div class="kpi-l">Gross Stated</div><div class="mono" style="font-weight:700;">${p.statedGrossSalary}</div></div>
+              <div><div class="kpi-l">Deadline</div><div class="mono" style="font-weight:800;color:${out?"var(--cor)":"var(--amb)"};">${p.applicationDeadline}</div></div>
+            </div>
+            <div class="row-sb">
+              <div class="mono" style="font-size:9.5px;color:var(--tx3);">Discovered: ${p.dateDiscovered} • Incorporated: ${p.dateIncorporated||p.dateDiscovered}</div>
+              <div class="row">
+                <button class="chip ${ticked?"on":""}" data-cmp="pos_${p.id}" data-cmpt="${p.positionTitle.replace(/"/g,"")}">${ticked?"✓ Ticked":"+ Compare"}</button>
+                <a class="chip" href="${p.applicationLink}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--cyan);">Apply ↗</a>
+              </div>
+            </div>
+          </div>`;
+        }).join("") : `<div class="card" style="text-align:center;color:var(--tx2);">No ${state.posLevel} entries match yet. Tap ＋ Add to track one.</div>`}
+      </div>
+    </div>`;
+
+    main.querySelectorAll("[data-lv]").forEach(el => el.onclick = () => { state.posLevel = el.dataset.lv; save(); render(); });
+    document.getElementById("pSaved").onclick = () => { state.posSavedOnly = !state.posSavedOnly; save(); render(); };
+    document.getElementById("pCmpMode").onclick = () => { state.compareSelectMode = !state.compareSelectMode; save(); render(); };
+    document.getElementById("pSearch").oninput = e => { state.posSearch = e.target.value; save(); renderPositions(main); };
+    document.getElementById("btnAddPos").onclick = openAddPosModal;
+    main.querySelectorAll("[data-pbm]").forEach(el => el.onclick = () => {
+      const p = state.positions.find(x=>x.id===el.dataset.pbm); if(p){ p.bookmarked=!p.bookmarked; save(); render(); }
+    });
+    main.querySelectorAll("[data-pdel]").forEach(el => el.onclick = () => {
+      state.positions = state.positions.filter(x=>x.id!==el.dataset.pdel);
+      state.compareKeys = state.compareKeys.filter(k=>k!=="pos_"+el.dataset.pdel);
+      save(); render(); toast("Position removed.");
+    });
+    bindCompareTriggers(main);
+  }
+
+  function openAddPosModal(){
+    const root = document.getElementById("modalRoot");
+    root.classList.remove("hidden");
+    root.innerHTML = `<div class="modal">
+      <div class="row-sb"><h3 style="margin:0;">Add ${state.posLevel} Position</h3><button class="ibtn" id="mClose">✕</button></div>
+      <div class="grid" style="margin-top:10px;gap:8px;">
+        <input id="npTitle" placeholder="Position Title *" />
+        <input id="npInst" placeholder="Institution / Company *" />
+        <input id="npPi" placeholder="PI / Lab / Team" />
+        <input id="npLoc" placeholder="City, Country" />
+        <div class="row"><input id="npSal" type="number" placeholder="Est. Monthly Net INR" style="flex:1;" /><input id="npDl" type="date" value="2027-03-01" style="flex:1;" /></div>
+        <input id="npSkills" placeholder="Matching skills / domains" />
+        <input id="npUrl" placeholder="Application URL (https://...)" />
+        <button class="btn em" id="npSave">Save to ${state.posLevel} Track</button>
+      </div>
+    </div>`;
+    document.getElementById("mClose").onclick = () => root.classList.add("hidden");
+    document.getElementById("npSave").onclick = () => {
+      const t = document.getElementById("npTitle").value.trim();
+      if (!t) return toast("Title is required.");
+      const net = +document.getElementById("npSal").value || 0;
+      state.positions.unshift({
+        id: "pos_" + Date.now(), level: state.posLevel,
+        dateDiscovered: TODAY, dateIncorporated: TODAY,
+        positionTitle: t,
+        institution: document.getElementById("npInst").value.trim() || "TBD",
+        piOrLab: document.getElementById("npPi").value.trim() || "Lab Group",
+        location: document.getElementById("npLoc").value.trim() || "Global",
+        country: "Global", researchDomain: "Biophysics", sourcePlatform: "Manual",
+        currency: "INR", currencySymbol: "₹",
+        statedGrossSalary: net ? inrL(net)+"/mo net" : "TBD",
+        grossAnnualLocal: net*12, taxDeductionPct: 0, monthlyNetLocal: net,
+        monthlyGrossInr: net, monthlyNetInr: net,
+        matchingSkills: document.getElementById("npSkills").value.trim() || "Mechanobiology",
+        applicationDeadline: document.getElementById("npDl").value || "Rolling",
+        applicationLink: document.getElementById("npUrl").value.trim() || "https://euraxess.ec.europa.eu",
+        applicationStatus: "Discovered", bookmarked: false,
+      });
+      save(); root.classList.add("hidden"); render(); toast("Added to " + state.posLevel + " track!");
+    };
+  }
+
+  function renderCompare(main){
+    const all = buildDatasheetRows();
+    const items = all.filter(r => state.compareKeys.includes(r.key));
+    const bestNet = items.length ? Math.max(...items.map(i=>i.salaryInrNum||0)) : 0;
+    const lowTax = items.length ? Math.min(...items.map(i=>i.taxNum||999)) : 999;
+    const bestFit = items.length ? Math.max(...items.map(i=>i.matchNum||0)) : 0;
+
+    main.innerHTML = `<div class="grid" style="gap:10px;">
+      <div class="card">
+        <div class="row-sb">
+          <div>
+            <div class="sec-h" style="margin:0;">Side-by-Side Compare (${items.length}/10)</div>
+            <div style="font-size:10.5px;color:var(--tx2);">Horizontal scroll with arrows • Tick 2–10 items below or on any list</div>
+          </div>
+          <div class="row">
+            <button class="btn out" id="cShortCsv" ${items.length?"":"disabled"}>Short CSV</button>
+            <button class="btn out" id="cExtCsv" ${items.length?"":"disabled"}>Ext CSV</button>
+            <button class="btn em" id="cXlsx" ${items.length?"":"disabled"}>${state.compareExtended?"Ext":"Short"} .xlsx</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button class="chip ${state.compareExtended?"on":""}" id="cToggleExt">${state.compareExtended?"Collapse to Short":"Extend In-Depth Comparative"}</button>
+          <button class="chip" id="cScrollL">◀ Scroll Left</button>
+          <button class="chip" id="cScrollR">Scroll Right ▶</button>
+          ${items.length?`<button class="chip cor" id="cClear">Clear All</button>`:""}
+        </div>
+        <div class="prog-bar" style="margin-top:6px;"><i id="cmpProg" style="width:0%;"></i></div>
+      </div>
+
+      ${items.length >= 2 ? `<div class="cmp-wrap">
+        <div class="cmp-labels">
+          <div style="height:58px;color:var(--cyan);">METRIC</div>
+          <div>Type</div><div>Location</div><div>Net/mo INR ★</div><div>Net/mo Local</div><div>Gross/yr INR</div><div>Tax % ★</div><div>Fit / Match ★</div><div>Deadline</div>
+          ${state.compareExtended?`<div>Status</div><div>Eligibility</div><div>Skills / Fields</div><div>Discovered</div><div>Incorporated</div><div>Portal</div>`:""}
+        </div>
+        <div class="cmp-cols" id="cmpCols">
+          ${items.map((r,i)=>`<div class="cmp-col">
+            <div class="head"><span style="font-size:8.5px;color:var(--cyan);">#${i+1} • ${r.kind}</span><span style="font-size:9.5px;line-height:1.2;">${r.title.slice(0,40)}</span></div>
+            <div>${r.kind}</div><div>${r.location}</div>
+            <div class="${r.salaryInrNum===bestNet&&bestNet>0?"win":""} mono">${r.salaryInr}</div>
+            <div class="mono">${r.salaryLocal}</div><div class="mono">${r.grossInr}</div>
+            <div class="${r.taxNum===lowTax?"win":""} mono">${r.tax}</div>
+            <div class="${r.matchNum===bestFit?"win":""} mono">${r.match}</div>
+            <div style="${r.outdated?"color:var(--cor);font-weight:800;":""}" class="mono">${r.deadline}</div>
+            ${state.compareExtended?`<div>${r.status}</div><div>${r.elig}</div><div>${(r.skills||"").slice(0,30)}</div><div class="mono">${r.discovered}</div><div class="mono">${r.incorporated}</div><div><a href="${r.url}" target="_blank" style="color:var(--cyan);">Open ↗</a></div>`:""}
+          </div>`).join("")}
+        </div>
+      </div>` : `<div class="card" style="text-align:center;color:var(--tx2);">Tick at least <b>2 items</b> below (up to 10) to view the side-by-side matrix.</div>`}
+
+      <div class="card">
+        <div class="sec-h">Tickbox Picker (${items.length}/10 Selected)</div>
+        <div class="grid" style="max-height:300px;overflow-y:auto;gap:6px;">
+          ${all.map(r => {
+            const checked = state.compareKeys.includes(r.key);
+            return `<label style="display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--elev);border:1px solid ${checked?"var(--cyan)":"var(--bdr)"};border-radius:9px;cursor:pointer;">
+              <input type="checkbox" class="chk" ${checked?"checked":""} data-cmp="${r.key}" data-cmpt="${r.title.replace(/"/g,"")}" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:11.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.title}</div>
+                <div style="font-size:9.5px;color:var(--tx2);">${r.kind} • ${r.location} • ${r.salaryInr} • DL: ${r.deadline}</div>
+              </div>
+            </label>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>`;
+
+    document.getElementById("cShortCsv").onclick = () => exportCompareCsv(false);
+    document.getElementById("cExtCsv").onclick = () => exportCompareCsv(true);
+    document.getElementById("cXlsx").onclick = () => exportCompareXlsx(state.compareExtended);
+    document.getElementById("cToggleExt").onclick = () => { state.compareExtended = !state.compareExtended; save(); render(); };
+    if (document.getElementById("cClear")) document.getElementById("cClear").onclick = () => { state.compareKeys = []; save(); render(); };
+    const colsEl = document.getElementById("cmpCols");
+    if (colsEl) {
+      const upd = () => {
+        const max = colsEl.scrollWidth - colsEl.clientWidth;
+        document.getElementById("cmpProg").style.width = (max > 0 ? (colsEl.scrollLeft/max)*100 : 100) + "%";
+      };
+      colsEl.onscroll = upd; setTimeout(upd, 30);
+      document.getElementById("cScrollL").onclick = () => colsEl.scrollBy({left:-220,behavior:"smooth"});
+      document.getElementById("cScrollR").onclick = () => colsEl.scrollBy({left:220,behavior:"smooth"});
+    }
+    bindCompareTriggers(main);
+  }
+
+  function renderDatasheet(main){
+    const cols = orderedCols();
+    const allRows = buildDatasheetRows();
+    const rows = allRows.filter(r => {
+      if (state.dsFilter === "Upcoming" && r.outdated) return false;
+      if (state.dsFilter === "Outdated" && !r.outdated) return false;
+      if (state.dsSearch.trim()) {
+        const q = state.dsSearch.toLowerCase();
+        return (r.title+" "+r.institution+" "+r.location).toLowerCase().includes(q);
+      }
+      return true;
+    });
+    const sals = allRows.map(r=>r.salaryInrNum).filter(v=>v>0);
+    const minS = sals.length?Math.min(...sals):0, maxS = sals.length?Math.max(...sals):0;
+
+    main.innerHTML = `<div class="grid" style="gap:10px;">
+      <div class="card">
+        <div class="row-sb">
+          <div>
+            <div class="sec-h" style="margin:0;">Color-Coded Datasheet, CSV & Excel (.xlsx)</div>
+            <div style="font-size:10px;color:var(--tx2);">Weekly CSV: ${state.weeklyCsvAt||"Pending"} • Daily 12 AM IST Excel: ${state.dailyExcelIstAt||"Pending"}</div>
+          </div>
+          <div class="row">
+            <button class="btn em" id="dsXlsx">Export 4-Sheet .xlsx</button>
+            <button class="btn out" id="dsCsv">Master CSV</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;font-size:10px;">
+          <span><b style="color:#EF5350;">■ Outdated (Red)</b></span>
+          <span><b style="color:var(--tx);">□ Upcoming (Black Font)</b></span>
+          <span>Salary: <span class="legend-grad"></span> High → Mid → Low</span>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="dsSearch" placeholder="Filter datasheet…" value="${state.dsSearch}" style="flex:1;min-width:140px;" />
+          ${["All","Upcoming","Outdated"].map(m=>`<button class="chip ${state.dsFilter===m?"on":""}" data-dsf="${m}">${m}</button>`).join("")}
+          <button class="chip ${state.dsReorder?"amb":""}" id="dsReord">⇅ ${state.dsReorder?"Done":"Reorder"}</button>
+          <button class="chip" id="dsReset">↺ Reset</button>
+        </div>
+        ${state.dsReorder?`<div class="row hscroll" style="flex-wrap:nowrap;margin-top:8px;padding:6px;background:var(--elev);border-radius:9px;border:1px solid var(--amb);">
+          <span style="font-size:9.5px;font-weight:800;color:var(--amb);">COLS:</span>
+          ${cols.map((c,i)=>`<span class="tag" style="display:inline-flex;align-items:center;gap:4px;">
+            ${i>0?`<b style="cursor:pointer;color:var(--cyan);" data-cmv="${i},-1">◀</b>`:""}
+            ${c.label}
+            ${i<cols.length-1?`<b style="cursor:pointer;color:var(--cyan);" data-cmv="${i},1">▶</b>`:""}
+          </span>`).join("")}
+        </div>`:""}
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="hscroll" style="max-height:58dvh;">
+          <table>
+            <thead><tr><th>#</th>${cols.map(c=>`<th>${c.label}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${rows.map((r,idx)=>{
+                const cls = r.outdated ? "ds-outdated" : (idx%2===0?"ds-upcoming":"ds-upcoming-alt");
+                const salPair = window.FellowLiftXlsx.salaryCssPair(r.salaryInrNum, minS, maxS);
+                return `<tr class="${cls}">
+                  <td class="mono">${idx+1}${state.dsReorder?` <b style="cursor:pointer;" data-rmv="${r.key},-1">▲</b> <b style="cursor:pointer;" data-rmv="${r.key},1">▼</b>`:""}</td>
+                  ${cols.map(c => {
+                    const isSal = (c.id==="salaryInr"||c.id==="grossInr") && salPair;
+                    const st = isSal ? `style="background:${salPair.bg};color:${salPair.fg};font-weight:800;"` : "";
+                    return `<td ${st}>${r[c.id]}</td>`;
+                  }).join("")}
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+
+    document.getElementById("dsXlsx").onclick = exportFullXlsx;
+    document.getElementById("dsCsv").onclick = exportMasterCsv;
+    document.getElementById("dsSearch").oninput = e => { state.dsSearch = e.target.value; save(); renderDatasheet(main); };
+    main.querySelectorAll("[data-dsf]").forEach(el => el.onclick = () => { state.dsFilter = el.dataset.dsf; save(); render(); });
+    document.getElementById("dsReord").onclick = () => { state.dsReorder = !state.dsReorder; save(); render(); };
+    document.getElementById("dsReset").onclick = () => { state.colOrder = COLS_DEF.map(c=>c.id); state.rowOrder = []; save(); render(); toast("Column & row order reset."); };
+    main.querySelectorAll("[data-cmv]").forEach(el => el.onclick = () => {
+      const [idx, d] = el.dataset.cmv.split(",").map(Number);
+      const arr = state.colOrder.slice(); const [m] = arr.splice(idx,1); arr.splice(idx+d,0,m);
+      state.colOrder = arr; save(); render();
+    });
+    main.querySelectorAll("[data-rmv]").forEach(el => el.onclick = () => {
+      const [key, d] = el.dataset.rmv.split(",");
+      const arr = buildDatasheetRows().map(r=>r.key);
+      const idx = arr.indexOf(key), tgt = idx + Number(d);
+      if (idx<0 || tgt<0 || tgt>=arr.length) return;
+      const [m] = arr.splice(idx,1); arr.splice(tgt,0,m);
+      state.rowOrder = arr; save(); render();
+    });
+  }
+
+  function bindCompareTriggers(root){
+    root.querySelectorAll("[data-cmp]").forEach(el => {
+      el.onchange = el.onclick = (e) => {
+        if (el.tagName === "INPUT" && e.type === "click") return;
+        toggleCompare(el.dataset.cmp, el.dataset.cmpt || "item");
+      };
+    });
+  }
+
+  async function runLiveCheck(){
+    const fab = document.getElementById("fabLiveCheck");
+    fab.textContent = "⏳ Checking…"; fab.disabled = true;
+    let fxUpdated = 0, apiStatus = "Offline (cached)";
+    try {
+      const res = await fetch("https://open.er-api.com/v6/latest/INR");
+      if (res.ok) {
+        const j = await res.json();
+        Object.keys(DS.fxToInr).forEach(code => {
+          if (code === "INR") state.fx.INR = 1;
+          else if (j.rates && j.rates[code] > 0) { state.fx[code] = 1 / j.rates[code]; fxUpdated++; }
+        });
+        apiStatus = "Online (open.er-api.com)";
+      }
+    } catch(_){}
+    const all = buildDatasheetRows();
+    const outdated = all.filter(r=>r.outdated).length;
+    const urgent30 = DS.programs.filter(p=>{ const d = daysUntil(p.deadlineDate); return d!==null && d>=0 && d<=30; }).length;
+    runWeeklyCsvSnapshot(true);
+    state.lastLiveCheck = { at: istTimestamp(), fxUpdated, outdated, urgent30, total: all.length, apiStatus };
+    save();
+    fab.textContent = "🔄 Live Check"; fab.disabled = false;
+    render();
+    showLiveCheckReport(state.lastLiveCheck);
+  }
+
+  function showLiveCheckReport(rep){
+    const root = document.getElementById("modalRoot");
+    root.classList.remove("hidden");
+    root.innerHTML = `<div class="modal">
+      <div class="row-sb"><h3 style="margin:0;">Live Check Report • ${rep.at}</h3><button class="ibtn" id="lrClose">✕</button></div>
+      <div class="grid kpis" style="margin-top:12px;">
+        <div class="card" style="background:var(--elev);"><div class="kpi-l">Entries Refreshed</div><div class="kpi-v" style="color:var(--cyan);">${rep.total}</div></div>
+        <div class="card" style="background:var(--elev);"><div class="kpi-l">FX Rates Updated</div><div class="kpi-v" style="color:var(--em);">${rep.fxUpdated}</div></div>
+        <div class="card" style="background:var(--elev);"><div class="kpi-l">Urgent ≤30d</div><div class="kpi-v" style="color:var(--amb);">${rep.urgent30}</div></div>
+        <div class="card" style="background:var(--elev);"><div class="kpi-l">Outdated Found</div><div class="kpi-v" style="color:var(--cor);">${rep.outdated}</div></div>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--tx2);">FX Source: <b>${rep.apiStatus}</b> • Weekly CSV snapshot updated.</div>
+      ${rep.outdated>0?`<button class="btn out" id="lrPurge" style="margin-top:10px;color:var(--cor);">Remove Outdated Positions</button>`:""}
+    </div>`;
+    document.getElementById("lrClose").onclick = () => root.classList.add("hidden");
+    const pg = document.getElementById("lrPurge");
+    if (pg) pg.onclick = () => {
+      const before = state.positions.length;
+      state.positions = state.positions.filter(p => !isPast(p.applicationDeadline));
+      const rem = before - state.positions.length;
+      save(); root.classList.add("hidden"); render();
+      toast(`Removed ${rem} outdated position(s).`);
+    };
+  }
+
+  function render(){
+    document.body.classList.toggle("light", !!state.light);
+    document.documentElement.style.setProperty("--fs", state.fontSize + "px");
+    renderNav();
+    renderTray();
+    const main = document.getElementById("main");
+    if (state.tab === "canvas") renderCanvas(main);
+    else if (state.tab === "countries") renderCountries(main);
+    else if (state.tab === "positions") renderPositions(main);
+    else if (state.tab === "compare") renderCompare(main);
+    else renderDatasheet(main);
+  }
+
+  document.getElementById("btnTheme").onclick = () => { state.light = !state.light; save(); render(); };
+  document.getElementById("btnFontUp").onclick = () => { state.fontSize = Math.min(18, state.fontSize+1); save(); render(); };
+  document.getElementById("btnFontDown").onclick = () => { state.fontSize = Math.max(10, state.fontSize-1); save(); render(); };
+  document.getElementById("fabLiveCheck").onclick = runLiveCheck;
+  document.getElementById("modalRoot").onclick = e => { if (e.target.id === "modalRoot") e.target.classList.add("hidden"); };
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  }
+  render();
+})();
+</script>
+</body>
+</html>

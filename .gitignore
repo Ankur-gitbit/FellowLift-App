@@ -21,6 +21,9 @@ dist/
 *.apk
 *.aab
 *.ipa
+*.dmg
+apple/macOS/FellowLift.app/
+apple/macOS/build/
 
 # OS / Temp files
 .DS_Store
