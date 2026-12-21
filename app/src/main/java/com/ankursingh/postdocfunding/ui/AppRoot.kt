@@ -19,10 +19,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Refresh
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -48,7 +51,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,6 +76,8 @@ import com.ankursingh.postdocfunding.ui.components.DatasheetStorageDialog
 import com.ankursingh.postdocfunding.ui.components.DownloadsDialog
 import com.ankursingh.postdocfunding.ui.components.ExcludedCountriesDialog
 import com.ankursingh.postdocfunding.ui.components.FellowshipTrackerDialog
+import com.ankursingh.postdocfunding.ui.components.FloatingMenuActions
+import com.ankursingh.postdocfunding.ui.components.FloatingMenuDrawerOverlay
 import com.ankursingh.postdocfunding.ui.components.GlobalSearchHistoryDialog
 import com.ankursingh.postdocfunding.ui.components.GoogleSyncDialog
 import com.ankursingh.postdocfunding.ui.components.HelpGlossaryDialog
@@ -152,33 +159,76 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
         }
     }
 
+    var showFloatingMenu by remember { mutableStateOf(false) }
+    val showCompareTray = state.compareKeys.isNotEmpty() || state.compareSelectMode
+
+    Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = ScientificColors.BgObsidian,
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { vm.runLiveCheckWithReport() },
-                containerColor = ScientificColors.Cyan,
-                contentColor = ScientificColors.BgObsidian,
-                icon = {
-                    if (state.isAutoSyncing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = ScientificColors.BgObsidian,
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // LEFT: Floating Menu Button with ALL 18 options!
+                ExtendedFloatingActionButton(
+                    onClick = { showFloatingMenu = !showFloatingMenu },
+                    containerColor = if (showFloatingMenu) ScientificColors.Amber else ScientificColors.BgElevated,
+                    contentColor = if (showFloatingMenu) ScientificColors.BgObsidian else ScientificColors.Cyan,
+                    modifier = Modifier.border(
+                        1.dp,
+                        if (showFloatingMenu) ScientificColors.Amber else ScientificColors.Cyan.copy(alpha = 0.7f),
+                        RoundedCornerShape(16.dp),
+                    ),
+                    icon = {
+                        Icon(
+                            if (showFloatingMenu) Icons.Default.Close else Icons.Default.Menu,
+                            contentDescription = "All Menu Options",
+                            modifier = Modifier.size(19.dp),
                         )
-                    } else {
-                        Icon(Icons.Default.Refresh, contentDescription = "Live Check", modifier = Modifier.size(19.dp))
-                    }
-                },
-                text = {
-                    Text(
-                        if (state.isAutoSyncing) "Checking…" else "Live Check",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                },
-            )
+                    },
+                    text = {
+                        Text(
+                            if (showFloatingMenu) "Close" else "Menu",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    },
+                )
+
+                // RIGHT: Existing Live Check Floating Button
+                ExtendedFloatingActionButton(
+                    onClick = {
+                        showFloatingMenu = false
+                        vm.runLiveCheckWithReport()
+                    },
+                    containerColor = ScientificColors.Cyan,
+                    contentColor = ScientificColors.BgObsidian,
+                    icon = {
+                        if (state.isAutoSyncing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = ScientificColors.BgObsidian,
+                            )
+                        } else {
+                            Icon(Icons.Default.Refresh, contentDescription = "Live Check", modifier = Modifier.size(19.dp))
+                        }
+                    },
+                    text = {
+                        Text(
+                            if (state.isAutoSyncing) "Checking…" else "Live Check",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    },
+                )
+            }
         },
         bottomBar = {
             if (state.compareKeys.isNotEmpty() || state.compareSelectMode) {
@@ -999,4 +1049,34 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             onDismiss = { vm.setShowAssumptionsDialog(false) },
         )
     }
+
+    // Left-Side Floating Quick Menu Drawer Overlay (ALL 18 options!)
+    FloatingMenuDrawerOverlay(
+        visible = showFloatingMenu,
+        compareCount = state.compareKeys.size,
+        accountSignedIn = state.googleSyncConfig.isConnected,
+        bottomOffsetDp = if (showCompareTray) 136 else 92,
+        actions = FloatingMenuActions(
+            onSearch = { vm.setShowSearchHistoryDialog(true) },
+            onMap = { vm.setShowLabMapDialog(true, null) },
+            onNetwork = { vm.setShowNetworkDialog(true) },
+            onScanner = { vm.setShowScannerDialog(true) },
+            onDatasheet = { vm.setShowDatasheetDialog(true, initialTab = 0) },
+            onCompare = { vm.setShowCompareDialog(true) },
+            onUploadSource = { vm.setShowUploadSourceDialog(true) },
+            onImportPositions = { vm.setShowImportPositionsDialog(true) },
+            onAutoSync = { vm.setShowAutoSyncDialog(true) },
+            onDownloads = { vm.setShowDownloadsDialog(true) },
+            onCurrencyTools = { vm.setShowCurrencyToolsDialog(true) },
+            onProfiles = { vm.setShowProfilesDialog(true) },
+            onHandles = { vm.setShowHandlesDialog(true) },
+            onMyTracker = { vm.setShowMyTrackerDialog(true) },
+            onLabs = { vm.openLabsExplorer("ALL") },
+            onGoogleAccount = { vm.setShowGoogleSyncDialog(true) },
+            onHelp = { vm.setShowHelpGlossaryDialog(true) },
+            onSettings = { vm.setShowSettingsBackupDialog(true) },
+        ),
+        onDismiss = { showFloatingMenu = false },
+    )
+    } // end root Box
 }

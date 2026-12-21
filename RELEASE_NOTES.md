@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.25.0 (draft-25)`)
+# FellowLift — Release Notes (`v1.26.0 (draft-26)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.25.0 (draft-25)` • `versionCode 25` • **Date:** `2026-12-22`
+**Version / Draft:** `v1.26.0 (draft-26)` • `versionCode 26` • **Date:** `2026-12-22`
 
 ---
 
@@ -24,6 +24,10 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.26.0 (draft-26)` — Left-Side Floating Quick Menu Button (All 18 Options)
+- **Bottom-Left Floating `☰ Menu` Button (`FloatingMenuDrawerOverlay`):** Anchored cleanly opposite the bottom-right **`Live Check`** FAB across all 3 hubs (`Funding`, `Positions Tracker`, `Married / Couples`).
+- Smooth animated scrollable card surfaces **ALL 18 app options** grouped cleanly into **Discover & Visualize**, **Data, Compare & Storage**, **Profiles, Social & Labs**, and **Account, Help & System** — automatically lifts above the Compare Tray when open!
 
 ### `v1.25.0 (draft-25)` — Simple Google / Email Login, Horizontal Scroll Wheel & Date-Time Backup Filenames
 - **Game-Style Sign In / Create Account (`GoogleSyncDialog`):** Clean 1-tap **`Continue with Google`** button (uses Android's native account picker, zero OAuth Client ID setup!) plus simple **Email + Password** `Sign In` / `Create Account` tabs hashed locally with **salted PBKDF2-HMAC-SHA256 (120,000 iterations)**. Manual file backup/restore options stay neatly tucked inside a collapsed drawer.
