@@ -235,7 +235,7 @@ object SourceScanner {
             requestMethod = "GET"
             connectTimeout = 7000
             readTimeout = 7000
-            setRequestProperty("User-Agent", "PostdocFundIQ/1.1 (Android Academic Funding Comparator)")
+            setRequestProperty("User-Agent", "FellowLift/1.16 (Android Academic Funding Comparator)")
             setRequestProperty("Accept", "application/json,text/html,application/xml;q=0.9,*/*;q=0.8")
         }
         val code = conn.responseCode

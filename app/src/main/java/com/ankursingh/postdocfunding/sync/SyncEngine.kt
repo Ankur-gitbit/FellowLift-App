@@ -166,7 +166,7 @@ object SyncEngine {
         if (cfg.notifyOnNewItems && (deduped.isNotEmpty() || urgentCount > 0)) {
             postSyncNotification(
                 context = context,
-                title = "FundIQ Synced: $summary",
+                title = "FellowLift Synced: $summary",
                 body = if (urgentCount > 0) {
                     "$urgentCount eligible deadline(s) ≤${cfg.notifyUrgentDaysThreshold}d. Tap to review real-time updates."
                 } else {
@@ -208,7 +208,7 @@ object SyncEngine {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val ch = NotificationChannel(
                 CHANNEL_ID,
-                "FundIQ Real-Time Sync & Deadlines",
+                "FellowLift Real-Time Sync & Deadlines",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
                 description = "Alerts when daily or custom-cue syncs find fresh opportunities or urgent deadlines."

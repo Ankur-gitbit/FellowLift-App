@@ -191,7 +191,7 @@ fun SettingsBackupDialog(
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    onClick = { exportPicker.launch("FundIQ_Backup.json") },
+                    onClick = { exportPicker.launch("FellowLift_Backup.json") },
                     colors = ButtonDefaults.buttonColors(containerColor = ScientificColors.Emerald, contentColor = ScientificColors.BgObsidian),
                     modifier = Modifier.weight(1f),
                 ) {

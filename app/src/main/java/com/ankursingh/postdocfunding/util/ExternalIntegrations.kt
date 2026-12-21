@@ -179,7 +179,7 @@ object ExternalIntegrations {
             requestMethod = "GET"
             connectTimeout = 7000
             readTimeout = 7000
-            setRequestProperty("User-Agent", "FundIQ/2.0 (Android Academic Funding Comparator)")
+            setRequestProperty("User-Agent", "FellowLift/1.16 (Android Academic Funding Comparator)")
             setRequestProperty("Accept", accept)
         }
         val code = conn.responseCode

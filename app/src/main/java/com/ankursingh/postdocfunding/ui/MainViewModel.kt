@@ -1100,7 +1100,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             context = activityContext,
             profileId = target.id,
             title = "Unlock ${target.name}",
-            subtitle = if (state.pendingSwitchProfileId != null) "Authenticate to switch FundIQ user" else "Authenticate to access FundIQ",
+            subtitle = if (state.pendingSwitchProfileId != null) "Authenticate to switch FellowLift user" else "Authenticate to access FellowLift",
             allowDeviceCredentialFallback = state.securitySettings.allowDeviceCredentialFallback,
             biometricBound = cfg.biometricBound,
             onSuccess = { method ->

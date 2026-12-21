@@ -28,7 +28,7 @@ data class FellowshipPlaybook(
 
 /**
  * Generates tailored Multi-Step Application Ladders & Required Document Checklists
- * for every fellowship/funding scheme in FundIQ (Postdoc, PhD & Custom Uploads).
+ * for every fellowship/funding scheme in FellowLift (Postdoc, PhD & Custom Uploads).
  */
 object FellowshipPlaybookProvider {
 

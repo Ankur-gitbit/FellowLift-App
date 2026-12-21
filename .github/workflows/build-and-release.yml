@@ -1,4 +1,4 @@
-name: Build FundIQ (Android + Cross-Platform PWA)
+name: Build FellowLift (Android + Cross-Platform PWA)
 
 on:
   push:
@@ -37,12 +37,12 @@ jobs:
       - name: Rename Android APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/FundIQ-${{ github.ref_name }}-Android.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/FellowLift-${{ github.ref_name }}-Android.apk
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FundIQ-Android-APK
+          name: FellowLift-Android-APK
           path: dist/*.apk
 
   build-pwa:
@@ -56,12 +56,12 @@ jobs:
         run: |
           mkdir -p dist
           cd web-preview
-          zip -r ../dist/FundIQ-${{ github.ref_name }}-PWA-Win-Mac-Linux-iOS.zip .
+          zip -r ../dist/FellowLift-${{ github.ref_name }}-PWA-Win-Mac-Linux-iOS.zip .
 
       - name: Upload PWA bundle artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FundIQ-CrossPlatform-PWA
+          name: FellowLift-CrossPlatform-PWA
           path: dist/*.zip
 
   publish-release:
@@ -76,19 +76,19 @@ jobs:
       - name: Download Android APK
         uses: actions/download-artifact@v4
         with:
-          name: FundIQ-Android-APK
+          name: FellowLift-Android-APK
           path: release-assets
 
       - name: Download PWA Bundle
         uses: actions/download-artifact@v4
         with:
-          name: FundIQ-CrossPlatform-PWA
+          name: FellowLift-CrossPlatform-PWA
           path: release-assets
 
       - name: Create or update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: FundIQ ${{ github.ref_name }}
+          name: FellowLift ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
           draft: false
           prerelease: true

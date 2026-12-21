@@ -1,7 +1,7 @@
-# FundIQ — Release Notes (`v1.15.0 (draft-15)`)
+# FellowLift — Release Notes (`v1.16.0 (draft-16)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.15.0 (draft-15)` • `versionCode 15` • **Date:** `2026-12-21`
+**Version / Draft:** `v1.16.0 (draft-16)` • `versionCode 16` • **Date:** `2026-12-21`
 
 ---
 
@@ -22,6 +22,10 @@ Once published to your private GitHub repository (`https://github.com/Ankur-gitb
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.16.0 (draft-16)` — Official `FellowLift` Rebrand & Custom App Icon
+- Renamed app across Android launcher (`strings.xml`), TopAppBar, Lock Screen, Biometric prompt, notifications, exports, and Cross-Platform PWA to **`FellowLift`** *(internal storage keys retained so zero user data/bookmarks/592+ positions are lost on upgrade)*.
+- Replaced placeholder vector icon with the **custom brushed Imperial Gold winged-F + graduation cap logo on Midnight Navy (`#0B1930`)** across all 5 Android mipmap densities (`mdpi`–`xxxhdpi`), seamless adaptive icon foreground, in-app header & lock screen logo badge, and PWA `icon-192.png` / `icon-512.png`.
 
 ### `v1.15.0 (draft-15)` — Cross-Platform PWA & GitHub Release Automation
 - Added installable **Progressive Web App** support (`web-preview/manifest.webmanifest`, `sw.js`, `icon.svg`, `START_APP.md`) for Windows, macOS, Linux, iPhone/iPad, and Android.

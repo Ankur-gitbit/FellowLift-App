@@ -1,6 +1,6 @@
-# Postdoc FundIQ — Global Postdoctoral Funding Comparator (Android App)
+# FellowLift — Academic Fellowship & Grant Tracking (Android + Cross-Platform PWA)
 
-**Current Version / Draft:** `v1.15.0 (draft-15)` • `versionCode 15` • Updated `2026-12-21`  
+**Current Version / Draft:** `v1.16.0 (draft-16)` • `versionCode 16` • Updated `2026-12-21`  
 **Private GitHub Target:** [`github.com/Ankur-gitbit/FundIQ`](https://github.com/Ankur-gitbit/FundIQ) • [Releases & Downloads](https://github.com/Ankur-gitbit/FundIQ/releases/latest) • [Full Release Notes](./RELEASE_NOTES.md)
 
 A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android application** (plus an offline `web-preview/index.html` sharing the exact same verified dataset) tailored specifically to **Ankur Singh's** research profile:
@@ -42,8 +42,8 @@ A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android applicati
    - Configurable **frequency** (`Every 6h / Twice Daily / Daily 24h / Weekly 7d / Manual Only`), **preferred daily cue time (`HH:MM`)**, **Wi-Fi Only** toggle, **custom extra cue keywords**, **urgent deadline alert window (`14d / 30d / 45d / Off`)**, and per-stream toggles (OpenAlex/Crossref/Bluesky/Reddit feeds, live FX `open.er-api.com`, connected handles `ORCID / Scholar / Bluesky`).
    - Full **Sync Run History Log** (last 20 runs) with instant **`⚡ Sync All Now`** cue.
 7. **🌍 Cross-Platform Support & Downloads (`v1.15.0`)**
-   - **Android (Native):** `FundIQ-v1.15.0-Android.apk` (API 26+, phones/tablets/foldables).
-   - **Windows / macOS / Linux / iPhone & iPad (Installable Offline PWA):** `FundIQ-v1.15.0-PWA-Win-Mac-Linux-iOS.zip` (`web-preview/manifest.webmanifest`, `sw.js`, `icon.svg`, and `START_APP.md`).
+   - **Android (Native):** `FellowLift-v1.16.0-Android.apk` (API 26+, phones/tablets/foldables).
+   - **Windows / macOS / Linux / iPhone & iPad (Installable Offline PWA):** `FellowLift-v1.16.0-PWA-Win-Mac-Linux-iOS.zip` (`web-preview/manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, and `START_APP.md`).
    - **GitHub Actions CI/CD:** `.github/workflows/build-and-release.yml` automatically builds & attaches downloadable artifacts and Release assets on every tag (`v*`).
 
 > **Note on Google Sheets & Login-Walled Platforms:** A standalone Android APK cannot run unattended `sheets_agent:call` writes or scrape login-walled LinkedIn/X/Instagram feeds without server-side OAuth/API credentials. FundIQ transparently marks what syncs live (ORCID, OpenAlex, Crossref, Bluesky, Reddit JSON, live FX `open.er-api.com`) and provides clean Copy TSV, Export CSV, and pre-filled deep-link fallbacks.

@@ -1,6 +1,7 @@
 package com.ankursingh.postdocfunding.ui
 
 import android.content.Intent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,11 +45,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ankursingh.postdocfunding.R
 import com.ankursingh.postdocfunding.data.AppHub
 import com.ankursingh.postdocfunding.data.AppVersion
 import com.ankursingh.postdocfunding.ui.components.AssumptionsDialog
@@ -142,32 +146,44 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     titleContentColor = ScientificColors.TextPrimary,
                 ),
                 title = {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Image(
+                            painter = painterResource(id = R.drawable.fellowlift_logo),
+                            contentDescription = "FellowLift Logo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(RoundedCornerShape(7.dp))
+                                .border(0.75.dp, ScientificColors.Amber.copy(alpha = 0.6f), RoundedCornerShape(7.dp)),
+                        )
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    "FellowLift",
+                                    fontSize = 14.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ScientificColors.TextPrimary,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    "v${AppVersion.VERSION_NAME}",
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ScientificColors.Amber,
+                                    maxLines = 1,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(ScientificColors.AmberDim)
+                                        .padding(horizontal = 3.5.dp, vertical = 1.dp),
+                                )
+                            }
                             Text(
-                                "FundIQ",
-                                fontSize = 15.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = ScientificColors.TextPrimary,
-                            )
-                            Text(
-                                "v${AppVersion.VERSION_NAME}",
+                                "${state.activeProfile.name} • ${ds.programs.size} • ${AppVersion.DRAFT_TAG}",
                                 fontSize = 8.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = ScientificColors.Amber,
+                                color = ScientificColors.Cyan,
                                 maxLines = 1,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(ScientificColors.AmberDim)
-                                    .padding(horizontal = 4.dp, vertical = 1.dp),
                             )
                         }
-                        Text(
-                            "${state.activeProfile.name} • ${ds.programs.size} • ${AppVersion.DRAFT_TAG}",
-                            fontSize = 9.sp,
-                            color = ScientificColors.Cyan,
-                            maxLines = 1,
-                        )
                     }
                 },
                 actions = {
@@ -237,7 +253,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                             )
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/csv"
-                                putExtra(Intent.EXTRA_SUBJECT, "Postdoc FundIQ Export (${state.activeProfile.name})")
+                                putExtra(Intent.EXTRA_SUBJECT, "FellowLift Export (${state.activeProfile.name})")
                                 putExtra(Intent.EXTRA_TEXT, csv)
                             }
                             context.startActivity(Intent.createChooser(sendIntent, "Export CSV to Google Sheets / Drive"))

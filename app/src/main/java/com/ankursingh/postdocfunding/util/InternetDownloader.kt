@@ -33,7 +33,7 @@ data class AutoTranslateResult(
  */
 object InternetDownloader {
     private const val MAX_BYTES = 15L * 1024L * 1024L // 15 MB safety limit
-    private const val USER_AGENT = "FundIQ-Android/1.0 (+Research-Funding-Comparator)"
+    private const val USER_AGENT = "FellowLift-Android/1.16 (+Research-Funding-Comparator)"
     private val TS_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
     fun isOnline(context: Context): Boolean = runCatching {

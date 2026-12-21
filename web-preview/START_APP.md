@@ -1,16 +1,16 @@
-# Running FundIQ on Windows, macOS, Linux, iPhone & Android
+# FellowLift — Running on Windows, macOS, Linux, iPhone & Android
 
 ## 1. Android (Recommended — Full Native App)
-- Download **`FundIQ-v1.15.0-Android.apk`** from GitHub Releases and install directly on Android 8.0+ (phones, tablets, foldables).
+- Download **`FellowLift-v1.16.0-Android.apk`** from GitHub Releases and install directly on Android 8.0+ (phones, tablets, foldables).
 - Includes native Biometrics (`BiometricPrompt` + `AndroidKeyStore`), `JobScheduler` daily auto-sync, `.xlsx`/CSV/PDF/Image importer, custom languages + RTL, and offline downloads.
 
 ## 2. Windows, macOS & Linux (Installable Offline Desktop App — PWA)
-1. Unzip **`FundIQ-v1.15.0-PWA-Win-Mac-Linux-iOS.zip`**.
+1. Unzip **`FellowLift-v1.16.0-PWA-Win-Mac-Linux-iOS.zip`**.
 2. Open a terminal inside the folder and start a local server (one-liner):
    - **macOS / Linux / Windows (Python 3):** `python3 -m http.server 8080`
    - Or open `index.html` directly in Chrome / Edge / Brave / Firefox for instant offline use!
 3. When served on `http://localhost:8080`:
-   - **Chrome / Edge (Windows / macOS / Linux):** Click the **Install FundIQ** icon (`⊕` / app icon) in the address bar → launches in its own standalone window with offline caching!
+   - **Chrome / Edge (Windows / macOS / Linux):** Click the **Install FellowLift** icon (`⊕` / app icon) in the address bar → launches in its own standalone window with offline caching!
    - **Safari (macOS Sonoma+):** `File → Add to Dock…`
 
 ## 3. iPhone & iPad (iOS Installable App — PWA)

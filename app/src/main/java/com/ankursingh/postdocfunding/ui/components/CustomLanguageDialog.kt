@@ -241,7 +241,7 @@ fun CustomLanguageDialog(
                     onClick = {
                         val json = AppStrings.templateJson(code.ifBlank { "bn" }, displayName.ifBlank { "Custom" }, isRtl)
                         val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cb.setPrimaryClip(ClipData.newPlainText("FundIQ Language Template", json))
+                        cb.setPrimaryClip(ClipData.newPlainText("FellowLift Language Template", json))
                         onNotify("Copied JSON template to clipboard!")
                     },
                 ) { Text("📋 Template", fontSize = 10.sp) }
@@ -255,7 +255,7 @@ fun CustomLanguageDialog(
                                 Intent.createChooser(
                                     Intent(Intent.ACTION_SEND).apply {
                                         type = "application/json"
-                                        putExtra(Intent.EXTRA_SUBJECT, "FundIQ_Lang_${code}.json")
+                                        putExtra(Intent.EXTRA_SUBJECT, "FellowLift_Lang_${code}.json")
                                         putExtra(Intent.EXTRA_TEXT, json)
                                     },
                                     "Share Language Pack JSON",

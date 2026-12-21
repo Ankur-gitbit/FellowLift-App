@@ -1,5 +1,6 @@
 package com.ankursingh.postdocfunding.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -47,6 +50,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ankursingh.postdocfunding.R
 import com.ankursingh.postdocfunding.data.AppVersion
 import com.ankursingh.postdocfunding.data.BiometricCapability
 import com.ankursingh.postdocfunding.data.BiometricStatus
@@ -108,25 +112,19 @@ fun LockScreenOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Shield Badge
-            Box(
+            // FellowLift Logo Badge
+            Image(
+                painter = painterResource(id = R.drawable.fellowlift_logo),
+                contentDescription = "FellowLift Logo",
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(ScientificColors.CyanDim)
-                    .border(1.5.dp, ScientificColors.Cyan, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    if (canUseBio) Icons.Default.Fingerprint else Icons.Default.Lock,
-                    contentDescription = "Locked",
-                    tint = ScientificColors.Cyan,
-                    modifier = Modifier.size(34.dp),
-                )
-            }
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .border(1.5.dp, ScientificColors.Amber.copy(alpha = 0.75f), RoundedCornerShape(18.dp)),
+            )
 
             Text(
-                if (isSwitchingMode) "Switch to ${targetProfile.name}" else "FundIQ Locked",
+                if (isSwitchingMode) "Switch to ${targetProfile.name}" else "FellowLift Locked",
                 color = ScientificColors.TextPrimary,
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
@@ -256,7 +254,7 @@ fun LockScreenOverlay(
                 }
             }
             Text(
-                "FundIQ ${AppVersion.DISPLAY_BADGE}",
+                "FellowLift ${AppVersion.DISPLAY_BADGE}",
                 color = ScientificColors.TextMuted,
                 fontSize = 9.sp,
                 fontFamily = FontFamily.Monospace,

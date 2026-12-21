@@ -1,9 +1,10 @@
-const CACHE_NAME = "fundiq-pwa-v1.15.0";
+const CACHE_NAME = "fellowlift-pwa-v1.16.0";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
