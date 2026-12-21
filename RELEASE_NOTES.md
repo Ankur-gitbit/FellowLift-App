@@ -1,0 +1,67 @@
+# FundIQ — Release Notes (`v1.15.0 (draft-15)`)
+
+**Owner:** `Ankur-gitbit` (Private Repository)  
+**Version / Draft:** `v1.15.0 (draft-15)` • `versionCode 15` • **Date:** `2026-12-21`
+
+---
+
+## Download Links
+
+Once published to your private GitHub repository (`https://github.com/Ankur-gitbit/FundIQ`), use the links below (requires sign-in as `Ankur-gitbit` while the repo is private):
+
+| Platform | Download / Launch | Format | Status |
+|---|---|---|---|
+| **Android** (Phone / Tablet / Foldable, API 26+) | [Latest Android APK](https://github.com/Ankur-gitbit/FundIQ/releases/latest) (`FundIQ-v1.15.0-Android.apk`) | Native Kotlin + Compose APK (~19 MB) | ✅ Native Compiled & Tested (`emulator-5554`) |
+| **Windows** (10/11) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FundIQ/releases/latest) (`FundIQ-v1.15.0-PWA-Win-Mac-Linux-iOS.zip`) | Installable Offline PWA (Chrome/Edge) | ✅ Packaged (see `START_APP.md`) |
+| **macOS** (Apple Silicon & Intel) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FundIQ/releases/latest) | Installable Offline PWA (Chrome / Safari "Add to Dock") | ✅ Packaged (see `START_APP.md`) |
+| **Linux** (x86_64 / ARM64) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FundIQ/releases/latest) | Installable Offline PWA (Chrome/Chromium/Firefox) | ✅ Packaged (see `START_APP.md`) |
+| **iPhone / iPad** (iOS / iPadOS) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FundIQ/releases/latest) | Safari "Add to Home Screen" PWA | ✅ Packaged (requires HTTPS host for SW) |
+
+> **Honest Native Platform Note:** The full mobile app is built in **Kotlin + Jetpack Compose for Android** (using native `BiometricPrompt`, `AndroidKeyStore`, `JobScheduler`, `SharedPreferences`, and Android `Intent`s). Generating a native App Store **iOS `.ipa`** requires macOS with full Xcode + Apple Developer signing + migrating Android-only APIs to **Compose Multiplatform / KMP**. Native standalone `.exe`/`.dmg`/`.AppImage` installers require Desktop JVM (`Compose Desktop`) or `Tauri`/`Electron` wrapping. The bundled offline-first **PWA** provides immediate smooth access across Windows, macOS, Linux, and iPhone/iPad today.
+
+---
+
+## Highlights & Iterative Changelog
+
+### `v1.15.0 (draft-15)` — Cross-Platform PWA & GitHub Release Automation
+- Added installable **Progressive Web App** support (`web-preview/manifest.webmanifest`, `sw.js`, `icon.svg`, `START_APP.md`) for Windows, macOS, Linux, iPhone/iPad, and Android.
+- Added **GitHub Actions CI/CD** (`.github/workflows/build-and-release.yml`) to automatically build the Android APK and package the Cross-Platform PWA `.zip` on every push and publish Release assets on version tags (`v*`).
+- Added `.gitignore` (excludes Gradle caches, `local.properties`, `dist/`, APKs, and signing keys).
+
+### `v1.14.0 (draft-14)` — Daily & User-Specified Real-Time Auto-Sync
+- Native persisted Android `JobScheduler` + `AutoSyncJobService` (`RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS` alerts, Wi-Fi-only option).
+- Configurable frequency (`Every 6h / Twice Daily / Daily 24h / Weekly 7d / Manual Only`), preferred cue time (`HH:MM`), custom cue keywords, stale app-open catch-up, and 20-run sync log.
+
+### `v1.13.0 (draft-13)` — Strict Single-Track Positions Tracker + Bookmarks, Share & Required Docs
+- Removed mixed `All Levels` view; **strictly isolates** `Postdoc`, `PhD`, `Masters`, and `Bachelors` tracks, auto-defaulting from the active user profile.
+- Dynamic `Match %` scoring, tailored 8-portal scan queries, **Bookmark (`★ Saved`)**, **1-tap Share Card**, **Applied Portal / Confirmation Receipt URL**, and expandable **level-specific Required Documents checklists**.
+
+### `v1.12.0 (draft-12)` — App Version / Draft Badges Everywhere
+- Added `AppVersion.kt` synced with Gradle and displayed live in the TopAppBar, Settings footer, and Lock Screen.
+
+### `v1.11.0` — Progress Tracker Reset & Multi-Source Positions Importer (`📥 Import Data`)
+- Added confirmation-guarded **Reset Progress** (per fellowship + Reset All, preserving bookmarks & notes).
+- Zero-dependency importer supporting **Excel (`.xlsx`)**, **CSV/TSV**, **Google Sheets URL**, **PDF/DOCX/TXT**, **pasted text/TSV rows**, **Web URLs**, and **Images/Screenshots** (offline thumbnail preview + editable fields).
+
+### `v1.10.0` — Per-Fellowship Multi-Step Application Ladder & Required Documents
+- Scheme-specific playbooks for **EMBO**, **MSCA**, **HFSP**, **AvH**, **JSPS**, **India Return/Re-Entry**, **US Private**, **UK**, **Switzerland**, **Singapore**, **PhD**, and custom uploads.
+- Interactive vertical stepper + **`🪜 Tracker`** overview dashboard with mini dot-rail progress bars.
+
+### `v1.9.0` — Biometric Login & Multi-User Security Protocols
+- Native `BiometricPrompt` + `AndroidKeyStore` AES-256-GCM challenge keys (`setInvalidatedByBiometricEnrollment(true)`).
+- Salted `PBKDF2WithHmacSHA256` (**120,000 iterations**) PIN fallback, persisted exponential lockout, isolated security store, `FLAG_SECURE`, background auto-lock, quick user toggle bar, opaque lock overlay, and audit log.
+
+### `v1.8.0` — Internet Download Center & Custom Language Builder
+- Offline URL downloader (PDF/DOCX/HTML/CSV/JSON/Language Packs, 15 MB cap, redirect-safe) + 1-tap offline live feed snapshots.
+- User-specific custom languages beyond `EN / HI / DE / FR / ES` (12 presets, manual editor, MyMemory API auto-translate, JSON import/URL/share, and **RTL** layout support).
+
+### `v1.0 – v1.7` — Core Comparator Foundation
+- **19 Countries** (18 international + India PPP anchor) & **69 Curated Programs** (59 Postdoc + 10 flagship PhD) + **40 Matched Labs**.
+- Canvas Overview, Global Urgent Radar, interactive Gantt Deadline Timeline, Finance Comparison Chart, Dual-Currency FX Converter & Calculator, Multi-User Profiles + on-device CV Parser + 4-step No-CV Wizard, Open-Access & Social Scanner, Connected Handles (`ORCID`, `Scholar/OpenAlex`, `Bluesky`), Manual Source Importer, Device Storage Backup/Restore, Dark/Light/System themes, Font Scale (`85%–130%`), and Tablet/Foldable/Landscape adaptive layout.
+
+---
+
+## Security & Transparency Notes
+- Standalone APKs cannot run unattended `sheets_agent:call` Google Sheet writes or scrape login-walled LinkedIn/X/Instagram feeds without server-side OAuth/API credentials. Use **Copy A–R TSV**, **Export CSV**, and pre-filled deep links.
+- Android's `BiometricPrompt` verifies *any* enrolled biometric on that OS profile; assign distinct per-user PBKDF2 PINs for strict isolation on a shared phone.
+- Always keep the GitHub repository **Private** while storing personal CVs, tracking notes, or target lab lists.

@@ -1,0 +1,95 @@
+name: Build FundIQ (Android + Cross-Platform PWA)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename Android APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/FundIQ-${{ github.ref_name }}-Android.apk
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FundIQ-Android-APK
+          path: dist/*.apk
+
+  build-pwa:
+    name: Package Cross-Platform PWA (Win/Mac/Linux/iOS)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package offline-ready PWA zip
+        run: |
+          mkdir -p dist
+          cd web-preview
+          zip -r ../dist/FundIQ-${{ github.ref_name }}-PWA-Win-Mac-Linux-iOS.zip .
+
+      - name: Upload PWA bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FundIQ-CrossPlatform-PWA
+          path: dist/*.zip
+
+  publish-release:
+    name: Publish GitHub Release Assets
+    needs: [ build-android, build-pwa ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: FundIQ-Android-APK
+          path: release-assets
+
+      - name: Download PWA Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: FundIQ-CrossPlatform-PWA
+          path: release-assets
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: FundIQ ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          draft: false
+          prerelease: true
+          files: release-assets/*

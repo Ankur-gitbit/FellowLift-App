@@ -1,0 +1,18 @@
+{
+  "name": "FundIQ — Global Funding & Positions Comparator",
+  "short_name": "FundIQ",
+  "description": "Global Postdoctoral & PhD funding comparator (19 countries, 69 programs) with PPP valuations, Gantt timelines, and offline-first access on Android, iOS, Windows, macOS & Linux.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0F17",
+  "theme_color": "#0B0F17",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,765 @@
+package com.ankursingh.postdocfunding.ui
+
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CurrencyExchange
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Radar
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SecondaryScrollableTabRow
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ankursingh.postdocfunding.data.AppHub
+import com.ankursingh.postdocfunding.data.AppVersion
+import com.ankursingh.postdocfunding.ui.components.AssumptionsDialog
+import com.ankursingh.postdocfunding.ui.components.AutoSyncDialog
+import com.ankursingh.postdocfunding.ui.components.CurrencyToolsDialog
+import com.ankursingh.postdocfunding.ui.components.CustomLanguageDialog
+import com.ankursingh.postdocfunding.ui.components.DownloadsDialog
+import com.ankursingh.postdocfunding.ui.components.ExcludedCountriesDialog
+import com.ankursingh.postdocfunding.ui.components.FellowshipTrackerDialog
+import com.ankursingh.postdocfunding.ui.components.ImportPositionsDialog
+import com.ankursingh.postdocfunding.ui.components.LabMatcherDialog
+import com.ankursingh.postdocfunding.ui.components.LiveScannerDialog
+import com.ankursingh.postdocfunding.ui.components.LockScreenOverlay
+import com.ankursingh.postdocfunding.ui.components.PersonalizationWizardDialog
+import com.ankursingh.postdocfunding.ui.components.ProfilesCvDialog
+import com.ankursingh.postdocfunding.ui.components.ProgramDetailSheet
+import com.ankursingh.postdocfunding.ui.components.SecuritySettingsDialog
+import com.ankursingh.postdocfunding.ui.components.SettingsBackupDialog
+import com.ankursingh.postdocfunding.ui.components.SocialHandlesDialog
+import com.ankursingh.postdocfunding.ui.components.UploadSourceDialog
+import com.ankursingh.postdocfunding.ui.screens.CountrySheetScreen
+import com.ankursingh.postdocfunding.ui.screens.OverviewCanvasScreen
+import com.ankursingh.postdocfunding.ui.screens.PositionsTrackerScreen
+import com.ankursingh.postdocfunding.ui.theme.ScientificColors
+import com.ankursingh.postdocfunding.util.AppStrings
+import com.ankursingh.postdocfunding.util.Formatters
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppRoot(vm: MainViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+    val context = LocalContext.current
+    val ds = state.dataset
+
+    if (ds == null) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ScientificColors.BgObsidian),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (state.error != null) {
+                Text("Error: ${state.error}", color = ScientificColors.Coral)
+            } else {
+                CircularProgressIndicator(color = ScientificColors.Cyan)
+            }
+        }
+        return
+    }
+
+    val countries = ds.countries
+    val tabCount = 1 + countries.size // 0 = Canvas Overview, 1..N = Country Sub-Sheets
+    val snackbarHostState = remember { SnackbarHostState() }
+    val strings = AppStrings.resolve(state.displaySettings, state.customLanguages)
+
+    // Opaque full-screen biometric/PIN lock overlay (zero data leaks while locked!)
+    if (state.isAppLocked) {
+        val lockTargetId = state.pendingSwitchProfileId ?: state.activeProfile.id
+        val lockTarget = state.profiles.find { it.id == lockTargetId } ?: state.activeProfile
+        val lockCfg = state.authConfigs[lockTarget.id] ?: com.ankursingh.postdocfunding.data.ProfileAuthConfig(lockTarget.id)
+        LockScreenOverlay(
+            targetProfile = lockTarget,
+            targetAuth = lockCfg,
+            allProfiles = state.profiles,
+            authConfigs = state.authConfigs,
+            biometricStatus = state.biometricStatus,
+            isSwitchingMode = state.pendingSwitchProfileId != null,
+            errorMessage = state.lockErrorMsg,
+            onTriggerBiometric = { vm.triggerBiometricUnlock(context) },
+            onSubmitPin = vm::submitPinUnlock,
+            onSelectOtherProfile = vm::onSelectProfileFromLockScreen,
+            onCancelSwitch = if (state.pendingSwitchProfileId != null) ({ vm.cancelPendingSwitch() }) else null,
+        )
+        return
+    }
+
+    LaunchedEffect(state.statusToast) {
+        state.statusToast?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            vm.clearToast()
+        }
+    }
+
+    Scaffold(
+        containerColor = ScientificColors.BgObsidian,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = ScientificColors.BgElevated,
+                    titleContentColor = ScientificColors.TextPrimary,
+                ),
+                title = {
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(
+                                "FundIQ",
+                                fontSize = 15.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = ScientificColors.TextPrimary,
+                            )
+                            Text(
+                                "v${AppVersion.VERSION_NAME}",
+                                fontSize = 8.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = ScientificColors.Amber,
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(ScientificColors.AmberDim)
+                                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                            )
+                        }
+                        Text(
+                            "${state.activeProfile.name} • ${ds.programs.size} • ${AppVersion.DRAFT_TAG}",
+                            fontSize = 9.sp,
+                            color = ScientificColors.Cyan,
+                            maxLines = 1,
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { vm.setShowProfilesDialog(true) }, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            Icons.Default.Person,
+                            contentDescription = "User Profiles & CV Upload",
+                            tint = ScientificColors.Cyan,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    IconButton(onClick = { vm.setShowScannerDialog(true) }, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            Icons.Default.Radar,
+                            contentDescription = "Live Open-Access & Social Scanner",
+                            tint = ScientificColors.Violet,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    IconButton(onClick = { vm.setShowUploadSourceDialog(true) }, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            Icons.Default.AddCircleOutline,
+                            contentDescription = "Upload Fellowship Source",
+                            tint = ScientificColors.Amber,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    IconButton(onClick = { vm.setShowDownloadsDialog(true) }, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            Icons.Default.CloudDownload,
+                            contentDescription = "Internet Download Center",
+                            tint = ScientificColors.Sky,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    IconButton(onClick = { vm.setShowCurrencyToolsDialog(true) }, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            Icons.Default.CurrencyExchange,
+                            contentDescription = "FX Converter & Calculator",
+                            tint = ScientificColors.Amber,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    IconButton(onClick = { vm.setShowSettingsBackupDialog(true) }, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            Icons.Default.Settings,
+                            contentDescription = "Theme, Font, Language & Backup",
+                            tint = ScientificColors.TextSecondary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    IconButton(
+                        modifier = Modifier.size(36.dp),
+                        onClick = {
+                            val activeList = if (state.selectedTabIndex == 0) {
+                                if (state.overviewCountryCode == "ALL") ds.programs
+                                else ds.programs.filter { it.countryCode == state.overviewCountryCode }
+                            } else {
+                                val code = countries.getOrNull(state.selectedTabIndex - 1)?.code ?: ""
+                                val raw = ds.programs.filter { it.countryCode == code }
+                                vm.applyFilterAndSort(raw, vm.filterForCountry(code))
+                            }
+                            val csv = Formatters.buildCsv(
+                                programs = activeList,
+                                compute = vm::computeFinancials,
+                                tracker = vm::trackerFor,
+                            )
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/csv"
+                                putExtra(Intent.EXTRA_SUBJECT, "Postdoc FundIQ Export (${state.activeProfile.name})")
+                                putExtra(Intent.EXTRA_TEXT, csv)
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, "Export CSV to Google Sheets / Drive"))
+                        },
+                    ) {
+                        Icon(
+                            Icons.Default.Share,
+                            contentDescription = "Export CSV",
+                            tint = ScientificColors.Emerald,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
+            // Seamless Multi-User Toggle Switcher Strip (with Biometric/Lock status!)
+            if (state.securitySettings.allowQuickToggleSwitch && (state.profiles.size > 1 || state.securitySettings.biometricLoginEnabled)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ScientificColors.BgElevated)
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("USERS:", color = ScientificColors.TextMuted, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
+                    state.profiles.forEach { p ->
+                        val isAct = p.id == state.activeProfile.id
+                        val isProt = state.authConfigs[p.id]?.isProtected == true
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(if (isAct) ScientificColors.CyanDim else ScientificColors.BgCard)
+                                .border(0.75.dp, if (isAct) ScientificColors.Cyan else ScientificColors.Border, RoundedCornerShape(6.dp))
+                                .clickable { vm.switchProfile(p.id) }
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                        ) {
+                            Text(
+                                "${if (isProt) "🔒 " else "👤 "}${p.name.substringBefore(" ")}",
+                                color = if (isAct) ScientificColors.Cyan else ScientificColors.TextSecondary,
+                                fontSize = 9.5.sp,
+                                fontWeight = if (isAct) FontWeight.Bold else FontWeight.Normal,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(ScientificColors.EmeraldDim)
+                            .clickable { vm.setShowSecurityDialog(true) }
+                            .padding(horizontal = 7.dp, vertical = 3.dp),
+                    ) {
+                        Text("🛡️ Security", color = ScientificColors.Emerald, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                    if (state.securitySettings.biometricLoginEnabled) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(ScientificColors.AmberDim)
+                                .clickable { vm.lockNow() }
+                                .padding(horizontal = 7.dp, vertical = 3.dp),
+                        ) {
+                            Text("🔒 Lock", color = ScientificColors.Amber, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                    }
+                }
+            }
+
+            // Top-Level 2-Button App Hub Switcher!
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(ScientificColors.BgObsidian)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val fSel = state.activeHub == AppHub.FUNDING
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(if (fSel) ScientificColors.CyanDim else ScientificColors.BgCard)
+                        .border(1.dp, if (fSel) ScientificColors.Cyan else ScientificColors.Border, RoundedCornerShape(9.dp))
+                        .clickable { vm.selectHub(AppHub.FUNDING) }
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        strings.hubFunding,
+                        color = if (fSel) ScientificColors.Cyan else ScientificColors.TextSecondary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                val tSel = state.activeHub == AppHub.TRACKER
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(if (tSel) ScientificColors.VioletDim else ScientificColors.BgCard)
+                        .border(1.dp, if (tSel) ScientificColors.Violet else ScientificColors.Border, RoundedCornerShape(9.dp))
+                        .clickable { vm.selectHub(AppHub.TRACKER) }
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "${strings.hubTracker} (${state.trackedPositions.size})",
+                        color = if (tSel) ScientificColors.Violet else ScientificColors.TextSecondary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+            }
+
+            if (state.activeHub == AppHub.TRACKER) {
+                PositionsTrackerScreen(
+                    profile = state.activeProfile,
+                    positions = state.trackedPositions,
+                    fxToInr = vm.effectiveFxMap(),
+                    onGenerateCoverLetter = vm::generateCoverLetterForPosition,
+                    onAddPosition = vm::addTrackedPosition,
+                    onUpdateStatus = vm::updateTrackedPositionStatus,
+                    onToggleBookmark = vm::toggleTrackedPositionBookmark,
+                    onToggleDoc = vm::toggleTrackedPositionDoc,
+                    onUpdateLinksAndDocs = vm::updateTrackedPositionLinksAndDocs,
+                    onDeletePosition = vm::deleteTrackedPosition,
+                    onOpenProfiles = { vm.setShowProfilesDialog(true) },
+                    onOpenHandles = { vm.setShowHandlesDialog(true) },
+                    onOpenAutoSync = { vm.setShowAutoSyncDialog(true) },
+                    onOpenImport = { vm.setShowImportPositionsDialog(true) },
+                    onNotify = vm::notify,
+                )
+            } else {
+            // Sub-Sheet Scrollable Tab Bar (Tab 0 = Canvas, Tabs 1..19 = Each Country!)
+            SecondaryScrollableTabRow(
+                selectedTabIndex = state.selectedTabIndex.coerceIn(0, tabCount - 1),
+                containerColor = ScientificColors.BgElevated,
+                contentColor = ScientificColors.Cyan,
+                edgePadding = 8.dp,
+                indicator = {
+                    TabRowDefaults.SecondaryIndicator(
+                        modifier = Modifier.tabIndicatorOffset(state.selectedTabIndex.coerceIn(0, tabCount - 1)),
+                        color = ScientificColors.Cyan,
+                    )
+                },
+            ) {
+                Tab(
+                    selected = state.selectedTabIndex == 0,
+                    onClick = { vm.selectTab(0) },
+                    text = {
+                        Text(
+                            strings.canvasTab,
+                            fontSize = 12.sp,
+                            fontWeight = if (state.selectedTabIndex == 0) FontWeight.Bold else FontWeight.Medium,
+                            color = if (state.selectedTabIndex == 0) ScientificColors.Cyan else ScientificColors.TextSecondary,
+                        )
+                    },
+                )
+                countries.forEachIndexed { i, c ->
+                    val tabIdx = i + 1
+                    val selected = state.selectedTabIndex == tabIdx
+                    Tab(
+                        selected = selected,
+                        onClick = { vm.selectTab(tabIdx) },
+                        text = {
+                            Text(
+                                "${c.flag} ${c.shortName}",
+                                fontSize = 11.5.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (selected) ScientificColors.Cyan else ScientificColors.TextSecondary,
+                            )
+                        },
+                    )
+                }
+            }
+
+            // Active Sub-Sheet Content
+            if (state.selectedTabIndex == 0) {
+                OverviewCanvasScreen(
+                    dataset = ds,
+                    activeProfile = state.activeProfile,
+                    degreeFilter = state.degreeFilter,
+                    displaySettings = state.displaySettings,
+                    customLanguages = state.customLanguages,
+                    effectiveFxToInr = vm.effectiveFxMap(),
+                    recommendations = vm.getRecommendations(10),
+                    selectedCountryCode = state.overviewCountryCode,
+                    householdMode = state.householdMode,
+                    ganttMonthsWindow = state.ganttMonthsWindow,
+                    ganttEligibleOnly = state.ganttEligibleOnly,
+                    computeFinancials = vm::computeFinancials,
+                    trackerFor = vm::trackerFor,
+                    onChangeDegreeFilter = vm::setDegreeFilter,
+                    onOpenProfiles = { vm.setShowProfilesDialog(true) },
+                    onOpenWizard = vm::openPersonalizationWizard,
+                    onOpenLabs = { cc -> vm.openLabsExplorer(cc) },
+                    onOpenHandles = { vm.setShowHandlesDialog(true) },
+                    onQuickSyncHandles = {
+                        vm.setShowHandlesDialog(true)
+                        vm.saveAndSyncHandles(state.activeProfile.handles)
+                    },
+                    onOpenCurrencyTools = { vm.setShowCurrencyToolsDialog(true) },
+                    onOpenScanner = { vm.setShowScannerDialog(true) },
+                    onOpenAutoSync = { vm.setShowAutoSyncDialog(true) },
+                    isAutoSyncing = state.isAutoSyncing,
+                    onOpenDownloads = { vm.setShowDownloadsDialog(true) },
+                    onOpenMyTracker = { vm.setShowMyTrackerDialog(true) },
+                    activeTrackedCount = state.trackers.values.count { it.hasProgress() },
+                    onOpenUploadSource = { vm.setShowUploadSourceDialog(true) },
+                    onToggleBookmark = vm::toggleBookmark,
+                    onSelectCountry = vm::selectOverviewCountry,
+                    onJumpToCountryTab = { code ->
+                        val idx = countries.indexOfFirst { it.code == code }
+                        if (idx >= 0) vm.selectTab(idx + 1)
+                    },
+                    onChangeGanttWindow = vm::setGanttWindow,
+                    onToggleGanttEligible = vm::toggleGanttEligibleOnly,
+                    onSelectProgram = vm::openProgramDetail,
+                    onOpenExcluded = { vm.setShowExcludedDialog(true) },
+                )
+            } else {
+                val c = countries[(state.selectedTabIndex - 1).coerceIn(0, countries.lastIndex)]
+                val raw = ds.programs.filter { it.countryCode == c.code }
+                val filter = vm.filterForCountry(c.code)
+                val filtered = vm.applyFilterAndSort(raw, filter)
+
+                CountrySheetScreen(
+                    country = c,
+                    allPrograms = raw,
+                    filteredPrograms = filtered,
+                    filter = filter,
+                    cardViewMode = state.cardViewMode,
+                    computeFinancials = vm::computeFinancials,
+                    trackerFor = vm::trackerFor,
+                    onToggleCardView = vm::toggleCardViewMode,
+                    onUpdateFilter = { transform -> vm.updateCountryFilter(c.code, transform) },
+                    onResetFilter = { vm.resetCountryFilter(c.code) },
+                    onToggleSort = { col -> vm.toggleSort(c.code, col) },
+                    onToggleBookmark = vm::toggleBookmark,
+                    onSelectProgram = vm::openProgramDetail,
+                )
+            }
+            }
+        }
+    }
+
+    // Program Detail Modal Bottom Sheet
+    state.selectedProgram?.let { p ->
+        ProgramDetailSheet(
+            program = p,
+            financials = vm.computeFinancials(p),
+            tracker = vm.trackerFor(p.id),
+            secondaryCurrency = state.displaySettings.secondaryCurrency,
+            effectiveFxToInr = vm.effectiveFxMap(),
+            onToggleBookmark = { vm.toggleBookmark(p.id) },
+            onUpdateStage = { st -> vm.updateStage(p.id, st) },
+            onToggleStep = { stepId -> vm.toggleFellowshipStep(p, stepId) },
+            onToggleDoc = { docId -> vm.toggleFellowshipDoc(p.id, docId) },
+            onResetProgress = { vm.resetFellowshipProgress(p.id) },
+            onUpdateNote = { n -> vm.updatePersonalNote(p.id, n) },
+            onExploreLabs = { vm.openLabsExplorer(p.countryCode, p.name) },
+            onDeleteCustom = if (p.isCustom) ({ vm.deleteCustomProgram(p.id) }) else null,
+            onDismiss = { vm.openProgramDetail(null) },
+        )
+    }
+
+    if (state.showHandlesDialog) {
+        SocialHandlesDialog(
+            profileName = state.activeProfile.name,
+            handles = state.activeProfile.handles,
+            isSyncing = state.isSyncingHandles,
+            syncStatuses = state.handleSyncStatuses,
+            syncPosts = state.handleSyncPosts,
+            onSaveAndSync = vm::saveAndSyncHandles,
+            onSaveOnly = vm::saveHandlesOnly,
+            onImportPost = vm::importDiscoveredItem,
+            onImportPostToTracker = vm::importDiscoveredToTracker,
+            onSyncOpportunities = {
+                vm.setShowHandlesDialog(false)
+                vm.setShowScannerDialog(true)
+                vm.runLiveDiscoveryScan()
+            },
+            onDismiss = { vm.setShowHandlesDialog(false) },
+        )
+    }
+
+    if (state.showLabsDialog) {
+        LabMatcherDialog(
+            labs = state.labs,
+            countries = ds.countries,
+            profile = state.activeProfile,
+            initialCountryCode = state.labsCountryFilter,
+            contextProgramName = state.labsContextProgram,
+            onDismiss = vm::dismissLabsDialog,
+        )
+    }
+
+    if (state.showCurrencyToolsDialog) {
+        CurrencyToolsDialog(
+            effectiveFxToInr = vm.effectiveFxMap(),
+            secondaryCurrency = state.displaySettings.secondaryCurrency,
+            fxHistory = state.fxHistory,
+            isFetchingFx = state.isFetchingFx,
+            fxStatusMsg = state.fxStatusMsg,
+            onChangeSecondaryCurrency = vm::setSecondaryCurrency,
+            onFetchLiveFx = vm::fetchLiveFxRates,
+            onDismiss = { vm.setShowCurrencyToolsDialog(false) },
+        )
+    }
+
+    if (state.showSettingsBackupDialog) {
+        SettingsBackupDialog(
+            settings = state.displaySettings,
+            customLanguages = state.customLanguages,
+            autoBackupInfo = vm.autoBackupInfo(),
+            onUpdateSettings = vm::updateDisplaySettings,
+            onOpenCustomLanguageBuilder = {
+                vm.setShowSettingsBackupDialog(false)
+                vm.setShowCustomLanguageDialog(true)
+            },
+            onOpenDownloadsCenter = {
+                vm.setShowSettingsBackupDialog(false)
+                vm.setShowDownloadsDialog(true)
+            },
+            onOpenSecuritySettings = {
+                vm.setShowSettingsBackupDialog(false)
+                vm.setShowSecurityDialog(true)
+            },
+            onExportBackupUri = vm::exportBackupToUri,
+            onRestoreBackupUri = vm::restoreBackupFromUri,
+            onRestoreAutoSnapshot = vm::restoreAutoSnapshot,
+            onOpenFxOverrides = {
+                vm.setShowSettingsBackupDialog(false)
+                vm.setShowAssumptionsDialog(true)
+            },
+            onDismiss = { vm.setShowSettingsBackupDialog(false) },
+        )
+    }
+
+    if (state.showDownloadsDialog) {
+        DownloadsDialog(
+            downloads = state.downloads,
+            isDownloading = state.isDownloading,
+            statusMessage = state.downloadStatusMsg,
+            onDownloadUrl = vm::downloadFromUrl,
+            onDownloadFeedSnapshot = vm::downloadFeedSnapshot,
+            onRefreshLiveFx = vm::fetchLiveFxRates,
+            onInstallLanguageFromUrl = { url -> vm.installLanguageFromUrl(url) },
+            onImportResourceToFunding = vm::importDownloadedToFunding,
+            onImportResourceToTracker = vm::importDownloadedToTracker,
+            onInstallLanguageResource = vm::installLanguageFromResource,
+            onDeleteResource = vm::deleteDownloadedResource,
+            onDismiss = { vm.setShowDownloadsDialog(false) },
+        )
+    }
+
+    if (state.showCustomLanguageDialog) {
+        CustomLanguageDialog(
+            customPacks = state.customLanguages,
+            activeCustomCode = state.displaySettings.customLanguageCode,
+            isTranslating = state.isTranslating,
+            translationStatus = state.translationStatusMsg,
+            onAutoTranslate = vm::autoTranslateLanguage,
+            onDownloadPackFromUrl = { url, onDone -> vm.installLanguageFromUrl(url, onDone) },
+            onImportPackFromUri = vm::importLanguageFromUri,
+            onSaveAndActivate = vm::saveAndActivateCustomLanguage,
+            onDeletePack = vm::deleteCustomLanguage,
+            onNotify = vm::notify,
+            onDismiss = { vm.setShowCustomLanguageDialog(false) },
+        )
+    }
+
+    if (state.showSecurityDialog) {
+        SecuritySettingsDialog(
+            securitySettings = state.securitySettings,
+            biometricStatus = state.biometricStatus,
+            profiles = state.profiles,
+            authConfigs = state.authConfigs,
+            auditLog = state.auditLog,
+            onUpdateSettings = vm::updateSecuritySettings,
+            onToggleProtectProfile = vm::toggleProtectProfile,
+            onSetProfilePin = vm::setProfilePin,
+            onBindBiometricKey = vm::bindBiometricKeyForProfile,
+            onClearProfileLock = vm::clearProfileLock,
+            onLockNow = vm::lockNow,
+            onNotify = vm::notify,
+            onDismiss = { vm.setShowSecurityDialog(false) },
+        )
+    }
+
+    if (state.showProfilesDialog) {
+        ProfilesCvDialog(
+            profiles = state.profiles,
+            activeProfile = state.activeProfile,
+            authConfigs = state.authConfigs,
+            lastParsedCv = state.lastParsedCv,
+            onSwitchProfile = vm::switchProfile,
+            onDeleteProfile = vm::deleteProfile,
+            onOpenSecurity = {
+                vm.setShowProfilesDialog(false)
+                vm.setShowSecurityDialog(true)
+            },
+            onPickCvFile = vm::parseCvFile,
+            onApplyCvToActive = vm::updateActiveProfileFromCv,
+            onOpenWizard = vm::openPersonalizationWizard,
+            onCreateProfile = vm::createProfile,
+            onDismiss = { vm.setShowProfilesDialog(false) },
+        )
+    }
+
+    if (state.showWizardDialog) {
+        PersonalizationWizardDialog(
+            existingProfile = if (state.wizardForNewUser) null else state.activeProfile,
+            onSave = vm::saveWizardProfile,
+            onOpenCvUploadInstead = {
+                vm.dismissWizard()
+                vm.setShowProfilesDialog(true)
+            },
+            onDismiss = vm::dismissWizard,
+        )
+    }
+
+    if (state.showScannerDialog) {
+        LiveScannerDialog(
+            profile = state.activeProfile,
+            isScanning = state.isScanning,
+            scanBanner = state.scanBanner,
+            statuses = state.scanStatuses,
+            items = state.discoveredItems,
+            onRunScan = vm::runLiveDiscoveryScan,
+            onImportItem = vm::importDiscoveredItem,
+            onImportToTracker = vm::importDiscoveredToTracker,
+            onOpenUploadFallback = {
+                vm.setShowScannerDialog(false)
+                vm.setShowUploadSourceDialog(true)
+            },
+            onDismiss = { vm.setShowScannerDialog(false) },
+        )
+    }
+
+    if (state.showUploadSourceDialog) {
+        UploadSourceDialog(
+            countries = ds.countries,
+            initialDraft = state.pendingDraft,
+            isFetchingUrl = state.isFetchingUrl,
+            onFetchUrl = vm::fetchUrlIntoDraft,
+            onPickFile = vm::parseFellowshipFileIntoDraft,
+            onSave = vm::saveCustomProgram,
+            onDismiss = { vm.setShowUploadSourceDialog(false) },
+        )
+    }
+
+    if (state.showAutoSyncDialog) {
+        AutoSyncDialog(
+            config = state.autoSyncConfig,
+            runLog = state.syncRunLog,
+            isSyncing = state.isAutoSyncing,
+            onUpdateConfig = vm::updateAutoSyncConfig,
+            onSyncNow = { vm.triggerFullSyncNow("Manual Cue") },
+            onOpenScannerResults = {
+                vm.setShowAutoSyncDialog(false)
+                vm.setShowScannerDialog(true)
+            },
+            onDismiss = { vm.setShowAutoSyncDialog(false) },
+        )
+    }
+
+    if (state.showMyTrackerDialog) {
+        FellowshipTrackerDialog(
+            programs = ds.programs,
+            trackerFor = vm::trackerFor,
+            onSelectProgram = { prog ->
+                vm.setShowMyTrackerDialog(false)
+                vm.openProgramDetail(prog)
+            },
+            onResetProgram = vm::resetFellowshipProgress,
+            onResetAllProgress = vm::resetAllFellowshipProgress,
+            onDismiss = { vm.setShowMyTrackerDialog(false) },
+        )
+    }
+
+    if (state.showImportPositionsDialog) {
+        ImportPositionsDialog(
+            isImporting = state.isImportingPositions,
+            lastResult = state.lastPositionImportResult,
+            onImportUri = vm::importPositionsFromUri,
+            onImportGoogleSheetUrl = vm::importPositionsFromGoogleSheetUrl,
+            onImportWebUrl = vm::importPositionsFromWebUrl,
+            onImportText = vm::importPositionsFromText,
+            onCommitDrafts = vm::commitImportedPositions,
+            onClearResult = vm::clearPositionImportResult,
+            onDismiss = { vm.setShowImportPositionsDialog(false) },
+        )
+    }
+
+    if (state.showExcludedDialog) {
+        ExcludedCountriesDialog(
+            excluded = ds.excludedWatchlist,
+            meta = ds.meta,
+            onDismiss = { vm.setShowExcludedDialog(false) },
+        )
+    }
+
+    if (state.showAssumptionsDialog) {
+        AssumptionsDialog(
+            householdMode = state.householdMode,
+            baseFx = ds.fxToInr,
+            fxOverrides = state.fxOverrides,
+            onChangeHousehold = vm::setHouseholdMode,
+            onSetFxOverride = vm::setFxOverride,
+            onResetFx = vm::resetAllFxOverrides,
+            onDismiss = { vm.setShowAssumptionsDialog(false) },
+        )
+    }
+}
