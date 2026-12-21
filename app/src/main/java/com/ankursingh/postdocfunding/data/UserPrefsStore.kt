@@ -859,5 +859,91 @@ class UserPrefsStore(private val context: Context) {
         prefs.edit().putStringSet(pKey(profileId, "compare_keys_v1"), keys.toSet()).apply()
     }
 
+    fun loadCouplesConfig(profileId: String): CouplesConfig {
+        val raw = prefs.getString(pKey(profileId, "couples_config_v1"), null) ?: return CouplesConfig()
+        return runCatching {
+            val o = JSONObject(raw)
+            val a = o.optJSONObject("partnerA")
+            val b = o.optJSONObject("partnerB")
+            CouplesConfig(
+                partnerA = CouplePartnerProfile(
+                    label = a?.optString("label", "Partner A") ?: "Partner A",
+                    careerLevel = a?.optString("careerLevel", "Postdoc") ?: "Postdoc",
+                    domainsText = a?.optString("domainsText", "Mechanobiology, DNA Nanotech, Cell Biology") ?: "Mechanobiology, DNA Nanotech, Cell Biology",
+                    skillsText = a?.optString("skillsText", "Confocal Microscopy, BioAFM, Hydrogels") ?: "Confocal Microscopy, BioAFM, Hydrogels",
+                ),
+                partnerB = CouplePartnerProfile(
+                    label = b?.optString("label", "Partner B") ?: "Partner B",
+                    careerLevel = b?.optString("careerLevel", "PhD") ?: "PhD",
+                    domainsText = b?.optString("domainsText", "Cancer Biology, Organoids, Biophysics") ?: "Cancer Biology, Organoids, Biophysics",
+                    skillsText = b?.optString("skillsText", "Cell Culture, qPCR, Imaging") ?: "Cell Culture, qPCR, Imaging",
+                ),
+                maxDistanceKm = o.optInt("maxDistanceKm", 60),
+                sameCityOnly = o.optBoolean("sameCityOnly", false),
+                incomeBiasPct = o.optInt("incomeBiasPct", 50),
+                sortBy = o.optString("sortBy", "Joint Score"),
+            )
+        }.getOrDefault(CouplesConfig())
+    }
+
+    fun saveCouplesConfig(profileId: String, cfg: CouplesConfig) {
+        val o = JSONObject().apply {
+            put("partnerA", JSONObject().apply {
+                put("label", cfg.partnerA.label)
+                put("careerLevel", cfg.partnerA.careerLevel)
+                put("domainsText", cfg.partnerA.domainsText)
+                put("skillsText", cfg.partnerA.skillsText)
+            })
+            put("partnerB", JSONObject().apply {
+                put("label", cfg.partnerB.label)
+                put("careerLevel", cfg.partnerB.careerLevel)
+                put("domainsText", cfg.partnerB.domainsText)
+                put("skillsText", cfg.partnerB.skillsText)
+            })
+            put("maxDistanceKm", cfg.maxDistanceKm)
+            put("sameCityOnly", cfg.sameCityOnly)
+            put("incomeBiasPct", cfg.incomeBiasPct)
+            put("sortBy", cfg.sortBy)
+        }
+        prefs.edit().putString(pKey(profileId, "couples_config_v1"), o.toString()).apply()
+    }
+
+    fun loadGoogleSyncConfig(): GoogleSyncConfig {
+        val raw = prefs.getString("google_sync_config_v1", null) ?: return GoogleSyncConfig()
+        return runCatching {
+            val o = JSONObject(raw)
+            GoogleSyncConfig(
+                signedInEmail = o.optString("signedInEmail", ""),
+                displayName = o.optString("displayName", ""),
+                oauthClientId = o.optString("oauthClientId", ""),
+                autoSyncOnOpen = o.optBoolean("autoSyncOnOpen", false),
+                syncPositions = o.optBoolean("syncPositions", true),
+                syncPrograms = o.optBoolean("syncPrograms", true),
+                syncCouplesConfig = o.optBoolean("syncCouplesConfig", true),
+                syncLayoutAndCompare = o.optBoolean("syncLayoutAndCompare", true),
+                conflictStrategy = runCatching { SyncConflictStrategy.valueOf(o.optString("conflictStrategy", "MERGE_LATEST")) }.getOrDefault(SyncConflictStrategy.MERGE_LATEST),
+                lastSyncedTimestamp = o.optString("lastSyncedTimestamp", "Never"),
+                lastSyncSummary = o.optString("lastSyncSummary", ""),
+            )
+        }.getOrDefault(GoogleSyncConfig())
+    }
+
+    fun saveGoogleSyncConfig(cfg: GoogleSyncConfig) {
+        val o = JSONObject().apply {
+            put("signedInEmail", cfg.signedInEmail)
+            put("displayName", cfg.displayName)
+            put("oauthClientId", cfg.oauthClientId)
+            put("autoSyncOnOpen", cfg.autoSyncOnOpen)
+            put("syncPositions", cfg.syncPositions)
+            put("syncPrograms", cfg.syncPrograms)
+            put("syncCouplesConfig", cfg.syncCouplesConfig)
+            put("syncLayoutAndCompare", cfg.syncLayoutAndCompare)
+            put("conflictStrategy", cfg.conflictStrategy.name)
+            put("lastSyncedTimestamp", cfg.lastSyncedTimestamp)
+            put("lastSyncSummary", cfg.lastSyncSummary)
+        }
+        prefs.edit().putString("google_sync_config_v1", o.toString()).apply()
+    }
+
     private fun JSONArray.toStrings(): List<String> = (0 until length()).map { getString(it) }
 }

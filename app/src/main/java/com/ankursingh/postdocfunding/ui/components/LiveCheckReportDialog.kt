@@ -16,12 +16,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.ankursingh.postdocfunding.data.DiscoveredOpportunity
 import com.ankursingh.postdocfunding.data.LiveCheckReport
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
 
@@ -52,10 +56,15 @@ fun LiveCheckReportDialog(
     isChecking: Boolean,
     onRunAgain: () -> Unit,
     onRemoveOutdatedPositions: () -> Unit,
+    onAddDiscoveriesToPositions: (List<DiscoveredOpportunity>) -> Unit = {},
+    onAddDiscoveriesToPrograms: (List<DiscoveredOpportunity>) -> Unit = {},
     onOpenScannerFeed: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var confirmCleanup by remember { mutableStateOf(false) }
+    var tickedDiscoveryIds by remember(report) {
+        mutableStateOf(report?.newDiscoveries?.map { it.id }?.toSet().orEmpty())
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -142,8 +151,73 @@ fun LiveCheckReportDialog(
                     }
                 }
 
-                // New Items Preview
-                if (report.newItemTitles.isNotEmpty()) {
+                // Newly Discovered Items with Tickboxes + 1-Tap Add to System!
+                val discList = report.newDiscoveries
+                if (discList.isNotEmpty()) {
+                    HorizontalDivider(color = ScientificColors.Border)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("NEW DISCOVERIES (${discList.size}) — ADD TO SYSTEM", color = ScientificColors.Emerald, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+                        TextButton(
+                            onClick = {
+                                tickedDiscoveryIds = if (tickedDiscoveryIds.size == discList.size) emptySet() else discList.map { it.id }.toSet()
+                            },
+                        ) { Text(if (tickedDiscoveryIds.size == discList.size) "Uncheck All" else "Check All", fontSize = 9.sp) }
+                    }
+                    discList.take(8).forEach { d ->
+                        val checked = d.id in tickedDiscoveryIds
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(7.dp))
+                                .background(if (checked) ScientificColors.EmeraldDim.copy(alpha = 0.35f) else ScientificColors.BgCard)
+                                .border(0.5.dp, if (checked) ScientificColors.Emerald else ScientificColors.Border, RoundedCornerShape(7.dp))
+                                .padding(horizontal = 6.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = checked,
+                                onCheckedChange = {
+                                    tickedDiscoveryIds = if (checked) tickedDiscoveryIds - d.id else tickedDiscoveryIds + d.id
+                                },
+                                colors = CheckboxDefaults.colors(checkedColor = ScientificColors.Emerald, checkmarkColor = ScientificColors.BgObsidian),
+                                modifier = Modifier.size(24.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f).padding(start = 6.dp)) {
+                                Text(d.title, color = ScientificColors.TextPrimary, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("${d.sourceName} • ${d.publishedDate.ifBlank { "Recent" }}", color = ScientificColors.TextMuted, fontSize = 8.sp)
+                            }
+                        }
+                    }
+                    val picked = discList.filter { it.id in tickedDiscoveryIds }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Button(
+                            onClick = {
+                                onAddDiscoveriesToPositions(picked)
+                                tickedDiscoveryIds = emptySet()
+                            },
+                            enabled = picked.isNotEmpty(),
+                            colors = ButtonDefaults.buttonColors(containerColor = ScientificColors.Emerald, contentColor = ScientificColors.BgObsidian),
+                            modifier = Modifier.weight(1f).height(34.dp),
+                        ) {
+                            Icon(Icons.Default.AddCircleOutline, contentDescription = null, modifier = Modifier.size(13.dp))
+                            Spacer(Modifier.width(3.dp))
+                            Text("＋ Positions (${picked.size})", fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Button(
+                            onClick = {
+                                onAddDiscoveriesToPrograms(picked)
+                                tickedDiscoveryIds = emptySet()
+                            },
+                            enabled = picked.isNotEmpty(),
+                            colors = ButtonDefaults.buttonColors(containerColor = ScientificColors.Cyan, contentColor = ScientificColors.BgObsidian),
+                            modifier = Modifier.weight(1f).height(34.dp),
+                        ) {
+                            Icon(Icons.Default.AddCircleOutline, contentDescription = null, modifier = Modifier.size(13.dp))
+                            Spacer(Modifier.width(3.dp))
+                            Text("＋ Fellowships (${picked.size})", fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                } else if (report.newItemTitles.isNotEmpty()) {
                     HorizontalDivider(color = ScientificColors.Border)
                     Text("NEW DISCOVERIES PREVIEW (${report.newItemsFound})", color = ScientificColors.Emerald, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
                     report.newItemTitles.take(4).forEach { title ->

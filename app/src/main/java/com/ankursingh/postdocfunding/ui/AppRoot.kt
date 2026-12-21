@@ -67,7 +67,9 @@ import com.ankursingh.postdocfunding.ui.components.DatasheetStorageDialog
 import com.ankursingh.postdocfunding.ui.components.DownloadsDialog
 import com.ankursingh.postdocfunding.ui.components.ExcludedCountriesDialog
 import com.ankursingh.postdocfunding.ui.components.FellowshipTrackerDialog
+import com.ankursingh.postdocfunding.ui.components.GoogleSyncDialog
 import com.ankursingh.postdocfunding.ui.components.ImportPositionsDialog
+import com.ankursingh.postdocfunding.ui.components.LabMapDialog
 import com.ankursingh.postdocfunding.ui.components.LabMatcherDialog
 import com.ankursingh.postdocfunding.ui.components.LiveCheckReportDialog
 import com.ankursingh.postdocfunding.ui.components.LiveScannerDialog
@@ -75,11 +77,13 @@ import com.ankursingh.postdocfunding.ui.components.LockScreenOverlay
 import com.ankursingh.postdocfunding.ui.components.PersonalizationWizardDialog
 import com.ankursingh.postdocfunding.ui.components.ProfilesCvDialog
 import com.ankursingh.postdocfunding.ui.components.ProgramDetailSheet
+import com.ankursingh.postdocfunding.ui.components.ResearchNetworkDialog
 import com.ankursingh.postdocfunding.ui.components.SecuritySettingsDialog
 import com.ankursingh.postdocfunding.ui.components.SettingsBackupDialog
 import com.ankursingh.postdocfunding.ui.components.SocialHandlesDialog
 import com.ankursingh.postdocfunding.ui.components.UploadSourceDialog
 import com.ankursingh.postdocfunding.ui.screens.CountrySheetScreen
+import com.ankursingh.postdocfunding.ui.screens.CouplesHubScreen
 import com.ankursingh.postdocfunding.ui.screens.OverviewCanvasScreen
 import com.ankursingh.postdocfunding.ui.screens.PositionsTrackerScreen
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
@@ -436,20 +440,48 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                         .background(if (tSel) ScientificColors.VioletDim else ScientificColors.BgCard)
                         .border(1.dp, if (tSel) ScientificColors.Violet else ScientificColors.Border, RoundedCornerShape(9.dp))
                         .clickable { vm.selectHub(AppHub.TRACKER) }
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         "${strings.hubTracker} (${state.trackedPositions.size})",
                         color = if (tSel) ScientificColors.Violet else ScientificColors.TextSecondary,
-                        fontSize = 10.sp,
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                val cSel = state.activeHub == AppHub.COUPLES
+                Box(
+                    modifier = Modifier
+                        .weight(0.95f)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(if (cSel) ScientificColors.CoralDim else ScientificColors.BgCard)
+                        .border(1.dp, if (cSel) ScientificColors.Coral else ScientificColors.Border, RoundedCornerShape(9.dp))
+                        .clickable { vm.selectHub(AppHub.COUPLES) }
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "💑 Couples",
+                        color = if (cSel) ScientificColors.Coral else ScientificColors.TextSecondary,
+                        fontSize = 9.5.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                     )
                 }
             }
 
-            if (state.activeHub == AppHub.TRACKER) {
+            if (state.activeHub == AppHub.COUPLES) {
+                CouplesHubScreen(
+                    labs = state.labs,
+                    countries = ds.countries,
+                    fxToInr = vm.effectiveFxMap(),
+                    config = state.couplesConfig,
+                    onUpdateConfig = vm::updateCouplesConfig,
+                    onOpenPairOnMap = { pair -> vm.setShowLabMapDialog(true, pair) },
+                )
+            } else if (state.activeHub == AppHub.TRACKER) {
                 PositionsTrackerScreen(
                     profile = state.activeProfile,
                     positions = state.trackedPositions,
@@ -561,6 +593,10 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                         if (state.compareKeys.size >= 2) vm.setShowCompareDialog(true)
                         else vm.toggleCompareSelectMode()
                     },
+                    onOpenMap = { vm.setShowLabMapDialog(true, null) },
+                    onOpenNetwork = { vm.setShowNetworkDialog(true) },
+                    onOpenGoogleSync = { vm.setShowGoogleSyncDialog(true) },
+                    onOpenCouplesHub = { vm.selectHub(AppHub.COUPLES) },
                     compareKeys = state.compareKeys,
                     compareSelectMode = state.compareSelectMode,
                     onToggleComparePosition = vm::toggleComparePosition,
@@ -820,11 +856,41 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             isChecking = state.isAutoSyncing,
             onRunAgain = { vm.runLiveCheckWithReport() },
             onRemoveOutdatedPositions = vm::removeExpiredPositionsFromReport,
+            onAddDiscoveriesToPositions = vm::addDiscoveriesToPositions,
+            onAddDiscoveriesToPrograms = vm::addDiscoveriesToPrograms,
             onOpenScannerFeed = {
                 vm.setShowLiveCheckReportDialog(false)
                 vm.setShowScannerDialog(true)
             },
             onDismiss = { vm.setShowLiveCheckReportDialog(false) },
+        )
+    }
+
+    if (state.showLabMapDialog) {
+        LabMapDialog(
+            labs = state.labs,
+            highlightCouplePair = state.mapCouplePair,
+            initialFocusCountry = state.overviewCountryCode,
+            onDismiss = { vm.setShowLabMapDialog(false) },
+        )
+    }
+
+    if (state.showNetworkDialog) {
+        ResearchNetworkDialog(
+            labs = state.labs,
+            programs = ds.programs,
+            onDismiss = { vm.setShowNetworkDialog(false) },
+        )
+    }
+
+    if (state.showGoogleSyncDialog) {
+        GoogleSyncDialog(
+            config = state.googleSyncConfig,
+            onSaveConfig = vm::updateGoogleSyncConfig,
+            onExportSyncBundle = vm::exportCloudSyncBundle,
+            onImportSyncBundle = vm::importCloudSyncBundle,
+            onShareSyncBundle = vm::shareCloudSyncBundle,
+            onDismiss = { vm.setShowGoogleSyncDialog(false) },
         )
     }
 

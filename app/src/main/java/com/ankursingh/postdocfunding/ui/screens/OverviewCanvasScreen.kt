@@ -75,9 +75,11 @@ import com.ankursingh.postdocfunding.data.TrackedPosition
 import com.ankursingh.postdocfunding.data.UserProfile
 import com.ankursingh.postdocfunding.ui.components.CanvasOpportunitiesCard
 import com.ankursingh.postdocfunding.ui.components.CanvasOutdatedAppliedCard
+import com.ankursingh.postdocfunding.ui.components.CollapsibleSectionCard
 import com.ankursingh.postdocfunding.ui.components.FinanceBarRow
 import com.ankursingh.postdocfunding.ui.components.FinanceComparisonChart
 import com.ankursingh.postdocfunding.ui.components.GanttChartCanvas
+import com.ankursingh.postdocfunding.ui.components.InfographicsPanel
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
 import com.ankursingh.postdocfunding.util.AppStrings
 import com.ankursingh.postdocfunding.util.Formatters
@@ -124,6 +126,10 @@ fun OverviewCanvasScreen(
     onOpenMyTracker: () -> Unit,
     activeTrackedCount: Int,
     onOpenCompare: () -> Unit,
+    onOpenMap: () -> Unit = {},
+    onOpenNetwork: () -> Unit = {},
+    onOpenGoogleSync: () -> Unit = {},
+    onOpenCouplesHub: () -> Unit = {},
     compareKeys: Set<String> = emptySet(),
     compareSelectMode: Boolean = false,
     onToggleComparePosition: ((TrackedPosition) -> Unit)? = null,
@@ -167,6 +173,12 @@ fun OverviewCanvasScreen(
     var urgentWindowDays by remember { mutableIntStateOf(45) }
     var urgentGroupPortable by remember { mutableStateOf(true) }
     var urgentExpanded by remember { mutableStateOf(false) }
+    // Organized Collapsible Canvas Panels (collapsed under normal use, expand smoothly on tap!)
+    var secUrgentOpen by remember { mutableStateOf(false) }
+    var secInfographicsOpen by remember { mutableStateOf(false) }
+    var secTracksOpen by remember { mutableStateOf(false) }
+    var secOutdatedOpen by remember { mutableStateOf(false) }
+    var secGanttOpen by remember { mutableStateOf(false) }
 
     // ALWAYS scans ALL countries irrespective of dropdown selection!
     val globalUrgentAll = remember(dataset, urgentWindowDays, degreeFilter) {
@@ -386,7 +398,45 @@ fun OverviewCanvasScreen(
                     if (compareSelectMode) ScientificColors.CyanDim else ScientificColors.VioletDim,
                     onClick = onOpenCompare,
                 )
+                QuickToolPill("🗺 Map", ScientificColors.Cyan, ScientificColors.CyanDim, onClick = onOpenMap)
+                QuickToolPill("🕸 Network", ScientificColors.Violet, ScientificColors.VioletDim, onClick = onOpenNetwork)
+                QuickToolPill("💑 Couples", ScientificColors.Coral, ScientificColors.CoralDim, onClick = onOpenCouplesHub)
+                QuickToolPill("☁ Google Sync", ScientificColors.Emerald, ScientificColors.EmeraldDim, onClick = onOpenGoogleSync)
                 QuickToolPill(strings.addBtn, ScientificColors.Amber, ScientificColors.AmberDim, onClick = onOpenUploadSource)
+            }
+            // Organize Canvas: Expand All / Collapse All strip
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "ORGANIZED PANELS (TAP ANY TO EXPAND)",
+                    color = ScientificColors.TextMuted,
+                    fontSize = 8.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Expand All",
+                        color = ScientificColors.Cyan,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable {
+                            secUrgentOpen = true; secInfographicsOpen = true; secTracksOpen = true; secOutdatedOpen = true; secGanttOpen = true
+                        },
+                    )
+                    Text(
+                        "Collapse All",
+                        color = ScientificColors.TextSecondary,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable {
+                            secUrgentOpen = false; secInfographicsOpen = false; secTracksOpen = false; secOutdatedOpen = false; secGanttOpen = false
+                        },
+                    )
+                }
             }
             // Active / Logged-In Social & Scientific Handles Badge Bar + 1-Tap Sync
             val activeHandles = activeProfile.handles.activeHandleBadges()
@@ -495,41 +545,49 @@ fun OverviewCanvasScreen(
                 }
             }
         } else {
-            // Single-column phone layout
-            GlobalUrgentRadarCard(
-                titleText = strings.urgentRadarTitle,
-                urgentDisplay = globalUrgentDisplay,
-                totalMatchingCount = globalUrgentAll.size,
-                emboCountries = emboCountries,
-                windowDays = urgentWindowDays,
-                groupPortable = urgentGroupPortable,
-                expanded = urgentExpanded,
-                countryByCode = countryByCode,
-                computeFinancials = computeFinancials,
-                trackerFor = trackerFor,
-                onChangeWindow = { urgentWindowDays = it },
-                onToggleGroupPortable = { urgentGroupPortable = !urgentGroupPortable },
-                onToggleExpanded = { urgentExpanded = !urgentExpanded },
-                onToggleBookmark = onToggleBookmark,
-                onJumpToCountryTab = onJumpToCountryTab,
-                onSelectProgram = onSelectProgram,
-                onAddToCalendar = { p ->
-                    val dl = p.deadlineDate ?: return@GlobalUrgentRadarCard
-                    runCatching {
-                        val epoch = LocalDate.parse(dl).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                        context.startActivity(
-                            Intent(Intent.ACTION_INSERT).apply {
-                                data = CalendarContract.Events.CONTENT_URI
-                                putExtra(CalendarContract.Events.TITLE, "DEADLINE: ${p.name}")
-                                putExtra(CalendarContract.Events.DESCRIPTION, "${p.funder} • ${p.countryName}\n${p.url}")
-                                putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, epoch)
-                                putExtra(CalendarContract.EXTRA_EVENT_END_TIME, epoch + 3_600_000L)
-                                putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
-                            },
-                        )
-                    }
-                },
-            )
+            // Single-column phone layout — organized inside smooth CollapsibleSectionCards!
+            CollapsibleSectionCard(
+                title = "🚨 ${strings.urgentRadarTitle}",
+                summary = "${globalUrgentDisplay.size} urgent eligible calls ≤${urgentWindowDays}d (all countries)",
+                expanded = secUrgentOpen,
+                onToggle = { secUrgentOpen = !secUrgentOpen },
+                accent = ScientificColors.Coral,
+            ) {
+                GlobalUrgentRadarCard(
+                    titleText = strings.urgentRadarTitle,
+                    urgentDisplay = globalUrgentDisplay,
+                    totalMatchingCount = globalUrgentAll.size,
+                    emboCountries = emboCountries,
+                    windowDays = urgentWindowDays,
+                    groupPortable = urgentGroupPortable,
+                    expanded = urgentExpanded,
+                    countryByCode = countryByCode,
+                    computeFinancials = computeFinancials,
+                    trackerFor = trackerFor,
+                    onChangeWindow = { urgentWindowDays = it },
+                    onToggleGroupPortable = { urgentGroupPortable = !urgentGroupPortable },
+                    onToggleExpanded = { urgentExpanded = !urgentExpanded },
+                    onToggleBookmark = onToggleBookmark,
+                    onJumpToCountryTab = onJumpToCountryTab,
+                    onSelectProgram = onSelectProgram,
+                    onAddToCalendar = { p ->
+                        val dl = p.deadlineDate ?: return@GlobalUrgentRadarCard
+                        runCatching {
+                            val epoch = LocalDate.parse(dl).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                            context.startActivity(
+                                Intent(Intent.ACTION_INSERT).apply {
+                                    data = CalendarContract.Events.CONTENT_URI
+                                    putExtra(CalendarContract.Events.TITLE, "DEADLINE: ${p.name}")
+                                    putExtra(CalendarContract.Events.DESCRIPTION, "${p.funder} • ${p.countryName}\n${p.url}")
+                                    putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, epoch)
+                                    putExtra(CalendarContract.EXTRA_EVENT_END_TIME, epoch + 3_600_000L)
+                                    putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
+                                },
+                            )
+                        }
+                    },
+                )
+            }
 
             if (recommendations.isNotEmpty()) {
                 RecommendedForYouCard(
@@ -552,31 +610,59 @@ fun OverviewCanvasScreen(
             }
         }
 
+        // Visual Infographics (Income vs Savings, PPP Rings, Tax × Ecosystem Bubble, Urgency Bar)
+        CollapsibleSectionCard(
+            title = "📊 Visual Infographics & Smart Insights",
+            summary = "Stacked income bars • PPP rings • Tax sweet-spot • Urgency bar",
+            expanded = secInfographicsOpen,
+            onToggle = { secInfographicsOpen = !secInfographicsOpen },
+            accent = ScientificColors.Violet,
+        ) {
+            InfographicsPanel(countries = dataset.countries, programs = dataset.programs)
+        }
+
         // Cross-Track Opportunities Snapshot (Postdoc / PhD / Masters / Bachelors / Faculty / Industry / Startups)
-        CanvasOpportunitiesCard(
-            profile = activeProfile,
-            positions = trackedPositions,
-            enabledTracks = canvasEnabledTracks,
-            compareKeys = compareKeys,
-            compareSelectMode = compareSelectMode,
-            onToggleCompare = onToggleComparePosition,
-            onToggleTrack = onToggleCanvasTrack,
-            onSetAllTracks = onSetAllCanvasTracks,
-            onToggleBookmark = onTogglePositionBookmark,
-            onOpenFullTracker = onOpenPositionsTracker,
-        )
+        CollapsibleSectionCard(
+            title = "🧭 Career Tracks & Positions",
+            summary = "${trackedPositions.size} positions • ${canvasEnabledTracks.size}/7 tracks enabled",
+            expanded = secTracksOpen,
+            onToggle = { secTracksOpen = !secTracksOpen },
+            accent = ScientificColors.Cyan,
+        ) {
+            CanvasOpportunitiesCard(
+                profile = activeProfile,
+                positions = trackedPositions,
+                enabledTracks = canvasEnabledTracks,
+                compareKeys = compareKeys,
+                compareSelectMode = compareSelectMode,
+                onToggleCompare = onToggleComparePosition,
+                onToggleTrack = onToggleCanvasTrack,
+                onSetAllTracks = onSetAllCanvasTracks,
+                onToggleBookmark = onTogglePositionBookmark,
+                onOpenFullTracker = onOpenPositionsTracker,
+            )
+        }
 
         // Applied & Outdated Information Tracker + 1-Tap Live Check
-        CanvasOutdatedAppliedCard(
-            programs = dataset.programs,
-            trackerFor = trackerFor,
-            positions = trackedPositions,
-            lastCheckLabel = lastLiveCheckLabel,
-            isChecking = isLiveChecking,
-            onLiveCheck = onLiveCheckNow,
-            onSelectProgram = onSelectProgram,
-            onDeletePosition = onDeletePosition,
-        )
+        val outdatedQuick = trackedPositions.count { it.isDeadlinePast() && !it.isApplied() }
+        CollapsibleSectionCard(
+            title = "🗂️ Applied & Outdated Tracker",
+            summary = "$outdatedQuick outdated positions • Last check: $lastLiveCheckLabel",
+            expanded = secOutdatedOpen,
+            onToggle = { secOutdatedOpen = !secOutdatedOpen },
+            accent = ScientificColors.Amber,
+        ) {
+            CanvasOutdatedAppliedCard(
+                programs = dataset.programs,
+                trackerFor = trackerFor,
+                positions = trackedPositions,
+                lastCheckLabel = lastLiveCheckLabel,
+                isChecking = isLiveChecking,
+                onLiveCheck = onLiveCheckNow,
+                onSelectProgram = onSelectProgram,
+                onDeletePosition = onDeletePosition,
+            )
+        }
 
         // Interactive Country Dropdown Selector
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -782,12 +868,20 @@ fun OverviewCanvasScreen(
                 }
             }
         }
-        GanttChartCanvas(
-            programs = ganttPrograms,
-            referenceDateIso = dataset.meta.referenceDate,
-            monthsWindow = ganttMonthsWindow,
-            onSelectProgram = onSelectProgram,
-        )
+        CollapsibleSectionCard(
+            title = "📅 Interactive Gantt Deadline Timeline",
+            summary = "${ganttPrograms.size} calls in next ${ganttMonthsWindow}M window",
+            expanded = secGanttOpen,
+            onToggle = { secGanttOpen = !secGanttOpen },
+            accent = ScientificColors.Emerald,
+        ) {
+            GanttChartCanvas(
+                programs = ganttPrograms,
+                referenceDateIso = dataset.meta.referenceDate,
+                monthsWindow = ganttMonthsWindow,
+                onSelectProgram = onSelectProgram,
+            )
+        }
 
         // Finance Comparison Chart (Net INR vs Savings INR vs PPP-Adjusted INR)
         Text(

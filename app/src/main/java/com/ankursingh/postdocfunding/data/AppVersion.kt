@@ -5,9 +5,9 @@ package com.ankursingh.postdocfunding.data
  * Bump alongside `app/build.gradle.kts` on every build iteration.
  */
 object AppVersion {
-    const val VERSION_CODE = 22
-    const val VERSION_NAME = "1.22.0"
-    const val DRAFT_TAG = "draft-22"
-    const val BUILD_DATE = "2026-12-21"
+    const val VERSION_CODE = 23
+    const val VERSION_NAME = "1.23.0"
+    const val DRAFT_TAG = "draft-23"
+    const val BUILD_DATE = "2026-12-22"
     val DISPLAY_BADGE: String get() = "v$VERSION_NAME ($DRAFT_TAG)"
 }

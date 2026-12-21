@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.22.0 (draft-22)`)
+# FellowLift — Release Notes (`v1.23.0 (draft-23)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.22.0 (draft-22)` • `versionCode 22` • **Date:** `2026-12-21`
+**Version / Draft:** `v1.23.0 (draft-23)` • `versionCode 23` • **Date:** `2026-12-22`
 
 ---
 
@@ -24,6 +24,15 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.23.0 (draft-23)` — Global Lab Map, ResearchRabbit Network Tree, Collapsible Canvas, Infographics, Live Check Add, Google Sync & Married/Couples Hub
+- **Interactive Global Lab Map (`LabMapDialog`):** Offline vector world map with all 40 labs plotted using real GPS coordinates (`LabGeoCoordinates`), pinch/button zoom & pan, nearest-lab Haversine distance (km), Couple Co-Location link arcs, and 1-tap `Open in Maps` (`geo:` intent).
+- **ResearchRabbit-Style Network Tree (`ResearchNetworkDialog`):** Interactive visual graph linking `Domains/Themes ↔ Labs/Professors ↔ Fellowships` with node-type filters, zoom/pan, and tap-to-highlight connected neighborhoods.
+- **Organized Collapsible Main Canvas (`CollapsibleSectionCard`):** Heavy Canvas panels (`Urgent Radar`, `Visual Infographics`, `Career Tracks`, `Applied & Outdated`, `Gantt Timeline`) start neatly collapsed and expand smoothly on tap, with `Expand All` / `Collapse All` controls.
+- **Visual Infographics (`InfographicsPanel`):** Pure-Compose charts for **Net Income vs. Living vs. Savings stacked bars**, **PPP Purchasing Power Ring Gauges**, **Tax % × Ecosystem Sweet-Spot Bubble Plot**, and **Deadline Urgency Distribution Bar**.
+- **Add Newly Found Data From Live Check (`LiveCheckReportDialog`):** Tickbox selector for new discoveries with 1-tap **`＋ Positions (N)`** and **`＋ Fellowships (N)`** buttons.
+- **Google Account & Cross-Device Sync (`GoogleSyncDialog`):** Ready Google Cloud OAuth 2.0 Client ID configuration plus instant zero-setup **`Push / Pull / Share Cloud Sync Bundle`** across Android, MacBook, iPhone, Windows, and Linux via Google Drive / iCloud / OneDrive.
+- **NEW 3rd Top-Level Hub — `💑 Married / Couples` (`CouplesHubScreen` + `CouplesMatcher`):** Dual-partner profiles (e.g., Postdoc + PhD), real GPS Haversine distance filter (`≤15 / ≤40 / ≤80 / ≤150 km / Any`), `Same City Only` toggle, **`Proximity ↔ Net Income Gain` bias slider**, real **`1.38×` shared living vs `2.0×` apart co-living bonus**, spouse visa friendliness scores, and 1-tap **`Map`** link view!
 
 ### `v1.22.0 (draft-22)` — CSV Weekly Storage, Daily 12:00 AM IST Color-Coded Excel (`.xlsx`), Provenance Dates & Reshufflable Datasheet
 - **Weekly CSV Auto-Storage (`WeeklyCsvJobService`):** Records all Fellowships, Positions, and metadata to `fellowlift_storage/fellowlift_master_weekly.csv` every 7 days via persisted Android `JobScheduler` (with app-open catch-up).

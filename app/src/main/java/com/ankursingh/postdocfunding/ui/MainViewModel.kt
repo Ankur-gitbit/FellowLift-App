@@ -14,6 +14,8 @@ import com.ankursingh.postdocfunding.data.CompareItem
 import com.ankursingh.postdocfunding.data.ComputedProgramFinancials
 import com.ankursingh.postdocfunding.data.ConnectedHandles
 import com.ankursingh.postdocfunding.data.Country
+import com.ankursingh.postdocfunding.data.CoupleMatchPair
+import com.ankursingh.postdocfunding.data.CouplesConfig
 import com.ankursingh.postdocfunding.data.CustomLanguagePack
 import com.ankursingh.postdocfunding.data.DatasheetColumn
 import com.ankursingh.postdocfunding.data.DatasheetLayoutPrefs
@@ -27,6 +29,7 @@ import com.ankursingh.postdocfunding.data.FundingDataset
 import com.ankursingh.postdocfunding.data.FundingProgram
 import com.ankursingh.postdocfunding.data.FundingRepository
 import com.ankursingh.postdocfunding.data.FxHistoryEntry
+import com.ankursingh.postdocfunding.data.GoogleSyncConfig
 import com.ankursingh.postdocfunding.data.HouseholdMode
 import com.ankursingh.postdocfunding.data.LabsRepository
 import com.ankursingh.postdocfunding.data.LiveCheckReport
@@ -143,6 +146,13 @@ data class MainUiState(
     val showDatasheetDialog: Boolean = false,
     val datasheetInitialTab: Int = 0,
     val isUpdatingStorage: Boolean = false,
+    // v1.23.0: Map, ResearchRabbit Network Tree, Google Sync & Married/Couples Hub
+    val showLabMapDialog: Boolean = false,
+    val mapCouplePair: CoupleMatchPair? = null,
+    val showNetworkDialog: Boolean = false,
+    val showGoogleSyncDialog: Boolean = false,
+    val googleSyncConfig: GoogleSyncConfig = GoogleSyncConfig(),
+    val couplesConfig: CouplesConfig = CouplesConfig(),
     // Biometric & Multi-User Security state
     val securitySettings: SecuritySettings = SecuritySettings(),
     val authConfigs: Map<String, ProfileAuthConfig> = emptyMap(),
@@ -207,6 +217,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val syncLog = prefs.loadSyncRunLog()
             val cachedItems = prefs.loadLatestSyncedItems()
             val storageCfg = prefs.loadStorageScheduleConfig()
+            val gSyncCfg = prefs.loadGoogleSyncConfig()
             AutoSyncScheduler.schedule(getApplication(), syncCfg)
             StorageSyncScheduler.scheduleAll(getApplication(), storageCfg)
             val lockOnStart = secSettings.biometricLoginEnabled &&
@@ -226,6 +237,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     autoSyncConfig = syncCfg,
                     syncRunLog = syncLog,
                     storageScheduleConfig = storageCfg,
+                    googleSyncConfig = gSyncCfg,
                     discoveredItems = if (cachedItems.isNotEmpty()) cachedItems else it.discoveredItems,
                     isAppLocked = lockOnStart,
                 )
@@ -280,6 +292,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 compareKeys = prefs.loadCompareKeys(active.id),
                 datasheetLayout = prefs.loadDatasheetLayout(active.id),
                 programIncorporatedDates = prefs.loadProgramIncorporatedDates(active.id),
+                couplesConfig = prefs.loadCouplesConfig(active.id),
                 selectedProgram = null,
             )
         }
@@ -1859,6 +1872,187 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // ---------- v1.23.0: Map, Network Tree, Google Sync, Couples Hub & Live Check Add ----------
+
+    fun setShowLabMapDialog(show: Boolean, pair: CoupleMatchPair? = null) {
+        _uiState.update { it.copy(showLabMapDialog = show, mapCouplePair = if (show) pair else null) }
+    }
+
+    fun setShowNetworkDialog(show: Boolean) {
+        _uiState.update { it.copy(showNetworkDialog = show) }
+    }
+
+    fun setShowGoogleSyncDialog(show: Boolean) {
+        _uiState.update { it.copy(showGoogleSyncDialog = show) }
+    }
+
+    fun updateCouplesConfig(cfg: CouplesConfig) {
+        prefs.saveCouplesConfig(_uiState.value.activeProfile.id, cfg)
+        _uiState.update { it.copy(couplesConfig = cfg) }
+    }
+
+    fun updateGoogleSyncConfig(cfg: GoogleSyncConfig) {
+        prefs.saveGoogleSyncConfig(cfg)
+        _uiState.update {
+            it.copy(
+                googleSyncConfig = cfg,
+                statusToast = if (cfg.isConnected) "Linked Google account: ${cfg.signedInEmail}" else "Google sync settings saved",
+            )
+        }
+    }
+
+    fun exportCloudSyncBundle(uri: Uri) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { prefs.writeBackupToUri(uri) }
+            val ts = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+            if (ok) {
+                val nextCfg = _uiState.value.googleSyncConfig.copy(lastSyncedTimestamp = ts, lastSyncSummary = "Pushed cloud sync bundle at $ts")
+                prefs.saveGoogleSyncConfig(nextCfg)
+                _uiState.update { it.copy(googleSyncConfig = nextCfg, statusToast = "Cloud sync bundle saved!") }
+            } else {
+                _uiState.update { it.copy(statusToast = "Could not write cloud sync bundle.") }
+            }
+        }
+    }
+
+    fun importCloudSyncBundle(uri: Uri) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { prefs.restoreBackupFromUri(uri) }
+            if (ok) {
+                load()
+                val ts = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                val nextCfg = _uiState.value.googleSyncConfig.copy(lastSyncedTimestamp = ts, lastSyncSummary = "Pulled cloud sync bundle at $ts")
+                prefs.saveGoogleSyncConfig(nextCfg)
+                _uiState.update { it.copy(googleSyncConfig = nextCfg, statusToast = "Cloud sync bundle imported & merged!") }
+            } else {
+                _uiState.update { it.copy(statusToast = "Invalid or unreadable sync bundle.") }
+            }
+        }
+    }
+
+    fun shareCloudSyncBundle() {
+        runCatching {
+            val json = prefs.exportFullBackupJson().toByteArray(Charsets.UTF_8)
+            StorageArchiveManager.shareBytes(
+                context = getApplication(),
+                fileName = "FellowLift_CloudSync_${LocalDate.now()}.json",
+                mimeType = "application/json",
+                bytes = json,
+                chooserTitle = "Share FellowLift Cloud Sync Bundle",
+            )
+        }.onFailure { e ->
+            _uiState.update { it.copy(statusToast = "Share failed: ${e.message ?: "unknown error"}") }
+        }
+    }
+
+    fun addDiscoveriesToPositions(items: List<DiscoveredOpportunity>) {
+        if (items.isEmpty()) return
+        val today = LocalDate.now().toString()
+        val state = _uiState.value
+        val existingTitles = state.trackedPositions.map { it.positionTitle.lowercase() }.toSet()
+        val added = items.filter { it.title.lowercase() !in existingTitles }.map { d ->
+            TrackedPosition(
+                id = "pos_lc_${UUID.randomUUID().toString().take(8)}",
+                level = OpportunityLevel.defaultForProfile(state.activeProfile).label,
+                dateDiscovered = d.publishedDate.ifBlank { today },
+                dateIncorporated = today,
+                positionTitle = d.title.take(120),
+                institution = d.sourceName,
+                piOrLab = "Verify PI on portal",
+                location = "Verify location",
+                country = "Global",
+                researchDomain = d.summary.take(90).ifBlank { "Biophysics / Life Sciences" },
+                sourcePlatform = d.sourceName,
+                currency = "USD",
+                currencySymbol = "$",
+                statedGrossSalary = "Verify on listing",
+                grossAnnualLocal = 0.0,
+                taxDeductionPct = 25.0,
+                monthlyNetLocal = 0.0,
+                monthlyGrossInr = 0.0,
+                monthlyNetInr = 0.0,
+                matchingSkills = d.summary.take(100),
+                applicationDeadline = "Rolling",
+                applicationLink = d.url.ifBlank { "https://openalex.org" },
+                applicationStatus = "Discovered",
+                coverLetterUrlOrPath = "Pending Generation",
+                driveFolderUrlOrPath = "Prospective_postdoc/",
+            )
+        }
+        val next = added + state.trackedPositions
+        prefs.saveTrackedPositions(state.activeProfile.id, next)
+        _uiState.update { it.copy(trackedPositions = next, statusToast = "Added ${added.size} new item(s) to Positions Tracker!") }
+    }
+
+    fun addDiscoveriesToPrograms(items: List<DiscoveredOpportunity>) {
+        if (items.isEmpty()) return
+        val today = LocalDate.now().toString()
+        val state = _uiState.value
+        val existingNames = state.customPrograms.map { it.name.lowercase() }.toSet()
+        val added = items.filter { it.title.lowercase() !in existingNames }.map { d ->
+            FundingProgram(
+                id = "cust_lc_${UUID.randomUUID().toString().take(8)}",
+                countryCode = "USA",
+                countryName = "Global / Verify Country",
+                name = d.title.take(110),
+                funder = d.sourceName,
+                category = "Live Discovery",
+                currency = "USD",
+                currencySymbol = "$",
+                grossBasis = "Verify on portal",
+                grossAnnualLocal = 60000.0,
+                grossMonthlyLocal = 5000.0,
+                grossAnnualInr = 60000.0 * 93.0,
+                netMonthlyLocal = 3900.0,
+                netAnnualLocal = 46800.0,
+                netMonthlyInr = 3900.0 * 93.0,
+                netAnnualInr = 46800.0 * 93.0,
+                effectiveTaxPct = 22.0,
+                taxNote = "Estimate — verify official call",
+                avgLivingCostLocalMo = 2200.0,
+                avgLivingCostInrMo = 2200.0 * 93.0,
+                estSavingsMonthlyLocal = 1700.0,
+                estSavingsMonthlyInr = 1700.0 * 93.0,
+                pppLcuPerIntl = 1.0,
+                pppPriceRatioVsIndia = 5.0,
+                pppEquivIndiaInrMo = 70000.0,
+                researchGrantAnnualLocal = 0.0,
+                researchGrantAnnualInr = 0.0,
+                relocationAllowanceLocal = 0.0,
+                familyAllowanceMonthlyLocal = 0.0,
+                durationMonths = 24,
+                status = "Open Now",
+                openDate = today,
+                eoiDate = null,
+                deadlineDate = null,
+                interviewDate = null,
+                resultDate = null,
+                startDate = null,
+                daysToDeadline = null,
+                cycleNote = "Discovered via Live Check on $today",
+                eligibilityIndian = "Conditional",
+                eligibilityNote = "Verify citizenship rules on official portal.",
+                fitScore = 80,
+                fitReasons = d.summary.take(160),
+                portable = false,
+                degreeLevel = "Postdoc",
+                isCustom = true,
+                sourceOrigin = "Live Check (${d.sourceName})",
+                discoveredDate = d.publishedDate.ifBlank { today },
+                incorporatedDate = today,
+                domainTags = listOf("Live Discovery"),
+                url = d.url.ifBlank { "https://openalex.org" },
+                matchedLabs = "Explore in Lab Map",
+                priority = "High",
+                notes = d.summary.take(260),
+            )
+        }
+        val nextCustoms = added + state.customPrograms
+        prefs.saveCustomPrograms(state.activeProfile.id, nextCustoms)
+        reloadFromBase(state.profiles, state.activeProfile)
+        _uiState.update { it.copy(statusToast = "Added ${added.size} new item(s) to Funding & Fellowships!") }
+    }
+
     fun buildSelectedCompareItems(): List<CompareItem> {
         val keys = _uiState.value.compareKeys
         if (keys.isEmpty()) return emptyList()
@@ -1933,6 +2127,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 apisTotalCount = apisTotal.coerceAtLeast(1),
                 sourceLines = sourceLines,
                 newItemTitles = newItems.map { it.title },
+                newDiscoveries = newItems,
             )
 
             _uiState.update { cur ->

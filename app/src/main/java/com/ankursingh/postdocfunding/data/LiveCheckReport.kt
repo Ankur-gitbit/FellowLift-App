@@ -23,4 +23,5 @@ data class LiveCheckReport(
     val apisTotalCount: Int,
     val sourceLines: List<Pair<String, String>>, // sourceName -> status/detail
     val newItemTitles: List<String>,
+    val newDiscoveries: List<DiscoveredOpportunity> = emptyList(),
 )
