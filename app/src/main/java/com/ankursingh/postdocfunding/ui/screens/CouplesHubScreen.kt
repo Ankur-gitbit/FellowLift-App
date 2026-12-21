@@ -1,7 +1,14 @@
 package com.ankursingh.postdocfunding.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,17 +62,19 @@ import com.ankursingh.postdocfunding.ui.components.CollapsibleSectionCard
 import com.ankursingh.postdocfunding.ui.components.PanelInfoTag
 import com.ankursingh.postdocfunding.ui.components.ParamInfoIcon
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
+import androidx.compose.ui.platform.LocalContext
 import com.ankursingh.postdocfunding.util.Formatters
+import com.ankursingh.postdocfunding.util.LabLinks
 
 private val CouplePink = Color(0xFFF472B6)
 private val CouplePinkDim = Color(0xFF3E1830)
 private val CAREER_LEVELS = listOf("Postdoc", "PhD", "Masters", "Faculty", "Industry", "Startups")
 
 /**
- * Dedicated 3rd Hub: Married / Dual-Career Couples Co-Location Matcher.
+ * Dedicated 3rd Hub: Friends & Couples Co-Location Matcher.
  * Co-selects Lab A × Lab B pairings across 40 curated institutes & 19 countries,
  * minimizing commute distance (Haversine km) while maximizing combined net household
- * savings (real 1.38× shared living vs 2.0× living apart) and spouse visa friendliness!
+ * savings (real 1.38× shared living vs 2.0× living apart) and partner visa friendliness!
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -108,11 +117,11 @@ fun CouplesHubScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(Icons.Default.Favorite, contentDescription = null, tint = CouplePink, modifier = Modifier.size(18.dp))
-                        Text("Married / Couples Co-Location Hub", color = ScientificColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text("Friends & Couples Co-Location Hub", color = ScientificColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                     ParamInfoIcon(
-                        "Joint Couple Score & Co-Living Bonus",
-                        "Matches Lab A × Lab B within your chosen Haversine distance (km). Shared living uses 1.38× single cost vs 2.0× living apart—showing your real monthly Co-Living Bonus alongside spouse visa work rights.",
+                        "Joint Co-Live Score & Co-Living Bonus",
+                        "Matches Lab A × Lab B within your chosen Haversine distance (km). Shared living uses 1.38× single cost vs 2.0× living apart—showing your real monthly Co-Living Bonus alongside partner visa work rights.",
                         tint = CouplePink,
                     )
                 }
@@ -328,17 +337,38 @@ private fun CouplePairCard(pair: CoupleMatchPair, onOpenMap: () -> Unit) {
             }
         }
 
-        // Side-by-side Lab A & Lab B
+        // Side-by-side Lab A & Lab B with accession email, websites & Scholar links
+        val context = LocalContext.current
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(7.dp)).background(ScientificColors.BgElevated).padding(7.dp)) {
-                Text("PARTNER A • Fit ${pair.fitA}%", color = ScientificColors.Cyan, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                Text(pair.labA.piName, color = ScientificColors.TextPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                Text("${pair.labA.institution} (${pair.labA.city})", color = ScientificColors.TextSecondary, fontSize = 8.5.sp, maxLines = 2)
-            }
-            Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(7.dp)).background(ScientificColors.BgElevated).padding(7.dp)) {
-                Text("PARTNER B • Fit ${pair.fitB}%", color = CouplePink, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                Text(pair.labB.piName, color = ScientificColors.TextPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                Text("${pair.labB.institution} (${pair.labB.city})", color = ScientificColors.TextSecondary, fontSize = 8.5.sp, maxLines = 2)
+            listOf(
+                Triple("PERSON A • Fit ${pair.fitA}%", pair.labA, ScientificColors.Cyan),
+                Triple("PERSON B • Fit ${pair.fitB}%", pair.labB, CouplePink),
+            ).forEach { (hdr, lab, accent) ->
+                Column(
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(7.dp)).background(ScientificColors.BgElevated).padding(7.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(hdr, color = accent, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Text(lab.piName, color = ScientificColors.TextPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("${lab.institution} (${lab.city})", color = ScientificColors.TextSecondary, fontSize = 8.5.sp, maxLines = 2)
+                    Text(lab.email, color = ScientificColors.Cyan, fontSize = 7.5.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "Copy",
+                            color = ScientificColors.Emerald,
+                            fontSize = 7.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable {
+                                val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                cb.setPrimaryClip(ClipData.newPlainText("Lab Email", lab.email))
+                                Toast.makeText(context, "Copied: ${lab.email}", Toast.LENGTH_SHORT).show()
+                            },
+                        )
+                        Text("Lab↗", color = ScientificColors.Sky, fontSize = 7.5.sp, modifier = Modifier.clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(lab.websiteUrl))) } })
+                        Text("Inst↗", color = ScientificColors.TextPrimary, fontSize = 7.5.sp, modifier = Modifier.clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.instituteUrl(lab)))) } })
+                        Text("Sch↗", color = ScientificColors.Violet, fontSize = 7.5.sp, modifier = Modifier.clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.googleScholarUrl(lab)))) } })
+                    }
+                }
             }
         }
 

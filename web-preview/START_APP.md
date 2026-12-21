@@ -1,21 +1,21 @@
-# FellowLift — Running on Windows, macOS, Linux, iPhone & Android
+# FellowLift v1.30.0 (draft-30) — Running on Windows, macOS, Linux, iPhone & Android
 
-## 1. Android (Recommended — Full Native App)
-- Download **`FellowLift-v1.22.0-Android.apk`** from GitHub Releases and install directly on Android 8.0+ (phones, tablets, foldables).
-- Includes native Biometrics (`BiometricPrompt` + `AndroidKeyStore`), `JobScheduler` daily auto-sync, `.xlsx`/CSV/PDF/Image importer, custom languages + RTL, and offline downloads.
+## 1. Android (Phone / Tablet / Foldable — Native App)
+- Download **`FellowLift-v1.30.0-Android.apk`** from GitHub Releases and install on Android 8.0+.
+- Includes native Biometrics (`BiometricPrompt` + `AndroidKeyStore`), `JobScheduler` daily auto-sync, `.xlsx`/CSV/PDF/Image importer, custom languages + RTL, **Lab Contacts (`email` + Copy, Institute Site, Scholar, PubMed, ORCID, OpenAlex, LinkedIn, X)**, **Friends & Couples Hub**, and **Settings → Automatic GitHub Updates**!
 
-## 2. Windows, macOS & Linux (Installable Offline Desktop App — PWA)
-1. Unzip **`FellowLift-v1.22.0-PWA-Win-Mac-Linux-iOS.zip`**.
-2. Open a terminal inside the folder and start a local server (one-liner):
-   - **macOS / Linux / Windows (Python 3):** `python3 -m http.server 8080`
-   - Or open `index.html` directly in Chrome / Edge / Brave / Firefox for instant offline use!
-3. When served on `http://localhost:8080`:
-   - **Chrome / Edge (Windows / macOS / Linux):** Click the **Install FellowLift** icon (`⊕` / app icon) in the address bar → launches in its own standalone window with offline caching!
-   - **Safari (macOS Sonoma+):** `File → Add to Dock…`
+## 2. MacBook (Native Apple Silicon `.dmg`)
+- Download **`FellowLift-v1.30.0-macOS-arm64.dmg`**, open it, and drag **FellowLift** to **Applications**.
+- On first launch (ad-hoc signed): right-click **FellowLift.app → Open**, or run `xattr -dr com.apple.quarantine /Applications/FellowLift.app`.
 
-## 3. iPhone & iPad (iOS Installable App — PWA)
-1. Host the `web-preview/` folder over HTTPS (e.g., private/internal server or GitHub Pages when ready).
-2. Open it in **Safari on iPhone/iPad**.
-3. Tap **Share (`↑`) → Add to Home Screen** → runs full-screen with offline caching and dark obsidian icon!
+## 3. iPhone & iPad (Native Xcode Project or Zero-Xcode PWA)
+- **Xcode:** Unzip **`FellowLift-v1.30.0-iOS-XcodeProject.zip`**, open `FellowLift.xcodeproj` in Xcode 15+, choose your signing team, and click **Run (`⌘R`)**.
+- **Zero-Xcode PWA:** Host **`FellowLift-v1.30.0-iPhone-MacBook-PWA.zip`** over HTTPS → Safari → **Share (`↑`) → Add to Home Screen**.
 
-> **Note on Native iOS `.ipa` / Desktop `.exe`/`.dmg`:** The core mobile app is written in native **Kotlin + Jetpack Compose for Android** (`android.*` APIs). Producing a native App Store `.ipa` requires macOS with full Xcode + Apple Developer signing + migrating Android-only APIs (`BiometricPrompt`, `JobScheduler`, `SharedPreferences`, `Intent`) into **Compose Multiplatform / KMP**. Until then, this PWA gives instant, smooth cross-platform access on **Windows, macOS, Linux, and iPhone/iPad**.
+## 4. Windows & Linux (Installable Offline Desktop App — PWA)
+1. Unzip **`FellowLift-v1.30.0-PWA-Win-Mac-Linux-iOS.zip`**.
+2. Start a local server inside the folder:
+   - **Windows / macOS / Linux (Python 3):** `python3 -m http.server 8080`
+   - Or open `index.html` directly in **Edge / Chrome / Brave / Firefox**!
+3. Click the **Install FellowLift** icon in the browser address bar to run as a standalone offline desktop window!
+4. Includes **all `v1.30.0` features**: expandable cards, **Friends & Couples**, **40 Lab contacts & Scholar/PubMed/ORCID/OpenAlex/LinkedIn/X**, **Fellowship Lab Recommendations**, **Interactive Network Map**, **Clustered Multi-Layer Map**, **Sheet/Library Importer (`.xlsx`/`.csv`/`.tsv`/`.json`/Google Sheets)**, **Live Check Sync & Source Manager**, **Two-Way Storage Sync Vault**, **Editable Cover Letter Preview**, and **Settings → Automatic GitHub Updates**!

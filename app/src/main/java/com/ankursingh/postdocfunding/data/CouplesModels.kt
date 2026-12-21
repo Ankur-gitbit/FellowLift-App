@@ -3,7 +3,7 @@ package com.ankursingh.postdocfunding.data
 import kotlin.math.roundToInt
 
 /**
- * Dual-career / Married Couples co-location matching models & smart scoring engine.
+ * Dual-career / Friends & Couples co-location matching models & smart scoring engine.
  * Computes optimal Lab A × Lab B pairings minimizing commute/separation distance
  * while maximizing combined net household savings (using real 1.38× shared living cost).
  */
@@ -61,20 +61,20 @@ data class CoupleMatchPair(
 
 object CouplesMatcher {
     private val visaFriendliness: Map<String, Pair<Int, String>> = mapOf(
-        "DEU" to (95 to "EU Blue Card / §18d spouse gets immediate full work rights"),
-        "SWE" to (95 to "Researcher permit spouse receives full work permit"),
+        "DEU" to (95 to "EU Blue Card / §18d partner gets immediate full work rights"),
+        "SWE" to (95 to "Researcher permit partner receives full work permit"),
         "DNK" to (92 to "Accompanying family permit grants full labor market access"),
         "NLD" to (94 to "Highly skilled/researcher partner gets unrestricted work rights"),
         "GBR" to (90 to "Global Talent / Skilled Worker dependant can work freely"),
-        "CAN" to (93 to "Spousal Open Work Permit (SOWP) available on research permits"),
+        "CAN" to (93 to "Partner Open Work Permit (SOWP) available on research permits"),
         "AUS" to (90 to "Dependent partners on research visas gain full work rights"),
-        "CHE" to (88 to "B-permit spouse generally allowed to work across Switzerland"),
+        "CHE" to (88 to "B-permit partner generally allowed to work across Switzerland"),
         "BEL" to (89 to "Family reunification grants work authorization in EU/Belgium"),
-        "NOR" to (90 to "Skilled/researcher spouse receives unrestricted work permit"),
+        "NOR" to (90 to "Skilled/researcher partner receives unrestricted work permit"),
         "FRA" to (90 to "Talent Passport family visa includes automatic right to work"),
         "ESP" to (86 to "Dependent residence allows work authorization in Spain"),
         "ITA" to (82 to "Family permit convertible to work; slower processing times"),
-        "USA" to (78 to "J-2 EAD allows spouse work (2–5 mo wait); H-4 depends on I-140"),
+        "USA" to (78 to "J-2 EAD allows partner work (2–5 mo wait); H-4 depends on I-140"),
         "SGP" to (82 to "EP Dependent Pass eligible for Letter of Consent / own EP"),
         "JPN" to (75 to "Dependent visa limits work to 28h/wk without separate permit"),
         "ISR" to (80 to "Partner visa varies by institute sponsorship; check HR early"),

@@ -1,5 +1,5 @@
-const CACHE = "fellowlift-apple-v1.22.0";
-const ASSETS = ["./", "./index.html", "./app-data.js", "./xlsx-writer.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "fellowlift-apple-v1.30.0";
+const ASSETS = ["./", "./index.html", "./app-data.js", "./v127-data.js", "./v127-features.js", "./v129-extras.js", "./xlsx-writer.js", "./xlsx-reader.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

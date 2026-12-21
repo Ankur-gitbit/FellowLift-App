@@ -1,5 +1,6 @@
 package com.ankursingh.postdocfunding.ui.components
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,14 +31,24 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -48,6 +59,9 @@ import com.ankursingh.postdocfunding.data.DisplaySettings
 import com.ankursingh.postdocfunding.data.ThemeMode
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
 import com.ankursingh.postdocfunding.util.Formatters
+import com.ankursingh.postdocfunding.util.GithubUpdateResult
+import com.ankursingh.postdocfunding.util.GithubUpdater
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -211,6 +225,120 @@ fun SettingsBackupDialog(
             }
             OutlinedButton(onClick = onRestoreAutoSnapshot, modifier = Modifier.fillMaxWidth()) {
                 Text("Restore Latest Local Auto-Snapshot", color = ScientificColors.Amber, fontSize = 11.sp)
+            }
+
+            HorizontalDivider(color = ScientificColors.Border)
+            // Automatic GitHub Releases Updater
+            val updContext = LocalContext.current
+            val updScope = rememberCoroutineScope()
+            var updSettings by remember { mutableStateOf(GithubUpdater.loadSettings(updContext)) }
+            var updChecking by remember { mutableStateOf(false) }
+            var updResult by remember { mutableStateOf<GithubUpdateResult?>(null) }
+
+            Text("🚀 AUTOMATIC GITHUB UPDATES", color = ScientificColors.Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Auto-check GitHub on launch", color = ScientificColors.TextPrimary, fontSize = 11.sp)
+                Switch(
+                    checked = updSettings.autoCheck,
+                    onCheckedChange = {
+                        updSettings = updSettings.copy(autoCheck = it)
+                        GithubUpdater.saveSettings(updContext, updSettings)
+                    },
+                )
+            }
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf("On Launch", "Daily", "Weekly", "Manual").forEach { iv ->
+                    FilterChip(
+                        selected = updSettings.interval == iv,
+                        onClick = {
+                            updSettings = updSettings.copy(interval = iv)
+                            GithubUpdater.saveSettings(updContext, updSettings)
+                        },
+                        label = { Text(iv, fontSize = 9.5.sp) },
+                    )
+                }
+            }
+            OutlinedTextField(
+                value = updSettings.repo,
+                onValueChange = {
+                    updSettings = updSettings.copy(repo = it)
+                    GithubUpdater.saveSettings(updContext, updSettings)
+                },
+                label = { Text("GitHub Repository (owner/repo)", fontSize = 9.5.sp) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = updSettings.token,
+                onValueChange = {
+                    updSettings = updSettings.copy(token = it)
+                    GithubUpdater.saveSettings(updContext, updSettings)
+                },
+                label = { Text("Optional Read-Only Token (for private repo)", fontSize = 9.5.sp) },
+                visualTransformation = PasswordVisualTransformation(),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Button(
+                    onClick = {
+                        updChecking = true
+                        updScope.launch {
+                            updResult = GithubUpdater.checkLatestRelease(updContext, updSettings)
+                            updChecking = false
+                        }
+                    },
+                    enabled = !updChecking,
+                    colors = ButtonDefaults.buttonColors(containerColor = ScientificColors.Emerald, contentColor = ScientificColors.BgObsidian),
+                    modifier = Modifier.weight(1.3f),
+                ) {
+                    Text(if (updChecking) "Checking…" else "Check Updates", fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                }
+                OutlinedButton(
+                    onClick = {
+                        runCatching {
+                            updContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${updSettings.repo.trim()}/releases")))
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Releases ↗", fontSize = 10.sp)
+                }
+            }
+            updResult?.let { res ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(ScientificColors.BgCard)
+                        .border(0.75.dp, if (res.ok && res.isNewer) ScientificColors.Emerald else ScientificColors.Amber, RoundedCornerShape(9.dp))
+                        .padding(9.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (res.ok) {
+                        Text(
+                            if (res.isNewer) "🎉 Update Available: ${res.latestTag}" else "✅ Up to Date (${res.latestTag})",
+                            color = if (res.isNewer) ScientificColors.Emerald else ScientificColors.Cyan,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        if (res.notes.isNotBlank()) {
+                            Text(res.notes.take(280), color = ScientificColors.TextSecondary, fontSize = 9.sp)
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            res.assets.forEach { a ->
+                                OutlinedButton(
+                                    onClick = { runCatching { updContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.url))) } },
+                                    modifier = Modifier.height(28.dp),
+                                ) {
+                                    Text("⬇ ${a.name.take(26)}", fontSize = 8.5.sp)
+                                }
+                            }
+                        }
+                    } else {
+                        Text(res.error, color = ScientificColors.Amber, fontSize = 9.5.sp)
+                    }
+                }
             }
 
             Spacer(Modifier.height(2.dp))

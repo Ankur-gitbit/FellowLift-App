@@ -11,7 +11,7 @@ package com.ankursingh.postdocfunding.data
 enum class AppHub(val label: String) {
     FUNDING("Funding & Fellowship Opportunities"),
     TRACKER("Positions Tracker"),
-    COUPLES("Married / Couples"),
+    COUPLES("Friends & Couples"),
 }
 
 data class PositionReqDoc(

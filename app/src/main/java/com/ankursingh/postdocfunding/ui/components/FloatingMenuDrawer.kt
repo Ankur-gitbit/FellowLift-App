@@ -195,7 +195,7 @@ fun FloatingMenuDrawerOverlay(
                             actions.onGoogleAccount,
                         ),
                         MenuEntry("Help & Parameter Glossary", Icons.AutoMirrored.Filled.HelpOutline, ScientificColors.Amber, actions.onHelp),
-                        MenuEntry("Theme, Font, Lang & Backup", Icons.Default.Settings, ScientificColors.TextSecondary, actions.onSettings),
+                        MenuEntry("Settings, Backup & Auto-Update", Icons.Default.Settings, ScientificColors.TextSecondary, actions.onSettings),
                     ),
                     onDismiss = onDismiss,
                 )

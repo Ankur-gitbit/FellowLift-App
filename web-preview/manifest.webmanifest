@@ -1,24 +1,15 @@
 {
-  "name": "FellowLift — Academic Fellowship & Grant Tracking",
+  "name": "FellowLift — Apple Edition",
   "short_name": "FellowLift",
-  "description": "Global Postdoctoral, PhD, Masters & Bachelors fellowship comparator (19 countries, 69 programs) with PPP valuations, Gantt timelines, and offline-first access on Android, iOS, Windows, macOS & Linux.",
+  "description": "Global fellowship, postdoc, PhD, faculty, industry & startup intelligence for iPhone & MacBook.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0B1930",
+  "background_color": "#080D1A",
   "theme_color": "#0B1930",
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
   ]
 }

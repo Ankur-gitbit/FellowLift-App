@@ -1,21 +1,15 @@
-# FellowLift v1.22.0 (draft-22) — MacBook & iPhone Edition
+# FellowLift v1.30.0 (draft-30) — MacBook & iPhone Edition
 
-Dedicated Apple builds for **macOS (Apple Silicon)** and **iOS (iPhone & iPad)** sharing the full offline dataset (69 Fellowships, 19 Countries, 7 Career Tracks, Compare 2–10 with tickboxes & horizontal scroll, Live Check FX refresh, Reshufflable Datasheet, and real color-coded `.xlsx` + CSV exports).
+Dedicated Apple builds for **macOS (Apple Silicon)** and **iOS (iPhone & iPad)** sharing full `v1.30.0` parity (69 Fellowships, 19 Countries, **40 Curated Labs with accession email + Copy + Lab/Institute Websites + Maps + Scholar/PubMed/ORCID/OpenAlex/LinkedIn/X**, **Fellowship Lab Recommendations**, **Interactive Research Network Map**, **Clustered Multi-Layer Map**, **Friends & Couples Hub**, **Sheet/Library Importer (`.xlsx`/`.csv`/`.tsv`/`.json`/Google Sheets)**, **Live Check Sync & Source Manager**, **Two-Way Storage Sync Vault**, **Editable Cover Letter Preview**, **Compare 2–10**, color-coded `.xlsx` + CSV exports, and **Settings → Automatic GitHub Updates**).
 
-## 1. MacBook (Native Apple Silicon `.dmg` — Ready Now!)
-- **Download:** `FellowLift-v1.22.0-macOS-arm64.dmg`
+## 1. MacBook (Native Apple Silicon `.dmg`)
+- **Download:** `FellowLift-v1.30.0-macOS-arm64.dmg`
 - **Install:** Open the `.dmg` and drag **FellowLift** into **Applications**.
 - **First launch (ad-hoc signed):** Right-click `FellowLift.app` → **Open** (or run `xattr -dr com.apple.quarantine /Applications/FellowLift.app`).
-- **Native features:** Midnight Navy + Imperial Gold `.icns` icon, native macOS Menu Bar (`⌘R`, `⌘+`, `⌘-`, `⌘Q`), native Finder `NSSavePanel` for `.xlsx` / `.csv` exports, works 100% offline.
 
-## 2. iPhone & iPad (Two Ready Options)
-### Option A — Native SwiftUI Xcode Project (`FellowLift-v1.22.0-iOS-XcodeProject.zip`)
-- Unzip and open `FellowLift.xcodeproj` in **Xcode 15+**.
-- Select your Apple ID / Team under **Signing & Capabilities**.
-- Plug in your iPhone (or choose iOS Simulator) and click **Run (`⌘R`)**.
-- Includes native `UIActivityViewController` Share Sheet for `.xlsx` / `.csv` exports, Dynamic Island/notch safe-area insets, and universal `1024×1024` `AppIcon`.
+## 2. iPhone & iPad
+### Option A — Native SwiftUI Xcode Project (`FellowLift-v1.30.0-iOS-XcodeProject.zip`)
+- Unzip and open `FellowLift.xcodeproj` in **Xcode 15+**, select your Team under **Signing & Capabilities**, and press **Run (`⌘R`)**.
 
-### Option B — Zero-Xcode Installable iPhone PWA (`FellowLift-v1.22.0-iPhone-MacBook-PWA.zip`)
-- Host the unzipped `shared-web/` folder over HTTPS (e.g., Cloudflare Pages / Netlify / GitHub Pages).
-- Open in **Safari on iPhone/iPad** → tap **Share (`↑`) → Add to Home Screen**.
-- Launches full-screen with the Imperial Gold icon and offline Service Worker caching.
+### Option B — Zero-Xcode Installable iPhone PWA (`FellowLift-v1.30.0-iPhone-MacBook-PWA.zip`)
+- Host over HTTPS → **Safari → Share (`↑`) → Add to Home Screen**.

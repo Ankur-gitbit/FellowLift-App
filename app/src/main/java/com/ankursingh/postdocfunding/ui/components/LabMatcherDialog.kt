@@ -1,7 +1,11 @@
 package com.ankursingh.postdocfunding.ui.components
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,6 +54,7 @@ import com.ankursingh.postdocfunding.data.LabsRepository
 import com.ankursingh.postdocfunding.data.ResearchLab
 import com.ankursingh.postdocfunding.data.UserProfile
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
+import com.ankursingh.postdocfunding.util.LabLinks
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -243,37 +248,50 @@ fun LabMatcherDialog(
                         }
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(5.dp))
-                                .background(ScientificColors.CyanDim)
-                                .clickable {
-                                    val subj = Uri.encode("Prospective ${profile.degreeTarget.label} Inquiry — ${profile.name}")
-                                    runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${lab.email}?subject=$subj"))) }
-                                }
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Icon(Icons.Default.Email, contentDescription = null, tint = ScientificColors.Cyan, modifier = Modifier.size(13.dp))
-                                Text("Email PI", color = ScientificColors.Cyan, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
-                            }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        LabActionChip("Email PI", ScientificColors.Cyan, ScientificColors.CyanDim) {
+                            val subj = Uri.encode("Prospective ${profile.degreeTarget.label} Inquiry — ${profile.name}")
+                            runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${lab.email}?subject=$subj"))) }
                         }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(5.dp))
-                                .background(ScientificColors.BgHeader)
-                                .clickable {
-                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(lab.websiteUrl))) }
-                                }
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Icon(Icons.Default.OpenInBrowser, contentDescription = null, tint = ScientificColors.Sky, modifier = Modifier.size(13.dp))
-                                Text("Visit Lab", color = ScientificColors.Sky, fontSize = 9.5.sp)
-                            }
+                        LabActionChip("Copy Email", ScientificColors.Emerald, ScientificColors.EmeraldDim) {
+                            val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            cb.setPrimaryClip(ClipData.newPlainText("PI Email", lab.email))
+                            Toast.makeText(context, "Copied: ${lab.email}", Toast.LENGTH_SHORT).show()
+                        }
+                        LabActionChip("Lab Site ↗", ScientificColors.Sky, ScientificColors.BgHeader) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(lab.websiteUrl))) }
+                        }
+                        LabActionChip("Institute ↗", ScientificColors.TextPrimary, ScientificColors.BgHeader) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.instituteUrl(lab)))) }
+                        }
+                        LabActionChip("Maps ↗", ScientificColors.Amber, ScientificColors.BgHeader) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.googleMapsUrl(lab)))) }
+                        }
+                        LabActionChip("Scholar ↗", ScientificColors.Violet, ScientificColors.BgHeader) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.googleScholarUrl(lab)))) }
+                        }
+                        LabActionChip("PubMed ↗", ScientificColors.TextSecondary, ScientificColors.BgHeader) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.pubmedUrl(lab)))) }
+                        }
+                        LabActionChip("ORCID ↗", ScientificColors.TextSecondary, ScientificColors.BgHeader) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.orcidUrl(lab)))) }
+                        }
+                        LabActionChip("OpenAlex ↗", ScientificColors.TextSecondary, ScientificColors.BgHeader) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.openAlexUrl(lab)))) }
+                        }
+                        LabActionChip("LinkedIn ↗", ScientificColors.TextSecondary, ScientificColors.BgHeader) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.linkedInUrl(lab)))) }
+                        }
+                        LabActionChip("X ↗", ScientificColors.TextSecondary, ScientificColors.BgHeader) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LabLinks.xSearchUrl(lab)))) }
                         }
                     }
+                    Text(
+                        "✉ ${lab.email}",
+                        color = ScientificColors.Cyan,
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                    )
                 }
             }
 
@@ -282,5 +300,23 @@ fun LabMatcherDialog(
                 Text("Close")
             }
         }
+    }
+}
+
+@Composable
+private fun LabActionChip(
+    label: String,
+    textColor: androidx.compose.ui.graphics.Color,
+    bgColor: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(5.dp))
+            .background(bgColor)
+            .clickable { onClick() }
+            .padding(horizontal = 7.dp, vertical = 3.5.dp),
+    ) {
+        Text(label, color = textColor, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
     }
 }
