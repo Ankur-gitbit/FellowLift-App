@@ -316,7 +316,7 @@ object CvParser {
             reasons.add("Biotech translation hub")
         }
 
-        // Base calculation (keep Ankur's curated baseline high while still adding live reasons!)
+        // Base calculation (keep curated baseline high while adding live profile match reasons)
         val baseScore = if (profile.isDefault && profile.skills.size >= 8 && profile.interests.size >= 8) {
             program.fitScore
         } else {

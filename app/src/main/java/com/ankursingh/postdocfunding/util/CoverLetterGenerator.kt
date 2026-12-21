@@ -9,7 +9,7 @@ import java.time.LocalDate
 /**
  * Generates tailored Cover Letters & archives them in the exact nested folder hierarchy:
  *   Prospective_postdoc / [Country] / [University] / [PI_Name] / [PI_Name]_Cover_Letter.txt
- * Works dynamically for Ankur Singh AND any other user profile!
+ * Works dynamically for any user profile!
  */
 object CoverLetterGenerator {
     private fun sanitize(s: String): String =

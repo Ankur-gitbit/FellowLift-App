@@ -698,7 +698,7 @@ fun OverviewCanvasScreen(
                 KpiTile(
                     label = "Avg Research Fit",
                     value = "${"%.1f".format(avgFit)}%",
-                    sub = if (selectedCountry != null) "${selectedCountry.pastAppsCount} past • ${selectedCountry.prospectiveLabsCount} prosp." else "Tailored to Ankur CV",
+                    sub = if (selectedCountry != null) "${selectedCountry.prospectiveLabsCount} prosp. labs • ${selectedCountry.stats.eligiblePrograms} elig." else "Tailored to Active Profile",
                     accent = ScientificColors.Amber,
                     modifier = Modifier.weight(1f),
                 )

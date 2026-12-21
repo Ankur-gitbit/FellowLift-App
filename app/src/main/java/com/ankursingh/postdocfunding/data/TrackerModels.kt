@@ -232,8 +232,8 @@ data class TrackedPosition(
     }
 
     companion object {
-        const val MASTER_SHEET_ID = "1Q7OKEO6kS4dGRxl9Z0EypJsHq_7NhgHd_aak6cyFac8"
-        const val MASTER_SHEET_URL = "https://docs.google.com/spreadsheets/d/$MASTER_SHEET_ID/edit#gid=0"
+        const val MASTER_SHEET_ID = ""
+        const val MASTER_SHEET_URL = ""
         const val ROOT_FOLDER_NAME = "Prospective_postdoc"
 
         val CAREER_PORTALS: List<Pair<String, String>> = listOf(

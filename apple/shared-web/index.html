@@ -177,7 +177,7 @@ th{background:#0B1930;color:#FFFFFF;font-weight:800;position:sticky;top:0;z-inde
     enabledTracks: LEVELS.slice(),
     fx: Object.assign({}, DS.fxToInr),
     trackers: {},
-    positions: DATA.seedPositions.map(p => Object.assign({}, p)),
+    positions: [],
     compareKeys: [],
     compareSelectMode: false,
     compareExtended: false,
@@ -196,7 +196,7 @@ th{background:#0B1930;color:#FFFFFF;font-weight:800;position:sticky;top:0;z-inde
   });
 
   let state = Object.assign(defaultState(), JSON.parse(localStorage.getItem(STORE_KEY) || "{}"));
-  if (!state.positions || !state.positions.length) state.positions = DATA.seedPositions.slice();
+  if (!Array.isArray(state.positions)) state.positions = [];
   if (!state.colOrder || !state.colOrder.length) state.colOrder = COLS_DEF.map(c => c.id);
   function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
 
@@ -504,7 +504,7 @@ th{background:#0B1930;color:#FFFFFF;font-weight:800;position:sticky;top:0;z-inde
         <div class="row-sb">
           <div>
             <div class="sec-h">FellowLift Overview Canvas</div>
-            <div style="font-size:11px;color:var(--tx2);">Ankur Singh • ${DS.programs.length} Fellowships • ${state.positions.length} Tracked Positions • ${DS.countries.length} Countries</div>
+            <div style="font-size:11px;color:var(--tx2);">New Profile • ${DS.programs.length} Fellowships • ${state.positions.length} Tracked Positions • ${DS.countries.length} Countries</div>
           </div>
           <select id="cvCountry">
             <option value="ALL" ${state.country==="ALL"?"selected":""}>All Countries (${DS.programs.length})</option>

@@ -203,7 +203,7 @@ object FellowshipPlaybookProvider {
         documents = listOf(
             RequiredDocument("d_prop", "Detailed Research Proposal", "Objectives, methodology, timeline & deliverables"),
             RequiredDocument("d_bud", "Budget & Justification", "Consumables, equipment, travel & fellowship head"),
-            RequiredDocument("d_cv", "Bio-sketch / CV & Publications", "PDF with DOIs & awards (e.g., PMRF)"),
+            RequiredDocument("d_cv", "Bio-sketch / CV & Publications", "PDF with DOIs, awards & fellowships"),
             RequiredDocument("d_end", "Host Institute Forwarding Letter", "On official letterhead signed by Head/Registrar"),
             RequiredDocument("d_men", "Mentor Consent / Host Support", "Confirms lab space & equipment access"),
             RequiredDocument("d_phd", "PhD Certificate & ID Proof", "Degree/provisional cert + Aadhaar/Passport"),

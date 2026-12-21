@@ -93,7 +93,7 @@ data class MainUiState(
     val error: String? = null,
     // Multi-user state
     val profiles: List<UserProfile> = emptyList(),
-    val activeProfile: UserProfile = UserPrefsStore.defaultAnkurProfile(),
+    val activeProfile: UserProfile = UserPrefsStore.defaultNewUserProfile(),
     val customPrograms: List<FundingProgram> = emptyList(),
     val degreeFilter: DegreeFilter = DegreeFilter.ALL,
     // Navigation & filters

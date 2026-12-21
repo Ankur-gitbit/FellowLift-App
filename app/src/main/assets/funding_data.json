@@ -1,14 +1,14 @@
 {
   "meta": {
-    "appTitle": "Global Postdoc Funding Comparator",
-    "profileOwner": "Ankur Singh",
-    "profileSummary": "PhD (June 2026) • PMRF Fellow • IIT Gandhinagar • DNA Nanotech & Mechanobiology • 13+ pubs (npj Biomed. Innov. 1st author)",
+    "appTitle": "FellowLift — Global Funding & Opportunity Comparator",
+    "profileOwner": "New User Profile",
+    "profileSummary": "Upload your CV or complete the setup wizard to personalize rankings, labs, and deadlines.",
     "citizenship": "India (INR / PPP Baseline = 1.00×)",
     "referenceDate": "2026-12-21",
     "indiaPppFactorLcuPerIntlUsd": 18.2,
     "dataVersion": "2026.12.21",
     "sources": [
-      "Official EMBO 2026 Postdoctoral Rates Table (from user Drive)",
+      "Official EMBO 2026 Postdoctoral Rates Table (public reference)",
       "Horizon Europe MSCA 2027 PF Work Programme (Apr 7 – Sep 8, 2027)",
       "World Bank ICP Private Consumption PPP Conversion Factors",
       "Mid-market FX Rates (Dec 2026)",
@@ -46,7 +46,7 @@
       "pppLcuPerIntl": 1.0,
       "avgLivingCostLocalMo": 3100,
       "hubCity": "Boston / NYC / Durham / Chicago",
-      "pastAppsCount": 22,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 67,
       "ecosystemScore": 98,
       "microscopyStrength": "World-leading (Cryo-TEM, STED/STORM, Airyscan, BioAFM, Janelia Advanced Imaging Center)",
@@ -72,7 +72,7 @@
         "JHU",
         "NYU"
       ],
-      "strategicNote": "Highest lab density in Ankur's pipeline (67 prospective labs, 22+ applied). Note J-1 visa works for private foundations (Damon Runyon, JCC, HHW, LSRF); federal NIH F32/K99 are restricted to US citizens/GC except rare waivers.",
+      "strategicNote": "Very high research lab density across DNA nanotechnology, mechanobiology, and super-resolution microscopy. J-1 visa works for private foundations (Damon Runyon, JCC, HHW, LSRF); federal NIH F32/K99 are generally restricted to US citizens/permanent residents.",
       "stats": {
         "totalPrograms": 9,
         "eligiblePrograms": 8,
@@ -101,7 +101,7 @@
       "pppLcuPerIntl": 0.72,
       "avgLivingCostLocalMo": 1550,
       "hubCity": "Heidelberg / Munich / Dresden / Erlangen",
-      "pastAppsCount": 7,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 13,
       "ecosystemScore": 96,
       "microscopyStrength": "Exceptional (EMBL Cryo-EM, MPI DNA-PAINT/MINFLUX, BioAFM centers, ZEISS headquarters ecosystem)",
@@ -124,7 +124,7 @@
         "TU Dresden",
         "Helmholtz Hereon"
       ],
-      "strategicNote": "Top European fit (avg EMBO fit 0.89). AvH stipend (€3,000/mo) is largely tax-free! TV-L E13 gives full social security & pension. Strongest DNA nanotech cluster in Europe.",
+      "strategicNote": "Top European hub for biophysics, DNA origami, and Cryo-EM. AvH stipend (€3,000/mo) is largely tax-free; TV-L E13 positions include full social security and pension benefits.",
       "stats": {
         "totalPrograms": 7,
         "eligiblePrograms": 7,
@@ -153,7 +153,7 @@
       "pppLcuPerIntl": 0.77,
       "avgLivingCostLocalMo": 1900,
       "hubCity": "Cambridge / Oxford / London",
-      "pastAppsCount": 6,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 39,
       "ecosystemScore": 94,
       "microscopyStrength": "World-class (Crick Electron Microscopy STP, Cambridge/Oxford super-res & high-speed AFM, LCN)",
@@ -205,7 +205,7 @@
       "pppLcuPerIntl": 1.03,
       "avgLivingCostLocalMo": 2950,
       "hubCity": "Zurich / Basel / Lausanne / Fribourg",
-      "pastAppsCount": 5,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 9,
       "ecosystemScore": 95,
       "microscopyStrength": "Elite (ScopeM ETHZ, BioEM C-CINA Basel, BioAFM Müller Lab, Cryo-TEM/FIB-SEM)",
@@ -255,7 +255,7 @@
       "pppLcuPerIntl": 0.73,
       "avgLivingCostLocalMo": 1500,
       "hubCity": "Paris / Montpellier / Toulouse / Marseille",
-      "pastAppsCount": 3,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 15,
       "ecosystemScore": 89,
       "microscopyStrength": "Very Strong (Institut Curie PICT-IBiSA, CNRS CBI Cryo-EM, IPGG microfluidics)",
@@ -304,7 +304,7 @@
       "pppLcuPerIntl": 8.95,
       "avgLivingCostLocalMo": 16500,
       "hubCity": "Stockholm / Uppsala / Lund / Gothenburg",
-      "pastAppsCount": 3,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 4,
       "ecosystemScore": 91,
       "microscopyStrength": "Very Strong (SciLifeLab Cryo-EM National Facility, STED/Airyscan, Correlative EM)",
@@ -353,7 +353,7 @@
       "pppLcuPerIntl": 6.9,
       "avgLivingCostLocalMo": 12500,
       "hubCity": "Copenhagen / Aarhus / Odense",
-      "pastAppsCount": 2,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 7,
       "ecosystemScore": 92,
       "microscopyStrength": "Very Strong (CFIM Copenhagen, NBI Biophysics, EM & live-cell super-resolution)",
@@ -453,7 +453,7 @@
       "pppLcuPerIntl": 0.87,
       "avgLivingCostLocalMo": 2800,
       "hubCity": "Singapore (Kent Ridge / Biopolis)",
-      "pastAppsCount": 3,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 2,
       "ecosystemScore": 93,
       "microscopyStrength": "World-class (MBI Microscopy Core, NUS CBIS Cryo-EM, spinning-disk, lattice light-sheet, BioAFM)",
@@ -473,7 +473,7 @@
         "A*STAR (IMRE/BII/GIS)",
         "NTU"
       ],
-      "strategicNote": "LOWEST effective tax rate (~6–8%) among Tier-1 hubs! Ankur already has visibility here (MBI 2023 oral talk). High rent (~S$1,400–2,000 room/studio) offset by huge net-in-hand & proximity to India.",
+      "strategicNote": "Low effective tax rate (~6–8%) among Tier-1 research hubs. Strong mechanobiology and bioimaging centers (MBI, NUS, A*STAR); higher rent offset by strong net take-home pay.",
       "stats": {
         "totalPrograms": 4,
         "eligiblePrograms": 4,
@@ -502,7 +502,7 @@
       "pppLcuPerIntl": 103.34,
       "avgLivingCostLocalMo": 185000,
       "hubCity": "Kyoto / Osaka / Kanazawa / Tsukuba",
-      "pastAppsCount": 1,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 3,
       "ecosystemScore": 87,
       "microscopyStrength": "Outstanding (WPI-NanoLSI High-Speed BioAFM birthplace!, JEOL/Hitachi Cryo-TEM, Osaka EM)",
@@ -551,7 +551,7 @@
       "pppLcuPerIntl": 0.66,
       "avgLivingCostLocalMo": 1250,
       "hubCity": "Barcelona / San Sebastián / Madrid",
-      "pastAppsCount": 2,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 8,
       "ecosystemScore": 88,
       "microscopyStrength": "Strong (IBEC/ICFO super-res & traction force microscopy, ICN2 Cryo-TEM, CIC nanoGUNE)",
@@ -571,7 +571,7 @@
         "UC3M Madrid",
         "CIC nanoGUNE / biomaGUNE"
       ],
-      "strategicNote": "Powerhouse mechanobiology hub (Roca-Cusachs & Trepat at IBEC — top 0.93 & 0.87 EMBO fit!). Low cost of living boosts PPP dramatically compared to nominal EUR.",
+      "strategicNote": "Leading European mechanobiology hub (e.g., IBEC Barcelona). Lower living costs boost PPP purchasing power substantially compared to nominal EUR.",
       "stats": {
         "totalPrograms": 4,
         "eligiblePrograms": 4,
@@ -695,7 +695,7 @@
       "pppLcuPerIntl": 0.77,
       "avgLivingCostLocalMo": 1400,
       "hubCity": "Leuven / Ghent / Mons / Brussels",
-      "pastAppsCount": 1,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 1,
       "ecosystemScore": 84,
       "microscopyStrength": "Strong (KU Leuven BioImaging, VIB Cryo-EM, UMONS AFM & mechanobiology)",
@@ -714,7 +714,7 @@
         "KU Leuven / VIB",
         "Ghent Univ."
       ],
-      "strategicNote": "Direct fit with Prof. Sylvain Gabriele (UMONS, EMBO fit 0.89). Belgium's FWO/FNRS fellowships carry high gross stipends and strong social security benefits.",
+      "strategicNote": "Strong biomaterials and mechanobiology groups. FWO/FNRS fellowships carry competitive gross stipends and comprehensive social security benefits.",
       "stats": {
         "totalPrograms": 2,
         "eligiblePrograms": 2,
@@ -743,7 +743,7 @@
       "pppLcuPerIntl": 9.85,
       "avgLivingCostLocalMo": 18500,
       "hubCity": "Oslo / Trondheim / Tromsø",
-      "pastAppsCount": 1,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 2,
       "ecosystemScore": 83,
       "microscopyStrength": "Good-Strong (NTNU Nano/Bioimaging, UiO NorMIC, UiT super-res microscopy)",
@@ -790,7 +790,7 @@
       "pppLcuPerIntl": 0.64,
       "avgLivingCostLocalMo": 1200,
       "hubCity": "Genoa / Milan / Rome / Naples",
-      "pastAppsCount": 1,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 0,
       "ecosystemScore": 80,
       "microscopyStrength": "Strong (IIT Genoa Nanophysics/STED, IFOM Milan mechanobiology & imaging)",
@@ -837,7 +837,7 @@
       "pppLcuPerIntl": 3.66,
       "avgLivingCostLocalMo": 7500,
       "hubCity": "Rehovot / Tel Aviv / Haifa / Jerusalem",
-      "pastAppsCount": 1,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 0,
       "ecosystemScore": 89,
       "microscopyStrength": "Elite (Weizmann Electron Microscopy & Cryo-TEM, Technion & TAU advanced optics)",
@@ -857,7 +857,7 @@
         "Tel Aviv Univ.",
         "Hebrew Univ."
       ],
-      "strategicNote": "Ankur already applied to MPG-WIS! Weizmann & Azrieli fellowships are tax-exempt stipends with often subsidized campus housing. Monitor geopolitical/travel advisories before committing.",
+      "strategicNote": "Weizmann & Azrieli fellowships provide tax-exempt stipends often paired with subsidized campus housing. Monitor current travel advisories before applying.",
       "stats": {
         "totalPrograms": 2,
         "eligiblePrograms": 2,
@@ -933,7 +933,7 @@
       "pppLcuPerIntl": 18.2,
       "avgLivingCostLocalMo": 35000,
       "hubCity": "Bengaluru / Mumbai / Gandhinagar / Hyderabad",
-      "pastAppsCount": 1,
+      "pastAppsCount": 0,
       "prospectiveLabsCount": 0,
       "ecosystemScore": 74,
       "microscopyStrength": "Growing (NCBS/IISc/TIFR Cryo-EM & super-res, IITs BioAFM/Airyscan)",
@@ -1130,7 +1130,7 @@
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "India is an EMBC Associate Member State! Eligible for full 2-yr employment contract + child allowance.",
       "fitScore": 96,
-      "fitReasons": "Matches Ankur's EMBO spreadsheet: Göpfrich (0.94), Jungmann (0.92), Diz-Muñoz (0.92), Ladoux (0.88)!",
+      "fitReasons": "Strong alignment across German biophysics, DNA nanotechnology & mechanobiology institutes (MPI, LMU, EMBL).",
       "portable": true,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -1188,7 +1188,7 @@
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "India is EMBC Associate Member; Switzerland is full EMBC member.",
       "fitScore": 95,
-      "fitReasons": "Matches Ankur's EMBO shortlist: Daniel Müller (0.91) & Mark Tibbitt (0.86) + EPFL + Adolphe Merkle!",
+      "fitReasons": "Strong alignment with Swiss BioAFM, hydrogel, and bioengineering centers (ETH Zürich, EPFL, Adolphe Merkle).",
       "portable": true,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -1201,7 +1201,7 @@
       "url": "https://www.embo.org/funding/fellowships-grants-and-career-support/postdoctoral-fellowships/",
       "matchedLabs": "ETH Zurich (Müller, Tibbitt), EPFL, Univ. of Basel, AMI Fribourg",
       "priority": "Critical",
-      "notes": "Highest official EMBO net take-home in Europe (€5,800/mo est. from Ankur's EMBO spreadsheet!)."
+      "notes": "Among the highest official EMBO net stipends in Europe (estimated from EMBO reference rates)."
     },
     {
       "id": "esp-embo",
@@ -1221,7 +1221,7 @@
       "netMonthlyInr": 243775.0,
       "netAnnualInr": 2925300.0,
       "effectiveTaxPct": 22.0,
-      "taxNote": "Official 2026 EMBO Spain host grant €56,400/yr; est. net ~€2,450/mo (from Ankur's EMBO sheet)",
+      "taxNote": "Official 2026 EMBO Spain host grant €56,400/yr; est. net ~€2,450/mo (EMBO reference rate).",
       "avgLivingCostLocalMo": 1250,
       "avgLivingCostInrMo": 124375.0,
       "estSavingsMonthlyLocal": 1200,
@@ -1246,7 +1246,7 @@
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "India is EMBC Associate Member; Spain is full EMBC member.",
       "fitScore": 95,
-      "fitReasons": "HIGHEST average fit score (0.90) in Ankur's EMBO sheet: Roca-Cusachs (0.93) & Trepat (0.87) at IBEC!",
+      "fitReasons": "Top European hub for cellular mechanobiology and epithelial dynamics (e.g., IBEC Barcelona).",
       "portable": true,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -1361,7 +1361,7 @@
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "India is an EMBC Associate Member; UK hosts remain eligible for EMBO!",
       "fitScore": 93,
-      "fitReasons": "Directly matches Ankur's EMBO sheet: Paluch (0.90), Mela (0.88), Stevens (0.85), Hoogenboom (0.84)",
+      "fitReasons": "Strong UK network across Cambridge, Oxford, Imperial & UCL for biophysics and biomaterials.",
       "portable": true,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -1431,7 +1431,7 @@
       "url": "https://www.embo.org/funding/fellowships-grants-and-career-support/postdoctoral-fellowships/",
       "matchedLabs": "Karolinska Institutet (Högberg), KTH, Uppsala, Lund",
       "priority": "Critical",
-      "notes": "Ankur already applied to multiple KI labs! Strong synergy with SciLifeLab microscopy."
+      "notes": "Strong synergy with Karolinska Institutet and SciLifeLab national microscopy facilities."
     },
     {
       "id": "nld-embo",
@@ -1489,7 +1489,7 @@
       "url": "https://www.embo.org/funding/fellowships-grants-and-career-support/postdoctoral-fellowships/",
       "matchedLabs": "TU Delft (Koenderink), Univ. of Groningen, Twente, VU Amsterdam",
       "priority": "Critical",
-      "notes": "TU Delft Kavli + NeCEN Cryo-EM is a dream fit for Ankur's hydrogel rheology + cytoskeleton focus."
+      "notes": "Strong hub for hydrogel rheology, cytoskeleton biophysics, and Cryo-EM (TU Delft Kavli, NeCEN)."
     },
     {
       "id": "bel-embo",
@@ -1509,7 +1509,7 @@
       "netMonthlyInr": 318400.0,
       "netAnnualInr": 3820800.0,
       "effectiveTaxPct": 35.0,
-      "taxNote": "Official 2026 EMBO Belgium grant €86,400/yr; est. net ~€3,200/mo (from Ankur's EMBO sheet)",
+      "taxNote": "Official 2026 EMBO Belgium grant €86,400/yr; est. net ~€3,200/mo (EMBO reference rate).",
       "avgLivingCostLocalMo": 1400,
       "avgLivingCostInrMo": 139300.0,
       "estSavingsMonthlyLocal": 1800,
@@ -1648,7 +1648,7 @@
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "India is EMBC Associate Member; IIT Genoa / IFOM Milan / EMBL Rome eligible.",
       "fitScore": 86,
-      "fitReasons": "Strong cancer mechanobiology (IFOM) & super-res/STED (IIT Genoa — Ankur already applied!).",
+      "fitReasons": "Strong cancer mechanobiology (IFOM) and super-resolution/STED microscopy (IIT Genoa).",
       "portable": true,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -1705,7 +1705,7 @@
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "India is EMBC Associate Member; Norway is full EMBC member.",
       "fitScore": 84,
-      "fitReasons": "Strong fit with Ankur's NTNU application folder + UiO/UiT bioimaging cores.",
+      "fitReasons": "Strong fit with Norwegian bioimaging cores (NTNU, UiO, UiT).",
       "portable": true,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -1990,7 +1990,7 @@
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "Open to all nationalities! PhD ≤2 yrs, ≤6 mo in Switzerland prior; requires ETH host mentor letter.",
       "fitScore": 96,
-      "fitReasons": "Müller Lab (BioAFM, 0.91 fit!) + Tibbitt Lab (hydrogels, 0.86 fit!) — dream synergy with Ankur's PhD!",
+      "fitReasons": "Leading BioAFM, macromolecular engineering, and biomaterials research groups at ETH Zürich.",
       "portable": false,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -2161,7 +2161,7 @@
       "daysToDeadline": 84,
       "cycleNote": "Window opens Mar 15, 2027 (CLOSES FAST at ~800 apps cap!); next Jul 15 & Nov 15",
       "eligibilityIndian": "Eligible",
-      "eligibilityNote": "Ankur already has a HUMBOLDT folder! PhD ≤4 yrs, non-German host resident; apply DAY 1 when window opens due to 800-app quota!",
+      "eligibilityNote": "PhD ≤4 yrs, non-German host resident; apply promptly when window opens due to competitive quota.",
       "fitScore": 97,
       "fitReasons": "Zero tax + German language course + family allowance + elite MPI/EMBL/Heidelberg DNA nanotech fit!",
       "portable": false,
@@ -2219,9 +2219,9 @@
       "daysToDeadline": 84,
       "cycleNote": "Biannual: Mar 15 & Aug 15; Y1 $70k → Y4 $76k",
       "eligibilityIndian": "Eligible",
-      "eligibilityNote": "Non-US citizens eligible at US non-profit hosts (cancer relevance required; ≤18 mo postdoc). Note: Ankur's June 2026 PhD defense matches perfectly!",
+      "eligibilityNote": "Non-US citizens eligible at US non-profit hosts (cancer relevance required; ≤18 mo postdoc window).",
       "fitScore": 91,
-      "fitReasons": "Tumor microenvironment mechanobiology, DNA hydrogel cancer models, 1st-author npj Biomed. Innov.",
+      "fitReasons": "Tumor microenvironment mechanobiology, DNA hydrogel cancer models, and translational cancer research.",
       "portable": false,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -2849,11 +2849,11 @@
       "resultDate": "2027-04-30",
       "startDate": "2027-09-01",
       "daysToDeadline": 161,
-      "cycleNote": "Periodic / rolling joint calls (Ankur already applied!)",
+      "cycleNote": "Periodic / rolling joint calls between Max Planck Institutes and Weizmann Institute.",
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "International PhDs working jointly between Weizmann & a Max Planck Institute in Germany!",
       "fitScore": 93,
-      "fitReasons": "Bridges Germany (MPI!) + Israel (Weizmann Cryo-EM/mechanobiology) — Ankur already has MPG-WIS folder!",
+      "fitReasons": "Bridges Germany (MPI) and Israel (Weizmann Institute Cryo-EM & mechanobiology programs).",
       "portable": true,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -2908,7 +2908,7 @@
       "daysToDeadline": 161,
       "cycleNote": "Periodic lateral/direct intakes at IITs/IISc/IISERs",
       "eligibilityIndian": "Eligible",
-      "eligibilityNote": "Indian citizens at IITs, IISc, IISERs (Ankur's own PhD fellowship!).",
+      "eligibilityNote": "Open to Indian citizens enrolled at IITs, IISc, and IISERs.",
       "fitScore": 82,
       "fitReasons": "Home-country PhD benchmark (PPP = 1.00× anchor) with strong tax-free stipend.",
       "portable": false,
@@ -3080,7 +3080,7 @@
       "daysToDeadline": 191,
       "cycleNote": "Rolling year-round recruitment (direct PI inquiry + MBI portal)",
       "eligibilityIndian": "Eligible",
-      "eligibilityNote": "Ankur already applied to Prof. Chii-Jou Chan (MBI, NUS) & gave MBI 2023 oral talk! EP sponsorship smooth.",
+      "eligibilityNote": "Open to international applicants; EP sponsorship handled smoothly through host institute (e.g., MBI, NUS).",
       "fitScore": 96,
       "fitReasons": "Direct Mechanobiology Institute fit + Airyscan/BioAFM/lattice light-sheet + LOWEST tax!",
       "portable": false,
@@ -3140,7 +3140,7 @@
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "J-1/H-1B sponsored directly by HHMI; world-leading microscopy core free of charge!",
       "fitScore": 94,
-      "fitReasons": "Ankur already applied to Janelia! Unmatched super-res/lattice light-sheet/Cryo-EM + biophysics.",
+      "fitReasons": "World-class super-resolution, lattice light-sheet, Cryo-EM, and biophysics research environment.",
       "portable": false,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -3482,7 +3482,7 @@
       "daysToDeadline": 261,
       "cycleNote": "Opens Apr 7, 2027 → Deadline Sep 8, 2027 (17:00 CEST)",
       "eligibilityIndian": "Eligible",
-      "eligibilityNote": "Any nationality! Mobility rule: ≤12 mo in Germany in past 3 yrs (easy for Ankur). PhD ≤8 yrs.",
+      "eligibilityNote": "Any nationality! Mobility rule: ≤12 mo residence in Germany in past 3 yrs. PhD ≤8 yrs.",
       "fitScore": 94,
       "fitReasons": "Massive €1,000/mo research/training budget + €660/mo family allowance if applicable!",
       "portable": true,
@@ -4401,7 +4401,7 @@
       "eligibilityIndian": "Eligible",
       "eligibilityNote": "Open to international PhDs; Employment Pass sponsored. (Note: AIF itself is primarily for SC/PR going abroad.)",
       "fitScore": 91,
-      "fitReasons": "Ankur already has an Astar Singapore folder! Strong biomaterials, hydrogels & translational tissue focus.",
+      "fitReasons": "Strong biomaterials, hydrogels, and translational tissue engineering programs across A*STAR institutes.",
       "portable": false,
       "degreeLevel": "Postdoc",
       "domainTags": [
@@ -4700,7 +4700,7 @@
       "url": "https://lundbeckfonden.com/en/grants-and-prizes/apply-for-a-grant",
       "matchedLabs": "UCPH, Aarhus, SDU, DTU (neuro-mechanobiology)",
       "priority": "Medium",
-      "notes": "Ankur's ACS Biomater. neuronal differentiation paper + LN229 glioblastoma work provide a credible angle!"
+      "notes": "Strong fit for applicants with biomaterials, neuronal differentiation, or neuro-oncology publications."
     },
     {
       "id": "phd-usa-knight-hennessy",
@@ -4859,7 +4859,7 @@
       "daysToDeadline": 347,
       "cycleNote": "2026 call closed Dec 3, 2026 → next annual call ~Nov–Dec 2027",
       "eligibilityIndian": "Eligible",
-      "eligibilityNote": "Open to all nationalities with recent PhD (2025–2027 defense window matches Ankur!).",
+      "eligibilityNote": "Open to all nationalities with recent PhD defense within the eligible window.",
       "fitScore": 82,
       "fitReasons": "Good 3-year fallback contract at IBEC/UC3M/CIC nanoGUNE if MSCA/la Caixa doesn't land.",
       "portable": false,
@@ -4948,7 +4948,7 @@
     },
     {
       "country": "Poland (IMol / Warsaw)",
-      "reason": "Emerging ecosystem (Ankur applied to IMol/Warsaw), lower EMBO €51,600/yr & limited independent fellowships beyond MSCA/Dioscuri."
+      "reason": "Emerging ecosystem (e.g., IMol/Warsaw), lower EMBO €51,600/yr & limited independent fellowships beyond MSCA/Dioscuri."
     },
     {
       "country": "Portugal (i3S / Madeira)",
@@ -4960,7 +4960,7 @@
     },
     {
       "country": "Austria / Finland / South Korea",
-      "reason": "Strong labs (ISTA, Aalto, IBS/KAIST) with good quality, omitted for V1 conciseness because Ankur has 0 prior applications there — easily added via JSON!"
+      "reason": "Strong labs (ISTA, Aalto, IBS/KAIST) omitted from default shortlist for conciseness — easily added via JSON or custom source import."
     }
   ]
 }

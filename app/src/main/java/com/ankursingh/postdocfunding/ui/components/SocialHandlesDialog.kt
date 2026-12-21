@@ -126,10 +126,10 @@ fun SocialHandlesDialog(
                 }
             }
 
-            HandleInput("ORCID iD (live sync)", orcid, "0000-0002-5630-4826", { orcid = it }, orcid.takeIf { it.isNotBlank() }?.let { "https://orcid.org/$it" }) { url ->
+            HandleInput("ORCID iD (live sync)", orcid, "0000-0000-0000-0000", { orcid = it }, orcid.takeIf { it.isNotBlank() }?.let { "https://orcid.org/$it" }) { url ->
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
             }
-            HandleInput("Google Scholar ID", scholar, "cMIz-UIAAAAJ", { scholar = it }, scholar.takeIf { it.isNotBlank() }?.let { "https://scholar.google.com/citations?user=$it" }) { url ->
+            HandleInput("Google Scholar ID", scholar, "YourScholarID", { scholar = it }, scholar.takeIf { it.isNotBlank() }?.let { "https://scholar.google.com/citations?user=$it" }) { url ->
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
             }
             HandleInput("Bluesky Handle (live feed)", bluesky, "name.bsky.social", { bluesky = it }, bluesky.takeIf { it.isNotBlank() }?.let { "https://bsky.app/profile/${it.removePrefix("@")}" }) { url ->

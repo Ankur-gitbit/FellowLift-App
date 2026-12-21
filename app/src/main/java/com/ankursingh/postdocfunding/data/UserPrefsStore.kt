@@ -11,42 +11,26 @@ class UserPrefsStore(private val context: Context) {
     private val legacyPrefs = context.getSharedPreferences("postdoc_fundiq_prefs", Context.MODE_PRIVATE)
 
     companion object {
-        const val DEFAULT_PROFILE_ID = "default_ankur"
+        const val DEFAULT_PROFILE_ID = "default_user"
 
-        fun defaultAnkurProfile(): UserProfile = UserProfile(
+        /** Brand-new, blank default profile for fresh installs (zero pre-existing personal data). */
+        fun defaultNewUserProfile(): UserProfile = UserProfile(
             id = DEFAULT_PROFILE_ID,
-            name = "Ankur Singh",
-            email = "ankursingh@iitgn.ac.in",
-            degreeTarget = DegreeFilter.POSTDOC,
+            name = "New Researcher",
+            email = "",
+            degreeTarget = DegreeFilter.ALL,
             citizenship = "India",
-            cvFileName = "Ankur_Singh_CV_SinglePage_Impact.pdf",
-            cvSnippet = "PhD Scholar (June 2026) • PMRF Fellow • IIT Gandhinagar • Programmable DNA hydrogels (4WJ-X, PX1, TT1), MSC mechanobiology, Piezo1/YAP/TAZ, Airyscan 2, Leica SP8, BioAFM.",
-            interests = listOf(
-                "DNA Nanotech", "Mechanobiology", "Cell Biology", "Cancer Biology",
-                "Tissue Regeneration", "Organoids", "Biophysics", "Super-Res/Cryo-EM", "BioAFM", "Hydrogels",
-            ),
-            keywords = listOf(
-                "dna", "hydrogel", "4wj", "mechanobiology", "piezo1", "yap", "msc",
-                "stem cell", "organoid", "cancer", "confocal", "airyscan", "afm", "bioafm", "biophysics",
-            ),
-            skills = listOf(
-                "Super-Res / Airyscan", "Confocal Microscopy", "BioAFM / Force Spec",
-                "DNA Origami / Hydrogels", "Cell Culture", "Stem Cell Diff.",
-                "qPCR / Western Blot", "Rheology", "ImageJ / CellProfiler", "Python / ML",
-            ),
+            cvFileName = "",
+            cvSnippet = "",
+            interests = emptyList(),
+            keywords = emptyList(),
+            skills = emptyList(),
             experienceLevel = ExperienceLevel.RECENT_PHD_0_2,
-            publicationsCount = 13,
-            preferredRegions = listOf("Europe", "North America", "Asia-Pacific"),
-            goals = listOf("Top Prestige / PI Track", "High-End Microscopy", "Max Savings"),
-            customInterestNote = "Programmable DNA crossover hydrogels for MSC mechanobiology, organoids & cancer microenvironment modeling.",
-            handles = ConnectedHandles(
-                orcid = "0000-0002-5630-4826",
-                googleScholarId = "cMIz-UIAAAAJ",
-                personalWebsite = "https://ankursingh58.wixsite.com",
-                scholarWorksCount = 13,
-                scholarCitations = 127,
-                scholarHIndex = 7,
-            ),
+            publicationsCount = 0,
+            preferredRegions = emptyList(),
+            goals = emptyList(),
+            customInterestNote = "",
+            handles = ConnectedHandles(),
             isDefault = true,
         )
     }
@@ -60,7 +44,7 @@ class UserPrefsStore(private val context: Context) {
 
     fun loadProfiles(): List<UserProfile> {
         val raw = prefs.getString("profiles_json", null)
-        if (raw.isNullOrBlank()) return listOf(defaultAnkurProfile())
+        if (raw.isNullOrBlank()) return listOf(defaultNewUserProfile())
         return try {
             val arr = JSONArray(raw)
             val list = (0 until arr.length()).map { i ->
@@ -74,7 +58,7 @@ class UserPrefsStore(private val context: Context) {
                 val loadedGoals = o.optJSONArray("goals")?.toStrings().orEmpty()
                 val loadedNote = o.optString("customInterestNote", "")
                 val hObj = o.optJSONObject("handles")
-                val seed = if (isDef && (loadedSkills.isEmpty() || hObj == null)) defaultAnkurProfile() else null
+                val seed = if (isDef && (loadedSkills.isEmpty() || hObj == null)) defaultNewUserProfile() else null
                 val handles = if (hObj != null) {
                     ConnectedHandles(
                         orcid = hObj.optString("orcid", ""),
@@ -111,9 +95,9 @@ class UserPrefsStore(private val context: Context) {
                     isDefault = isDef,
                 )
             }
-            if (list.isEmpty()) listOf(defaultAnkurProfile()) else list
+            if (list.isEmpty()) listOf(defaultNewUserProfile()) else list
         } catch (_: Exception) {
-            listOf(defaultAnkurProfile())
+            listOf(defaultNewUserProfile())
         }
     }
 
@@ -259,35 +243,12 @@ class UserPrefsStore(private val context: Context) {
 
     fun loadTrackedPositions(profileId: String): List<TrackedPosition> {
         val raw = prefs.getString(pKey(profileId, "tracked_positions_a_r"), null)
-        if (raw.isNullOrBlank()) {
-            return if (profileId == DEFAULT_PROFILE_ID) {
-                prefs.edit()
-                    .putBoolean(pKey(profileId, "faculty_seeded_v117"), true)
-                    .putBoolean(pKey(profileId, "industry_seeded_v118"), true)
-                    .apply()
-                defaultSeedPositions() + defaultFacultySeedPositions() + defaultIndustryStartupSeedPositions()
-            } else emptyList()
-        }
-        var parsed = runCatching {
+        // Fresh, brand-new installs always start completely empty (no pre-populated personal rows).
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching {
             val arr = JSONArray(raw)
             (0 until arr.length()).map { i -> parseTrackedPosition(arr.getJSONObject(i)) }
         }.getOrDefault(emptyList())
-
-        var dirty = false
-        val facultySeeded = prefs.getBoolean(pKey(profileId, "faculty_seeded_v117"), false)
-        if (profileId == DEFAULT_PROFILE_ID && !facultySeeded && parsed.none { it.level.equals("Faculty", ignoreCase = true) }) {
-            parsed = parsed + defaultFacultySeedPositions()
-            prefs.edit().putBoolean(pKey(profileId, "faculty_seeded_v117"), true).apply()
-            dirty = true
-        }
-        val indSeeded = prefs.getBoolean(pKey(profileId, "industry_seeded_v118"), false)
-        if (profileId == DEFAULT_PROFILE_ID && !indSeeded && parsed.none { it.level.equals("Industry", true) || it.level.equals("Startups", true) }) {
-            parsed = parsed + defaultIndustryStartupSeedPositions()
-            prefs.edit().putBoolean(pKey(profileId, "industry_seeded_v118"), true).apply()
-            dirty = true
-        }
-        if (dirty) saveTrackedPositions(profileId, parsed)
-        return parsed
     }
 
     fun saveTrackedPositions(profileId: String, list: List<TrackedPosition>) {
@@ -362,435 +323,6 @@ class UserPrefsStore(private val context: Context) {
         submittedUrl = o.optString("submittedUrl", ""),
         dateIncorporated = o.optString("dateIncorporated", "").ifBlank { o.optString("dateDiscovered", "2026-12-21") },
     )
-
-    private fun defaultIndustryStartupSeedPositions(): List<TrackedPosition> = listOf(
-        TrackedPosition(
-            id = "tp_ind_novartis",
-            level = "Industry",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Senior Scientist — Bio-Nanotech & Drug Delivery",
-            institution = "Novartis (NIBR)",
-            piOrLab = "Chemical Biology & Delivery R&D",
-            location = "Basel, Switzerland",
-            country = "Switzerland",
-            researchDomain = "Nucleic Acid Delivery, Biomaterials, Biophysics",
-            sourcePlatform = "BioSpace",
-            currency = "CHF", currencySymbol = "CHF ",
-            statedGrossSalary = "CHF 135,000/yr (+ bonus)",
-            grossAnnualLocal = 135000.0, taxDeductionPct = 20.0,
-            monthlyNetLocal = 9000.0, monthlyGrossInr = 1193625.0, monthlyNetInr = 954900.0,
-            matchingSkills = "DNA nanotech, hydrogels, nanoparticle characterization, microscopy",
-            applicationDeadline = "Rolling",
-            applicationLink = "https://www.novartis.com/careers",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Switzerland/Novartis_NIBR/Delivery_RD",
-        ),
-        TrackedPosition(
-            id = "tp_ind_roche",
-            level = "Industry",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Scientist — 3D Organoids & High-Content Imaging",
-            institution = "Roche (pRED)",
-            piOrLab = "Translational Models & Imaging",
-            location = "Basel, Switzerland",
-            country = "Switzerland",
-            researchDomain = "Organoids, Confocal Imaging, Cancer Biology",
-            sourcePlatform = "PharmiWeb",
-            currency = "CHF", currencySymbol = "CHF ",
-            statedGrossSalary = "CHF 128,000/yr (+ bonus)",
-            grossAnnualLocal = 128000.0, taxDeductionPct = 20.0,
-            monthlyNetLocal = 8533.0, monthlyGrossInr = 1131733.0, monthlyNetInr = 905387.0,
-            matchingSkills = "3D cell culture, Airyscan/confocal, ImageJ/CellProfiler, cancer models",
-            applicationDeadline = "2027-03-15",
-            applicationLink = "https://careers.roche.com",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Switzerland/Roche_pRED/Imaging_RD",
-        ),
-        TrackedPosition(
-            id = "tp_ind_biontech",
-            level = "Industry",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Scientist — Nucleic Acid Formulations & Biophysics",
-            institution = "BioNTech SE",
-            piOrLab = "RNA / Nanomedicine R&D",
-            location = "Mainz, Germany",
-            country = "Germany",
-            researchDomain = "Nucleic Acids, Nanocarriers, Biophysics",
-            sourcePlatform = "LinkedIn",
-            currency = "EUR", currencySymbol = "€",
-            statedGrossSalary = "€76,000/yr (+ bonus)",
-            grossAnnualLocal = 76000.0, taxDeductionPct = 35.0,
-            monthlyNetLocal = 4117.0, monthlyGrossInr = 630167.0, monthlyNetInr = 409608.0,
-            matchingSkills = "DNA/RNA self-assembly, TEM/Cryo-TEM, rheology, formulation analytics",
-            applicationDeadline = "Rolling",
-            applicationLink = "https://www.biontech.com/careers",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Germany/BioNTech/RNA_RD",
-        ),
-        TrackedPosition(
-            id = "tp_ind_illumina",
-            level = "Industry",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Research Scientist — Surface Biophysics & DNA Assays",
-            institution = "Illumina",
-            piOrLab = "Advanced Science & Surface Tech",
-            location = "Cambridge, UK",
-            country = "United Kingdom",
-            researchDomain = "DNA Nanotechnology, Surface Biophysics, Fluorescence",
-            sourcePlatform = "LinkedIn",
-            currency = "GBP", currencySymbol = "£",
-            statedGrossSalary = "£62,000/yr (+ equity)",
-            grossAnnualLocal = 62000.0, taxDeductionPct = 27.0,
-            monthlyNetLocal = 3772.0, monthlyGrossInr = 608633.0, monthlyNetInr = 444302.0,
-            matchingSkills = "DNA functionalization, AFM, super-res fluorescence, quantitative analysis",
-            applicationDeadline = "2027-02-28",
-            applicationLink = "https://www.illumina.com/company/careers.html",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/United_Kingdom/Illumina/Surface_Biophysics",
-        ),
-        TrackedPosition(
-            id = "tp_st_spatial",
-            level = "Startups",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Assay Development Scientist — DNA Spatial Barcoding",
-            institution = "Biotech Startup (Series A)",
-            piOrLab = "Core Assay Team",
-            location = "Boston, USA",
-            country = "USA",
-            researchDomain = "DNA Nanotech, Super-Resolution, Spatial Biology",
-            sourcePlatform = "YC Startups",
-            currency = "USD", currencySymbol = "$",
-            statedGrossSalary = "$125,000/yr (+ startup equity)",
-            grossAnnualLocal = 125000.0, taxDeductionPct = 26.0,
-            monthlyNetLocal = 7708.0, monthlyGrossInr = 885417.0, monthlyNetInr = 655208.0,
-            matchingSkills = "DNA origami/barcoding, confocal/STED, Python, rapid prototyping",
-            applicationDeadline = "Rolling",
-            applicationLink = "https://www.workatastartup.com/jobs?query=biotech",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/USA/Biotech_Startup/Assay_Team",
-        ),
-        TrackedPosition(
-            id = "tp_st_stemcell",
-            level = "Startups",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Founding Scientist — 3D Stem Cell Scaffolds & Imaging",
-            institution = "Deep-Tech Bio Spinout (Seed)",
-            piOrLab = "R&D Founding Team",
-            location = "London, UK",
-            country = "United Kingdom",
-            researchDomain = "Stem Cells, Hydrogels, Tissue Engineering, Imaging",
-            sourcePlatform = "Wellfound",
-            currency = "GBP", currencySymbol = "£",
-            statedGrossSalary = "£58,000/yr (+ founding equity)",
-            grossAnnualLocal = 58000.0, taxDeductionPct = 26.0,
-            monthlyNetLocal = 3577.0, monthlyGrossInr = 569367.0, monthlyNetInr = 421332.0,
-            matchingSkills = "MSCs, biomaterial scaffolds, confocal imaging, independent ownership",
-            applicationDeadline = "Rolling",
-            applicationLink = "https://wellfound.com/jobs?q=biotech",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/United_Kingdom/Bio_Spinout/Founding_RD",
-        ),
-    )
-
-    private fun defaultFacultySeedPositions(): List<TrackedPosition> = listOf(
-        TrackedPosition(
-            id = "tp_fac_iitgn",
-            level = "Faculty",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Assistant Professor — Biological Engineering & Biomaterials",
-            institution = "IIT Gandhinagar / IITs & IISERs (Rolling)",
-            piOrLab = "Independent Faculty / PI Line",
-            location = "Gandhinagar, India",
-            country = "India",
-            researchDomain = "DNA Nanotechnology, Biomaterials, Mechanobiology, 3D Tissue Culture",
-            sourcePlatform = "IIT/IISER/IISc",
-            currency = "INR", currencySymbol = "₹",
-            statedGrossSalary = "₹16.5L/yr (7th CPC Level 12 + Startup ₹30–50L)",
-            grossAnnualLocal = 1650000.0, taxDeductionPct = 16.0,
-            monthlyNetLocal = 115500.0, monthlyGrossInr = 137500.0, monthlyNetInr = 115500.0,
-            matchingSkills = "Independent research vision, DNA hydrogels, mechanobiology, BioAFM, teaching & mentoring",
-            applicationDeadline = "Rolling",
-            applicationLink = "https://iitgn.ac.in/careers/faculty",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/India/IIT_Gandhinagar/Faculty_Line",
-        ),
-        TrackedPosition(
-            id = "tp_fac_ncbs",
-            level = "Faculty",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Reader / Junior Principal Investigator — Cell & Biophysics",
-            institution = "NCBS / inStem / TIFR Bengaluru",
-            piOrLab = "Independent Research Group Leader",
-            location = "Bengaluru, India",
-            country = "India",
-            researchDomain = "Cellular Biophysics, Mechanotransduction, Super-Resolution Microscopy",
-            sourcePlatform = "Nature Faculty",
-            currency = "INR", currencySymbol = "₹",
-            statedGrossSalary = "₹19.2L/yr (Core grant + startup + housing)",
-            grossAnnualLocal = 1920000.0, taxDeductionPct = 18.0,
-            monthlyNetLocal = 131200.0, monthlyGrossInr = 160000.0, monthlyNetInr = 131200.0,
-            matchingSkills = "Cell-matrix mechanics, confocal/STED/Cryo-EM, quantitative biophysics, high-impact papers",
-            applicationDeadline = "Rolling",
-            applicationLink = "https://www.ncbs.res.in/jobportal/faculty",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/India/NCBS_TIFR/Junior_PI",
-        ),
-        TrackedPosition(
-            id = "tp_fac_embl",
-            level = "Faculty",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "EMBL Group Leader — Mechanobiology & Quantitative Imaging",
-            institution = "EMBL Heidelberg / Barcelona",
-            piOrLab = "Independent Group Leader (5+4 yr)",
-            location = "Heidelberg, Germany",
-            country = "Germany",
-            researchDomain = "Mechanobiology, Tissue Engineering, Super-Resolution & Cryo-EM",
-            sourcePlatform = "Nature Faculty",
-            currency = "EUR", currencySymbol = "€",
-            statedGrossSalary = "€92,000/yr (Tax-exempt eq. + core lab budget)",
-            grossAnnualLocal = 92000.0, taxDeductionPct = 15.0,
-            monthlyNetLocal = 6517.0, monthlyGrossInr = 762833.0, monthlyNetInr = 648408.0,
-            matchingSkills = "Independent program, ERC Starting Grant readiness, microscopy, cell/tissue biophysics",
-            applicationDeadline = "2027-04-30",
-            applicationLink = "https://www.embl.org/jobs/",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Germany/EMBL/Group_Leader",
-        ),
-        TrackedPosition(
-            id = "tp_fac_mpg",
-            level = "Faculty",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Max Planck Research Group Leader (W2 Equivalent)",
-            institution = "Max Planck Society (MPG)",
-            piOrLab = "Independent MPRG Leader (6 yr)",
-            location = "Munich, Germany",
-            country = "Germany",
-            researchDomain = "DNA Nanotechnology, Soft Matter Biophysics, Biomaterials",
-            sourcePlatform = "Science Faculty",
-            currency = "EUR", currencySymbol = "€",
-            statedGrossSalary = "€88,000/yr (W2 + €2M+ 6-yr startup package)",
-            grossAnnualLocal = 88000.0, taxDeductionPct = 35.0,
-            monthlyNetLocal = 4767.0, monthlyGrossInr = 729667.0, monthlyNetInr = 474283.0,
-            matchingSkills = "Independent lab leadership, DNA origami/hydrogels, BioAFM, ERC-level track record",
-            applicationDeadline = "2027-05-15",
-            applicationLink = "https://www.mpg.de/mprg",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Germany/Max_Planck_Society/MPRG_Leader",
-        ),
-        TrackedPosition(
-            id = "tp_fac_ethz",
-            level = "Faculty",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Assistant Professor (Tenure-Track) — Biomaterials & Biophysics",
-            institution = "ETH Zurich / EPFL",
-            piOrLab = "Tenure-Track Faculty Line",
-            location = "Zurich, Switzerland",
-            country = "Switzerland",
-            researchDomain = "3D Biomaterials, Hydrogels, Organoids, Mechanobiology",
-            sourcePlatform = "AcademicJobsOnline",
-            currency = "CHF", currencySymbol = "CHF ",
-            statedGrossSalary = "CHF 175,000/yr (+ major startup & PhD lines)",
-            grossAnnualLocal = 175000.0, taxDeductionPct = 22.0,
-            monthlyNetLocal = 11375.0, monthlyGrossInr = 1547292.0, monthlyNetInr = 1206888.0,
-            matchingSkills = "Teaching portfolio, world-leading biomaterials/biophysics program, ERC/SNSF grant vision",
-            applicationDeadline = "2027-03-31",
-            applicationLink = "https://facultyaffairs.ethz.ch/en/",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Switzerland/ETH_Zurich/Tenure_Track_AP",
-        ),
-        TrackedPosition(
-            id = "tp_fac_nus",
-            level = "Faculty",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Assistant Professor (Tenure-Track) — Mechanobiology & Nano-Bio",
-            institution = "NUS / Mechanobiology Institute (MBI)",
-            piOrLab = "Tenure-Track Faculty / PI",
-            location = "Singapore",
-            country = "Singapore",
-            researchDomain = "Mechanobiology, Cellular Biophysics, DNA Nanotech, Organoids",
-            sourcePlatform = "HigherEdJobs",
-            currency = "SGD", currencySymbol = "S$",
-            statedGrossSalary = "S$165,000/yr (Low ~10% tax + strong startup)",
-            grossAnnualLocal = 165000.0, taxDeductionPct = 10.5,
-            monthlyNetLocal = 12306.0, monthlyGrossInr = 974875.0, monthlyNetInr = 872513.0,
-            matchingSkills = "Independent research vision, teaching statement, high-impact pubs, NRF Fellowship readiness",
-            applicationDeadline = "Rolling",
-            applicationLink = "https://careers.nus.edu.sg/job-search/",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Singapore/NUS_MBI/Faculty_AP",
-        ),
-    )
-
-    private fun defaultSeedPositions(): List<TrackedPosition> = listOf(
-        TrackedPosition(
-            id = "tp_jungmann",
-            level = "Postdoc",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Postdoctoral Fellow — DNA-PAINT & Super-Resolution",
-            institution = "MPI of Biochemistry & LMU Munich",
-            piOrLab = "Prof. Dr. Ralf Jungmann",
-            location = "Munich, Germany",
-            country = "Germany",
-            researchDomain = "DNA Nanotechnology, Super-Resolution Microscopy",
-            sourcePlatform = "Nature Careers",
-            currency = "EUR", currencySymbol = "€",
-            statedGrossSalary = "€63,000/yr (TV-L E13)",
-            grossAnnualLocal = 63000.0, taxDeductionPct = 34.0,
-            monthlyNetLocal = 3465.0, monthlyGrossInr = 522375.0, monthlyNetInr = 344768.0,
-            matchingSkills = "DNA origami, Airyscan 2, confocal imaging, quantitative image analysis",
-            applicationDeadline = "2027-02-15",
-            applicationLink = "https://www.jungmannlab.org",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Generate Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Germany/MPI_of_Biochemistry_LMU_Munich/Prof_Ralf_Jungmann",
-        ),
-        TrackedPosition(
-            id = "tp_chan_mbi",
-            level = "Postdoc",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Postdoctoral Research Fellow — Mammalian Tissue Mechanics",
-            institution = "Mechanobiology Institute (MBI), NUS",
-            piOrLab = "Prof. Chii-Jou Chan",
-            location = "Singapore",
-            country = "Singapore",
-            researchDomain = "Mechanobiology, 3D Cell Culture, Cellular Biophysics",
-            sourcePlatform = "EURAXESS / Direct",
-            currency = "SGD", currencySymbol = "S$",
-            statedGrossSalary = "S$84,000/yr",
-            grossAnnualLocal = 84000.0, taxDeductionPct = 7.5,
-            monthlyNetLocal = 6475.0, monthlyGrossInr = 496300.0, monthlyNetInr = 459078.0,
-            matchingSkills = "Mechanotransduction, confocal imaging, BioAFM, 3D organoid/scaffold culture",
-            applicationDeadline = "Rolling",
-            applicationLink = "https://www.mbi.nus.edu.sg/careers/research-fellows/",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Generate Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Singapore/MBI_NUS/Prof_Chii_Jou_Chan",
-        ),
-        TrackedPosition(
-            id = "tp_roca_ibec",
-            level = "Postdoc",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Postdoc — Cellular & Molecular Mechanotransduction",
-            institution = "IBEC Barcelona",
-            piOrLab = "Prof. Pere Roca-Cusachs",
-            location = "Barcelona, Spain",
-            country = "Spain",
-            researchDomain = "Mechanobiology, Cell-Matrix Interactions",
-            sourcePlatform = "JobRxiv / IBEC",
-            currency = "EUR", currencySymbol = "€",
-            statedGrossSalary = "€42,000/yr",
-            grossAnnualLocal = 42000.0, taxDeductionPct = 22.0,
-            monthlyNetLocal = 2730.0, monthlyGrossInr = 348250.0, monthlyNetInr = 271635.0,
-            matchingSkills = "YAP/TAZ, focal adhesions, BioAFM, hydrogel stiffness tuning, confocal",
-            applicationDeadline = "2027-01-22",
-            applicationLink = "https://ibecbarcelona.eu/cellmolmech",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Generate Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Spain/IBEC_Barcelona/Prof_Pere_Roca_Cusachs",
-        ),
-        TrackedPosition(
-            id = "tp_mela_cam",
-            level = "Postdoc",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Research Associate — DNA Nanostructures & BioAFM",
-            institution = "University of Cambridge",
-            piOrLab = "Dr. Ioanna Mela",
-            location = "Cambridge, UK",
-            country = "United Kingdom",
-            researchDomain = "Structural DNA Nanotechnology, BioAFM, Correlative Imaging",
-            sourcePlatform = "Nature Careers",
-            currency = "GBP", currencySymbol = "£",
-            statedGrossSalary = "£41,000/yr",
-            grossAnnualLocal = 41000.0, taxDeductionPct = 23.0,
-            monthlyNetLocal = 2631.0, monthlyGrossInr = 402483.0, monthlyNetInr = 309912.0,
-            matchingSkills = "DNA origami, Bruker BioAFM, super-res microscopy, biomaterial scaffolds",
-            applicationDeadline = "2027-03-10",
-            applicationLink = "https://www.phar.cam.ac.uk",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Generate Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/United_Kingdom/University_of_Cambridge/Dr_Ioanna_Mela",
-        ),
-        TrackedPosition(
-            id = "tp_phd_embl",
-            level = "PhD",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "EMBL International PhD Fellow — Imaging & Biophysics",
-            institution = "EMBL Heidelberg",
-            piOrLab = "Dr. Alba Diz-Muñoz & Imaging Centre",
-            location = "Heidelberg, Germany",
-            country = "Germany",
-            researchDomain = "Cellular Biophysics, Mechanobiology, Microscopy",
-            sourcePlatform = "EURAXESS",
-            currency = "EUR", currencySymbol = "€",
-            statedGrossSalary = "€34,800/yr (Tax-exempt stipend)",
-            grossAnnualLocal = 34800.0, taxDeductionPct = 15.5,
-            monthlyNetLocal = 2450.0, monthlyGrossInr = 288550.0, monthlyNetInr = 243775.0,
-            matchingSkills = "Confocal, Airyscan, quantitative imaging, cell culture, biophysics",
-            applicationDeadline = "2027-04-07",
-            applicationLink = "https://www.embl.org/about/info/embl-international-phd-programme/",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Generate Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Germany/EMBL_Heidelberg/Dr_Alba_Diz_Munoz",
-        ),
-        TrackedPosition(
-            id = "tp_msc_ethz",
-            level = "Masters",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "MSc Thesis / Research Intern — Macromolecular Hydrogels",
-            institution = "ETH Zurich (D-MAVT)",
-            piOrLab = "Prof. Dr. Mark W. Tibbitt",
-            location = "Zurich, Switzerland",
-            country = "Switzerland",
-            researchDomain = "3D Biomaterial Scaffolds, Hydrogels, Organoids",
-            sourcePlatform = "AcademicTransfer / ETH",
-            currency = "CHF", currencySymbol = "CHF ",
-            statedGrossSalary = "CHF 24,000/yr (stipend est.)",
-            grossAnnualLocal = 24000.0, taxDeductionPct = 8.0,
-            monthlyNetLocal = 1840.0, monthlyGrossInr = 212200.0, monthlyNetInr = 195224.0,
-            matchingSkills = "Hydrogel synthesis, rheology, mammalian 3D cell culture",
-            applicationDeadline = "2027-03-31",
-            applicationLink = "https://mel.ethz.ch",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Generate Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Switzerland/ETH_Zurich/Prof_Mark_Tibbitt",
-        ),
-        TrackedPosition(
-            id = "tp_bsc_singa",
-            level = "Bachelors",
-            dateDiscovered = "2026-12-21",
-            positionTitle = "Summer Research Intern (BSc/BTech) — Mechanobiology",
-            institution = "NUS / A*STAR Singapore",
-            piOrLab = "MBI & A*STAR Intern Groups",
-            location = "Singapore",
-            country = "Singapore",
-            researchDomain = "Cell Biology, Microscopy, Biomaterials",
-            sourcePlatform = "Owl Index / A*STAR",
-            currency = "SGD", currencySymbol = "S$",
-            statedGrossSalary = "S$14,400/yr (S$1,200/mo intern)",
-            grossAnnualLocal = 14400.0, taxDeductionPct = 0.0,
-            monthlyNetLocal = 1200.0, monthlyGrossInr = 85080.0, monthlyNetInr = 85080.0,
-            matchingSkills = "Cell culture, fluorescence microscopy, data analysis, Python",
-            applicationDeadline = "2027-02-28",
-            applicationLink = "https://www.a-star.edu.sg/Scholarships",
-            applicationStatus = "Discovered",
-            coverLetterUrlOrPath = "Pending — tap Generate Cover Letter",
-            driveFolderUrlOrPath = "Prospective_postdoc/Singapore/NUS_ASTAR/Intern_Groups",
-        ),
-    )
-
-    // ---------- Display Settings (Theme, Font Scale, Language, Secondary Currency) ----------
 
     fun loadDisplaySettings(): DisplaySettings {
         val raw = prefs.getString("display_settings_json", null) ?: return DisplaySettings()
