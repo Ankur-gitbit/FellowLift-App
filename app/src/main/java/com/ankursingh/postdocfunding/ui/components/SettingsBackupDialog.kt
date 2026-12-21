@@ -77,6 +77,7 @@ fun SettingsBackupDialog(
     onRestoreBackupUri: (Uri) -> Unit,
     onRestoreAutoSnapshot: () -> Unit,
     onOpenFxOverrides: () -> Unit,
+    onOpenFeedback: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -339,6 +340,13 @@ fun SettingsBackupDialog(
                         Text(res.error, color = ScientificColors.Amber, fontSize = 9.5.sp)
                     }
                 }
+            }
+
+            OutlinedButton(
+                onClick = onOpenFeedback,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("💬 Help: Send Suggestion / Feedback to GitHub", color = ScientificColors.Emerald, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
 
             Spacer(Modifier.height(2.dp))

@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" href="./icon-192.png" />
-<title>FellowLift v1.31.0 (draft-31) — Android, iPhone, MacBook & Windows</title>
+<title>FellowLift v1.32.0 (draft-32) — Android, iPhone, MacBook & Windows</title>
 <style>
 /* Soft Pastel Design Language — calm slate-midnight dark & airy porcelain light */
 :root{
@@ -142,8 +142,8 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     <div class="brand">
       <img src="./icon-192.png" alt="FellowLift" />
       <div style="min-width:0;">
-        <div class="brand-t">FellowLift <span class="badge">v1.31.0</span></div>
-        <div class="sub" id="hdrSub">Pastel Edition • draft-31</div>
+        <div class="brand-t">FellowLift <span class="badge">v1.32.0</span></div>
+        <div class="sub" id="hdrSub">Pastel Edition • draft-32</div>
       </div>
     </div>
     <div class="hdr-actions">
@@ -218,7 +218,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     light: false, fontSize: 13, weeklyCsvAt: "", weeklyCsvMs: 0, dailyExcelIstDate: "", dailyExcelIstAt: "",
     lastLiveCheck: null, lastSyncedAt: "", recentlyVisited: [], account: null, users: {}, mapLayer: "Vector",
     autoSyncEnabled: true, syncInterval: "Daily",
-    autoCheckUpdates: true, updateInterval: "Daily", githubRepo: "Ankur-gitbit/FellowLift-App", githubToken: "", lastUpdateCheck: null,
+    autoCheckUpdates: true, updateInterval: "Daily", githubRepo: "Ankur-gitbit/FellowLift-App", githubToken: "", lastUpdateCheck: null, feedbackHistory: [],
     sources: DEFAULT_SOURCES.map(s => Object.assign({}, s)),
     collapsed: { urgent: false, info: true, tracks: true, gantt: true },
     couples: {
@@ -539,6 +539,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       onToggleTheme: () => { state.light = !state.light; save(); render(); },
       onFontChange: (d) => { state.fontSize = Math.min(18, Math.max(10, state.fontSize + d)); save(); render(); },
       onExportBackup: exportBackupJson,
+      onOpenFeedback: openFeedback,
       onResetAll: () => { localStorage.removeItem(STORE_KEY); state = defaultState(); save(); render(); toast("Reset to brand-new clean state!"); },
       onClose: () => { closeModal(); render(); },
     });
@@ -554,7 +555,8 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       }
     });
   }
-  function openHelp(){ F.renderHelpModal(document.getElementById("modalRoot"), { V, onClose: closeModal }); }
+  function openHelp(){ F.renderHelpModal(document.getElementById("modalRoot"), { V, onOpenFeedback: openFeedback, onClose: closeModal }); }
+  function openFeedback(){ X.renderFeedbackModal(document.getElementById("modalRoot"), { state, save, toast, onClose: closeModal }); }
   function openSync(){
     F.renderSyncModal(document.getElementById("modalRoot"), {
       state, save, toast, downloadFile,
@@ -631,6 +633,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
         else if (id === "search") openSearch();
         else if (id === "backup") exportBackupJson();
         else if (id === "sync") openSync();
+        else if (id === "feedback") openFeedback();
         else if (id === "settings") openSettings();
         else if (id === "help") openHelp();
         else if (id === "theme") { state.light = !state.light; save(); render(); }

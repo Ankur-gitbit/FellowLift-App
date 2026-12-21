@@ -1,7 +1,7 @@
 /* FellowLift v1.29.0 (draft-29) — Lab Recommendations, Interactive Network Map & GitHub Auto-Updater */
 (function () {
-  const CURRENT_VERSION = "1.31.0";
-  const CURRENT_DRAFT = "draft-31";
+  const CURRENT_VERSION = "1.32.0";
+  const CURRENT_DRAFT = "draft-32";
   const DEFAULT_REPO = "Ankur-gitbit/FellowLift-App";
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -542,6 +542,7 @@
             <div class="row"><button class="chip" id="stFDown">A−</button><button class="chip" id="stFUp">A+</button></div>
           </div>
           <div class="row">
+            <button class="btn out" id="stFeedback" style="color:var(--em);">💬 Suggestion / Feedback (GitHub)</button>
             <button class="btn out" id="stBackup">💾 Export Timestamped Backup</button>
             <button class="btn out" id="stReset" style="color:var(--cor);">↺ Reset App Data</button>
           </div>
@@ -567,6 +568,7 @@
       root.querySelector("#stTheme").onclick = () => { onToggleTheme(); draw(); };
       root.querySelector("#stFDown").onclick = () => { onFontChange(-1); draw(); };
       root.querySelector("#stFUp").onclick = () => { onFontChange(1); draw(); };
+      root.querySelector("#stFeedback").onclick = () => { if (ctx.onOpenFeedback) ctx.onOpenFeedback(); };
       root.querySelector("#stBackup").onclick = onExportBackup;
       root.querySelector("#stReset").onclick = () => {
         if (confirm("Reset all locally tracked positions, bookmarks & settings back to brand-new clean state?")) {
@@ -607,11 +609,142 @@
     };
   }
 
+  async function submitFeedbackToGithub(state, category, title, message) {
+    const repo = (state.githubRepo || DEFAULT_REPO).trim();
+    const token = (state.githubToken || "").trim();
+    const now = new Date();
+    const utc = now.toISOString();
+    const ist = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+    }).format(now).replace(",", "") + " IST";
+    const platform = (navigator.platform || "Web") + " • " + (navigator.userAgent || "").slice(0, 60);
+    const fullTitle = `[${category}] ${(title || "App Feedback").trim()} (${ist})`;
+    const body = `### ${category}\n\n${message.trim()}\n\n---\n- **Timestamp (IST):** \`${ist}\`\n- **Timestamp (UTC):** \`${utc}\`\n- **App Version:** \`FellowLift v${CURRENT_VERSION} (${CURRENT_DRAFT})\`\n- **Platform:** \`${platform}\`\n`;
+    const prefilledUrl = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(fullTitle)}&body=${encodeURIComponent(body)}`;
+
+    let status = "Opened on GitHub";
+    let issueUrl = prefilledUrl;
+    let postedViaApi = false;
+    let note = "Opening pre-filled GitHub Issue with timestamp!";
+
+    if (token) {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+          method: "POST",
+          headers: {
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            title: fullTitle,
+            body,
+            labels: ["feedback", category.toLowerCase().replace(/\s+/g, "-")],
+          }),
+        });
+        if (res.ok) {
+          const j = await res.json();
+          postedViaApi = true;
+          status = `GitHub Issue #${j.number} ✓`;
+          issueUrl = j.html_url || prefilledUrl;
+          note = `Posted directly to ${repo} as ${status}!`;
+        } else {
+          status = `Opened on GitHub (HTTP ${res.status})`;
+        }
+      } catch (_) {
+        status = "Opened on GitHub (offline)";
+      }
+    }
+
+    const entry = {
+      id: "fb_" + Date.now(),
+      category,
+      title: (title || category).trim(),
+      message: message.trim(),
+      timestampUtc: utc,
+      timestampIst: ist,
+      appVersion: `v${CURRENT_VERSION} (${CURRENT_DRAFT})`,
+      status,
+      githubUrl: issueUrl,
+    };
+    state.feedbackHistory = [entry].concat(state.feedbackHistory || []).slice(0, 40);
+    return { entry, postedViaApi, note };
+  }
+
+  function renderFeedbackModal(root, ctx) {
+    const { state, save, toast, onClose } = ctx;
+    const cats = ["Suggestion", "Feature Request", "Bug Report", "Data Issue", "General"];
+    let category = "Suggestion", title = "", message = "", sending = false;
+    const repo = (state.githubRepo || DEFAULT_REPO).trim();
+
+    function draw() {
+      const hist = state.feedbackHistory || [];
+      const previewIst = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+      }).format(new Date()).replace(",", "") + " IST";
+      root.classList.remove("hidden");
+      root.innerHTML = `<div class="modal" style="max-width:640px;">
+        <div class="row-sb">
+          <div>
+            <h3 style="margin:0;">💬 Suggestion &amp; Feedback</h3>
+            <div style="font-size:10px;color:var(--cyan);">Routed to ${esc(repo)} with timestamps</div>
+          </div>
+          <button class="ibtn" id="fbClose">✕</button>
+        </div>
+        <div class="row hscroll" style="flex-wrap:nowrap;margin-top:8px;gap:5px;">
+          ${cats.map((c) => `<button class="chip ${category===c?"on":""}" data-fbcat="${c}">${c}</button>`).join("")}
+        </div>
+        <div class="grid" style="margin-top:8px;gap:7px;">
+          <input id="fbTitle" placeholder="Short title (e.g. Add salary breakdown chart)" value="${esc(title)}" />
+          <textarea id="fbMsg" placeholder="Describe your suggestion, feature request, or bug report…" style="height:90px;">${esc(message)}</textarea>
+          <div class="mono" style="font-size:8.5px;color:var(--tx3);">Timestamp: ${previewIst} • ${(state.githubToken||"").trim() ? "Direct GitHub API POST enabled" : "Opens pre-filled GitHub Issue"}</div>
+          <div class="row">
+            <a class="btn out" href="https://github.com/${esc(repo)}/issues" target="_blank" rel="noopener" style="text-decoration:none;flex:0.9;justify-content:center;">Issues ↗</a>
+            <button class="btn em" id="fbSend" ${sending?"disabled":""} style="flex:1.4;justify-content:center;">${sending ? "Sending…" : "Send to GitHub Repo"}</button>
+          </div>
+        </div>
+        <div style="margin-top:11px;border-top:1px solid var(--bdr);padding-top:9px;">
+          <div style="font-size:9.5px;font-weight:800;color:var(--amb);margin-bottom:6px;">SUBMITTED HISTORY (${hist.length})</div>
+          <div class="grid" style="gap:5px;max-height:170px;overflow-y:auto;">
+            ${hist.length ? hist.map((e) => `<a href="${esc(e.githubUrl)}" target="_blank" rel="noopener" class="card" style="background:var(--elev);padding:8px 10px;text-decoration:none;">
+              <div class="row-sb"><b style="font-size:10.5px;color:var(--tx);">[${esc(e.category)}] ${esc(e.title)}</b><span style="font-size:8px;color:var(--em);font-weight:800;">${esc(e.status)}</span></div>
+              <div style="font-size:9.5px;color:var(--tx2);margin-top:2px;">${esc(e.message.slice(0,120))}</div>
+              <div class="mono" style="font-size:8px;color:var(--tx3);margin-top:2px;">${esc(e.timestampIst)} • ${esc(e.appVersion)}</div>
+            </a>`).join("") : `<div style="font-size:10px;color:var(--tx3);">No feedback submitted yet.</div>`}
+          </div>
+        </div>
+      </div>`;
+      root.querySelector("#fbClose").onclick = onClose;
+      root.querySelectorAll("[data-fbcat]").forEach((el) => el.onclick = () => {
+        title = root.querySelector("#fbTitle").value;
+        message = root.querySelector("#fbMsg").value;
+        category = el.dataset.fbcat; draw();
+      });
+      root.querySelector("#fbTitle").oninput = (e) => { title = e.target.value; };
+      root.querySelector("#fbMsg").oninput = (e) => { message = e.target.value; };
+      root.querySelector("#fbSend").onclick = async () => {
+        title = root.querySelector("#fbTitle").value;
+        message = root.querySelector("#fbMsg").value;
+        if (message.trim().length < 4) return toast("Please enter your suggestion or feedback first.");
+        sending = true; draw();
+        const res = await submitFeedbackToGithub(state, category, title, message);
+        save(); sending = false; title = ""; message = "";
+        toast(res.note);
+        if (!res.postedViaApi) window.open(res.entry.githubUrl, "_blank", "noopener");
+        draw();
+      };
+    }
+    draw();
+  }
+
   window.FLV129 = {
     CURRENT_VERSION, CURRENT_DRAFT, DEFAULT_REPO,
     compareVersions, isPortableProgram, scoreLabsForProgram,
     labLinksFor, positionLinksFor, renderLabInfoBlock,
     renderLabRecommendationsModal, renderInteractiveNetworkModal,
     checkGithubUpdates, renderSettingsModal,
+    submitFeedbackToGithub, renderFeedbackModal,
   };
 })();

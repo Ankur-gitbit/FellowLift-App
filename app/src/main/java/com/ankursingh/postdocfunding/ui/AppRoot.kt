@@ -77,6 +77,7 @@ import com.ankursingh.postdocfunding.ui.components.DatasheetStorageDialog
 import com.ankursingh.postdocfunding.ui.components.DownloadsDialog
 import com.ankursingh.postdocfunding.ui.components.ExcludedCountriesDialog
 import com.ankursingh.postdocfunding.ui.components.FellowshipTrackerDialog
+import com.ankursingh.postdocfunding.ui.components.FeedbackDialog
 import com.ankursingh.postdocfunding.ui.components.FloatingMenuActions
 import com.ankursingh.postdocfunding.ui.components.FloatingMenuDrawerOverlay
 import com.ankursingh.postdocfunding.ui.components.GlobalSearchHistoryDialog
@@ -161,6 +162,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
     }
 
     var showFloatingMenu by remember { mutableStateOf(false) }
+    var showFeedbackDialog by remember { mutableStateOf(false) }
     val showCompareTray = state.compareKeys.isNotEmpty() || state.compareSelectMode
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -762,6 +764,10 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                 vm.setShowSettingsBackupDialog(false)
                 vm.setShowAssumptionsDialog(true)
             },
+            onOpenFeedback = {
+                vm.setShowSettingsBackupDialog(false)
+                showFeedbackDialog = true
+            },
             onDismiss = { vm.setShowSettingsBackupDialog(false) },
         )
     }
@@ -945,7 +951,17 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
     }
 
     if (state.showHelpGlossaryDialog) {
-        HelpGlossaryDialog(onDismiss = { vm.setShowHelpGlossaryDialog(false) })
+        HelpGlossaryDialog(
+            onOpenFeedback = { showFeedbackDialog = true },
+            onDismiss = { vm.setShowHelpGlossaryDialog(false) },
+        )
+    }
+
+    if (showFeedbackDialog) {
+        FeedbackDialog(
+            onNotify = vm::notify,
+            onDismiss = { showFeedbackDialog = false },
+        )
     }
 
     if (state.showNetworkDialog) {
@@ -1085,6 +1101,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             onLabs = { vm.openLabsExplorer("ALL") },
             onGoogleAccount = { vm.setShowGoogleSyncDialog(true) },
             onHelp = { vm.setShowHelpGlossaryDialog(true) },
+            onFeedback = { showFeedbackDialog = true },
             onSettings = { vm.setShowSettingsBackupDialog(true) },
         ),
         onDismiss = { showFloatingMenu = false },

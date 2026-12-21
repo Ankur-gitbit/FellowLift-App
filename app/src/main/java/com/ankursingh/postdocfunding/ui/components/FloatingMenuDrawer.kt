@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CurrencyExchange
+import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Map
@@ -74,6 +75,7 @@ data class FloatingMenuActions(
     val onLabs: () -> Unit,
     val onGoogleAccount: () -> Unit,
     val onHelp: () -> Unit,
+    val onFeedback: () -> Unit = {},
     val onSettings: () -> Unit,
 )
 
@@ -195,6 +197,7 @@ fun FloatingMenuDrawerOverlay(
                             actions.onGoogleAccount,
                         ),
                         MenuEntry("Help & Parameter Glossary", Icons.AutoMirrored.Filled.HelpOutline, ScientificColors.Amber, actions.onHelp),
+                        MenuEntry("Suggestion / Feedback (GitHub)", Icons.Default.Feedback, ScientificColors.Emerald, actions.onFeedback),
                         MenuEntry("Settings, Backup & Auto-Update", Icons.Default.Settings, ScientificColors.TextSecondary, actions.onSettings),
                     ),
                     onDismiss = onDismiss,

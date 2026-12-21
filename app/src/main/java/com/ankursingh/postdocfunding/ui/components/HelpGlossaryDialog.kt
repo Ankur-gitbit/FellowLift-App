@@ -24,6 +24,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -138,7 +140,10 @@ fun ParamInfoIcon(
  * Full searchable Help & Parameter Glossary dialog accessible from TopAppBar '?' icon.
  */
 @Composable
-fun HelpGlossaryDialog(onDismiss: () -> Unit) {
+fun HelpGlossaryDialog(
+    onOpenFeedback: () -> Unit = {},
+    onDismiss: () -> Unit,
+) {
     var query by remember { mutableStateOf("") }
     val filtered = remember(query) {
         val q = query.trim().lowercase()
@@ -198,6 +203,16 @@ fun HelpGlossaryDialog(onDismiss: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(2.dp))
+                Button(
+                    onClick = {
+                        onDismiss()
+                        onOpenFeedback()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = ScientificColors.Emerald, contentColor = ScientificColors.BgObsidian),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("💬 Send Suggestion / Feedback to GitHub", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
