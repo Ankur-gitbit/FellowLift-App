@@ -222,7 +222,10 @@ object SourceScanner {
         return listOf(
             ManualSearchPortal("EURAXESS (EU Jobs & MSCA)", "Open Access", "https://euraxess.ec.europa.eu/jobs/search?keywords=$q", "Official EU portal for PhD & Postdoc grants"),
             ManualSearchPortal("Nature Careers", "Open Access", "https://www.nature.com/naturecareers/jobs/search?q=$q", "Leading global life-science/biophysics postings"),
-            ManualSearchPortal("jobs.ac.uk (UK)", "Open Access", "https://www.jobs.ac.uk/search/?keywords=$q", "UK universities, Crick, Cambridge, Oxford"),
+            ManualSearchPortal("AcademicJobsOnline (Faculty / PI)", "Faculty & PI Board", "https://academicjobsonline.org/ajo/jobs?q=$dom", "Tenure-track AP, Group Leader & PI listings"),
+            ManualSearchPortal("HigherEdJobs (Faculty)", "Faculty & PI Board", "https://www.higheredjobs.com/search/advanced_action.cfm?Keyword=$dom", "Assistant Professor & university faculty calls"),
+            ManualSearchPortal("India Faculty (IIT/IISER/IISc)", "Faculty & PI Board", "https://www.google.com/search?q=faculty+recruitment+IIT+IISER+IISc+NCBS+$dom", "Assistant Professor / PI recruitment in India"),
+            ManualSearchPortal("jobs.ac.uk (UK)", "Open Access", "https://www.jobs.ac.uk/search/?keywords=$q", "UK universities, Lecturer, PI, Crick, Cambridge, Oxford"),
             ManualSearchPortal("FindAPostdoc / FindAPhD", "Open Access", if (profile.degreeTarget == DegreeFilter.PHD) "https://www.findaphd.com/phds/?Keywords=$dom" else "https://www.findapostdoc.com/search/postdoc.aspx?Keywords=$dom", "International doctoral & postdoc directory"),
             ManualSearchPortal("LinkedIn Jobs / Posts", "Social Media", "https://www.linkedin.com/search/results/content/?keywords=$q", "Open in LinkedIn app, then paste any call into Upload Source"),
             ManualSearchPortal("X / Twitter Live Search", "Social Media", "https://x.com/search?q=$q&f=live", "Find live PI hiring threads; copy URL/text to Upload Source"),

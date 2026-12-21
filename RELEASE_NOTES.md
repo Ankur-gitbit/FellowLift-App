@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.16.0 (draft-16)`)
+# FellowLift — Release Notes (`v1.17.0 (draft-17)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.16.0 (draft-16)` • `versionCode 16` • **Date:** `2026-12-21`
+**Version / Draft:** `v1.17.0 (draft-17)` • `versionCode 17` • **Date:** `2026-12-21`
 
 ---
 
@@ -22,6 +22,13 @@ Once published to your private GitHub repository (`https://github.com/Ankur-gitb
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.17.0 (draft-17)` — Dedicated `🏛️ Faculty / PI` Track, Portals & Playbook
+- Added **strictly isolated `🏛️ Faculty` track** (Assistant Professor, Tenure-Track, Group Leader, Principal Investigator) alongside `Postdoc`, `PhD`, `Masters`, and `Bachelors`.
+- Added **10 Faculty-specific career portals** (`HigherEdJobs`, `AcademicJobsOnline`, `Chronicle`, `jobs.ac.uk`, `IIT/IISER/IISc`, `Nature Faculty`, `Science Faculty`, `EURAXESS PI`, `LinkedIn PI`, `X / Twitter PI`).
+- Added **Faculty Required Documents Checklist** (Cover Letter, Full CV, 5-Yr Research Statement, Teaching Philosophy, 3–5 Ref Letters, Key Pubs PDFs, Mentoring/Leadership Statement, Job Talk & Chalk-Talk Deck) + **Faculty Startup & Tenure-Track Playbook**.
+- Non-destructively seeded **6 flagship Faculty / Group Leader calls** (`IIT Gandhinagar / IITs & IISERs`, `NCBS/TIFR`, `EMBL Group Leader`, `Max Planck MPRG`, `ETH Zurich / EPFL`, `NUS / MBI`) without overwriting any existing user rows!
+- Updated `PositionSourceImporter` to auto-classify imported Faculty / AP / Group Leader / PI listings as `Faculty`, and added Faculty portals inside `SourceScanner`.
 
 ### `v1.16.0 (draft-16)` — Official `FellowLift` Rebrand & Custom App Icon
 - Renamed app across Android launcher (`strings.xml`), TopAppBar, Lock Screen, Biometric prompt, notifications, exports, and Cross-Platform PWA to **`FellowLift`** *(internal storage keys retained so zero user data/bookmarks/592+ positions are lost on upgrade)*.

@@ -43,6 +43,7 @@ object FellowshipPlaybookProvider {
             n.contains("hfsp") -> hfspPlaybook(p)
             n.contains("humboldt") || n.contains("avh") -> humboldtPlaybook(p)
             n.contains("jsps") -> jspsPlaybook(p)
+            n.contains("faculty") || n.contains("group leader") || n.contains("erc starting") || n.contains("tenure") -> facultyPlaybook(p)
             n.contains("india alliance") || n.contains("ramalingaswami") || n.contains("n-pdf") || c == "IND" -> indiaReturnPlaybook(p)
             n.contains("jane coffin") || n.contains("jcc") || n.contains("lsrf") || n.contains("damon runyon") || n.contains("janelia") -> usPrivateFellowshipPlaybook(p)
             n.contains("wellcome") || n.contains("newton") || n.contains("royal society") || c == "GBR" -> ukPlaybook(p)
@@ -162,6 +163,28 @@ object FellowshipPlaybookProvider {
             RequiredDocument("d_acc", "Letter of Acceptance", "Signed by Japanese host researcher"),
             RequiredDocument("d_rec", "Letter of Recommendation", "From PhD supervisor / senior referee"),
             RequiredDocument("d_phd", "PhD Certificate / Defense Proof", "Official university certificate"),
+        ),
+    )
+
+    private fun facultyPlaybook(p: FundingProgram): FellowshipPlaybook = FellowshipPlaybook(
+        schemeLabel = "Faculty / Independent Group Leader Track",
+        keyRuleNote = "Negotiate startup budget, core facility access, PhD/postdoc lines, teaching ramp-up, and dual-career/relocation terms BEFORE signing!",
+        steps = listOf(
+            LadderStep("fac_1", 1, "Shortlist Dept. & Strategic Fit", "Verify core imaging/bio-nano facilities & collaborators", ApplicationStage.NOT_STARTED),
+            LadderStep("fac_2", 2, "Draft Research Vision & Teaching Docs", "5-year independent aims, grant roadmap & proposed courses", ApplicationStage.DRAFTING),
+            LadderStep("fac_3", 3, "Line Up 3–5 Senior Referees", "Alert PhD/postdoc mentors & external field leaders early", ApplicationStage.CONTACTING_HOST),
+            LadderStep("fac_4", 4, "Submit Complete Faculty Dossier", "Upload CV, research/teaching statements, cover letter & PDFs", ApplicationStage.SUBMITTED),
+            LadderStep("fac_5", 5, "Chalk-Talk, Seminar & Campus Visit", "Present 45-min job talk + chalk-talk + 1:1 faculty meetings", ApplicationStage.INTERVIEW),
+            LadderStep("fac_6", 6, "Offer, Startup Package & Acceptance", "Negotiate lab space, startup grant, teaching load & start date", ApplicationStage.AWARDED),
+        ),
+        documents = listOf(
+            RequiredDocument("d_cl", "Cover Letter (Leadership & Fit)", "1–2 pages highlighting department synergy"),
+            RequiredDocument("d_cv", "Full Academic CV", "Pubs, grants, mentoring, teaching & invited talks"),
+            RequiredDocument("d_rs", "Research Statement (5-Yr Vision)", "3–5 pages: aims, equipment & funding plan"),
+            RequiredDocument("d_ts", "Teaching Philosophy & Courses", "1–2 pages: UG/PG courses proposed"),
+            RequiredDocument("d_refs", "3–5 Reference Letters", "Mentors + independent senior leaders"),
+            RequiredDocument("d_pubs", "3–5 Key Publication PDFs", "With brief impact annotations"),
+            RequiredDocument("d_div", "Mentoring / Leadership Statement", "Inclusive lab & supervision approach", false),
         ),
     )
 

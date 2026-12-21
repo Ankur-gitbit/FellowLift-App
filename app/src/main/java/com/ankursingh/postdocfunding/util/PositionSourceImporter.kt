@@ -613,6 +613,10 @@ object PositionSourceImporter {
     private fun detectLevel(text: String): String {
         val low = text.lowercase()
         return when {
+            low.contains("assistant professor") || low.contains("associate professor") ||
+                low.contains("tenure") || low.contains("group leader") ||
+                low.contains("principal investigator") || low.contains("faculty position") ||
+                low.contains("lecturer") || low.contains("reader") -> "Faculty"
             low.contains("postdoc") || low.contains("research fellow") || low.contains("research associate") -> "Postdoc"
             low.contains("phd") || low.contains("doctoral") -> "PhD"
             low.contains("master") || low.contains("msc") -> "Masters"
@@ -622,6 +626,7 @@ object PositionSourceImporter {
     }
 
     private fun normalizeLevel(raw: String): String = when {
+        raw.contains("fac", true) || raw.contains("prof", true) || raw.contains("pi", true) || raw.contains("group leader", true) || raw.contains("tenure", true) -> "Faculty"
         raw.contains("phd", true) || raw.contains("doc", true) -> "PhD"
         raw.contains("msc", true) || raw.contains("master", true) -> "Masters"
         raw.contains("bsc", true) || raw.contains("bach", true) || raw.contains("under", true) -> "Bachelors"

@@ -247,12 +247,26 @@ class UserPrefsStore(private val context: Context) {
     fun loadTrackedPositions(profileId: String): List<TrackedPosition> {
         val raw = prefs.getString(pKey(profileId, "tracked_positions_a_r"), null)
         if (raw.isNullOrBlank()) {
-            return if (profileId == DEFAULT_PROFILE_ID) defaultSeedPositions() else emptyList()
+            return if (profileId == DEFAULT_PROFILE_ID) {
+                prefs.edit().putBoolean(pKey(profileId, "faculty_seeded_v117"), true).apply()
+                defaultSeedPositions() + defaultFacultySeedPositions()
+            } else emptyList()
         }
-        return runCatching {
+        val parsed = runCatching {
             val arr = JSONArray(raw)
             (0 until arr.length()).map { i -> parseTrackedPosition(arr.getJSONObject(i)) }
         }.getOrDefault(emptyList())
+
+        // Non-destructive one-time migration so existing users (incl. 592+ imported rows!) keep ALL data
+        // AND gain the 6 flagship Faculty / Group Leader calls immediately!
+        val facultySeeded = prefs.getBoolean(pKey(profileId, "faculty_seeded_v117"), false)
+        if (profileId == DEFAULT_PROFILE_ID && !facultySeeded && parsed.none { it.level.equals("Faculty", ignoreCase = true) }) {
+            val merged = parsed + defaultFacultySeedPositions()
+            prefs.edit().putBoolean(pKey(profileId, "faculty_seeded_v117"), true).apply()
+            saveTrackedPositions(profileId, merged)
+            return merged
+        }
+        return parsed
     }
 
     fun saveTrackedPositions(profileId: String, list: List<TrackedPosition>) {
@@ -324,6 +338,141 @@ class UserPrefsStore(private val context: Context) {
         readyDocs = o.optJSONArray("readyDocs")?.toStrings()?.toSet().orEmpty(),
         extraDocsNote = o.optString("extraDocsNote", ""),
         submittedUrl = o.optString("submittedUrl", ""),
+    )
+
+    private fun defaultFacultySeedPositions(): List<TrackedPosition> = listOf(
+        TrackedPosition(
+            id = "tp_fac_iitgn",
+            level = "Faculty",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Assistant Professor — Biological Engineering & Biomaterials",
+            institution = "IIT Gandhinagar / IITs & IISERs (Rolling)",
+            piOrLab = "Independent Faculty / PI Line",
+            location = "Gandhinagar, India",
+            country = "India",
+            researchDomain = "DNA Nanotechnology, Biomaterials, Mechanobiology, 3D Tissue Culture",
+            sourcePlatform = "IIT/IISER/IISc",
+            currency = "INR", currencySymbol = "₹",
+            statedGrossSalary = "₹16.5L/yr (7th CPC Level 12 + Startup ₹30–50L)",
+            grossAnnualLocal = 1650000.0, taxDeductionPct = 16.0,
+            monthlyNetLocal = 115500.0, monthlyGrossInr = 137500.0, monthlyNetInr = 115500.0,
+            matchingSkills = "Independent research vision, DNA hydrogels, mechanobiology, BioAFM, teaching & mentoring",
+            applicationDeadline = "Rolling",
+            applicationLink = "https://iitgn.ac.in/careers/faculty",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/India/IIT_Gandhinagar/Faculty_Line",
+        ),
+        TrackedPosition(
+            id = "tp_fac_ncbs",
+            level = "Faculty",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Reader / Junior Principal Investigator — Cell & Biophysics",
+            institution = "NCBS / inStem / TIFR Bengaluru",
+            piOrLab = "Independent Research Group Leader",
+            location = "Bengaluru, India",
+            country = "India",
+            researchDomain = "Cellular Biophysics, Mechanotransduction, Super-Resolution Microscopy",
+            sourcePlatform = "Nature Faculty",
+            currency = "INR", currencySymbol = "₹",
+            statedGrossSalary = "₹19.2L/yr (Core grant + startup + housing)",
+            grossAnnualLocal = 1920000.0, taxDeductionPct = 18.0,
+            monthlyNetLocal = 131200.0, monthlyGrossInr = 160000.0, monthlyNetInr = 131200.0,
+            matchingSkills = "Cell-matrix mechanics, confocal/STED/Cryo-EM, quantitative biophysics, high-impact papers",
+            applicationDeadline = "Rolling",
+            applicationLink = "https://www.ncbs.res.in/jobportal/faculty",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/India/NCBS_TIFR/Junior_PI",
+        ),
+        TrackedPosition(
+            id = "tp_fac_embl",
+            level = "Faculty",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "EMBL Group Leader — Mechanobiology & Quantitative Imaging",
+            institution = "EMBL Heidelberg / Barcelona",
+            piOrLab = "Independent Group Leader (5+4 yr)",
+            location = "Heidelberg, Germany",
+            country = "Germany",
+            researchDomain = "Mechanobiology, Tissue Engineering, Super-Resolution & Cryo-EM",
+            sourcePlatform = "Nature Faculty",
+            currency = "EUR", currencySymbol = "€",
+            statedGrossSalary = "€92,000/yr (Tax-exempt eq. + core lab budget)",
+            grossAnnualLocal = 92000.0, taxDeductionPct = 15.0,
+            monthlyNetLocal = 6517.0, monthlyGrossInr = 762833.0, monthlyNetInr = 648408.0,
+            matchingSkills = "Independent program, ERC Starting Grant readiness, microscopy, cell/tissue biophysics",
+            applicationDeadline = "2027-04-30",
+            applicationLink = "https://www.embl.org/jobs/",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/Germany/EMBL/Group_Leader",
+        ),
+        TrackedPosition(
+            id = "tp_fac_mpg",
+            level = "Faculty",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Max Planck Research Group Leader (W2 Equivalent)",
+            institution = "Max Planck Society (MPG)",
+            piOrLab = "Independent MPRG Leader (6 yr)",
+            location = "Munich, Germany",
+            country = "Germany",
+            researchDomain = "DNA Nanotechnology, Soft Matter Biophysics, Biomaterials",
+            sourcePlatform = "Science Faculty",
+            currency = "EUR", currencySymbol = "€",
+            statedGrossSalary = "€88,000/yr (W2 + €2M+ 6-yr startup package)",
+            grossAnnualLocal = 88000.0, taxDeductionPct = 35.0,
+            monthlyNetLocal = 4767.0, monthlyGrossInr = 729667.0, monthlyNetInr = 474283.0,
+            matchingSkills = "Independent lab leadership, DNA origami/hydrogels, BioAFM, ERC-level track record",
+            applicationDeadline = "2027-05-15",
+            applicationLink = "https://www.mpg.de/mprg",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/Germany/Max_Planck_Society/MPRG_Leader",
+        ),
+        TrackedPosition(
+            id = "tp_fac_ethz",
+            level = "Faculty",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Assistant Professor (Tenure-Track) — Biomaterials & Biophysics",
+            institution = "ETH Zurich / EPFL",
+            piOrLab = "Tenure-Track Faculty Line",
+            location = "Zurich, Switzerland",
+            country = "Switzerland",
+            researchDomain = "3D Biomaterials, Hydrogels, Organoids, Mechanobiology",
+            sourcePlatform = "AcademicJobsOnline",
+            currency = "CHF", currencySymbol = "CHF ",
+            statedGrossSalary = "CHF 175,000/yr (+ major startup & PhD lines)",
+            grossAnnualLocal = 175000.0, taxDeductionPct = 22.0,
+            monthlyNetLocal = 11375.0, monthlyGrossInr = 1547292.0, monthlyNetInr = 1206888.0,
+            matchingSkills = "Teaching portfolio, world-leading biomaterials/biophysics program, ERC/SNSF grant vision",
+            applicationDeadline = "2027-03-31",
+            applicationLink = "https://facultyaffairs.ethz.ch/en/",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/Switzerland/ETH_Zurich/Tenure_Track_AP",
+        ),
+        TrackedPosition(
+            id = "tp_fac_nus",
+            level = "Faculty",
+            dateDiscovered = "2026-12-21",
+            positionTitle = "Assistant Professor (Tenure-Track) — Mechanobiology & Nano-Bio",
+            institution = "NUS / Mechanobiology Institute (MBI)",
+            piOrLab = "Tenure-Track Faculty / PI",
+            location = "Singapore",
+            country = "Singapore",
+            researchDomain = "Mechanobiology, Cellular Biophysics, DNA Nanotech, Organoids",
+            sourcePlatform = "HigherEdJobs",
+            currency = "SGD", currencySymbol = "S$",
+            statedGrossSalary = "S$165,000/yr (Low ~10% tax + strong startup)",
+            grossAnnualLocal = 165000.0, taxDeductionPct = 10.5,
+            monthlyNetLocal = 12306.0, monthlyGrossInr = 974875.0, monthlyNetInr = 872513.0,
+            matchingSkills = "Independent research vision, teaching statement, high-impact pubs, NRF Fellowship readiness",
+            applicationDeadline = "Rolling",
+            applicationLink = "https://careers.nus.edu.sg/job-search/",
+            applicationStatus = "Discovered",
+            coverLetterUrlOrPath = "Pending — tap Gen Cover Letter",
+            driveFolderUrlOrPath = "Prospective_postdoc/Singapore/NUS_MBI/Faculty_AP",
+        ),
     )
 
     private fun defaultSeedPositions(): List<TrackedPosition> = listOf(

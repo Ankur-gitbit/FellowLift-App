@@ -243,13 +243,15 @@ fun PositionsTrackerScreen(
                 Text("SELECT SINGLE TRACK (NO MIXING)", color = ScientificColors.Violet, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
                 Text("Auto: ${OpportunityLevel.defaultForProfile(profile).label}", color = ScientificColors.Emerald, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 OpportunityLevel.entries.forEach { lv ->
                     val sel = activeLevel == lv
                     val cnt = levelCounts[lv] ?: 0
                     Box(
                         modifier = Modifier
-                            .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
                             .background(if (sel) ScientificColors.VioletDim else ScientificColors.BgElevated)
                             .border(1.dp, if (sel) ScientificColors.Violet else ScientificColors.Border, RoundedCornerShape(8.dp))
@@ -258,11 +260,11 @@ fun PositionsTrackerScreen(
                                 statusFilter = "All"
                                 bookmarkedOnly = false
                             }
-                            .padding(vertical = 7.dp, horizontal = 3.dp),
+                            .padding(vertical = 7.dp, horizontal = 10.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("${lv.icon} ${lv.label}", color = if (sel) ScientificColors.Violet else ScientificColors.TextSecondary, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text("${lv.icon} ${lv.label}", color = if (sel) ScientificColors.Violet else ScientificColors.TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             Text("$cnt item${if (cnt == 1) "" else "s"}", color = if (sel) ScientificColors.TextPrimary else ScientificColors.TextMuted, fontSize = 8.sp, fontFamily = FontFamily.Monospace)
                         }
                     }
@@ -363,8 +365,9 @@ fun PositionsTrackerScreen(
             }
         }
 
-        // 8 Career Portals Deep-Link Scan Row (strictly tailored to activeLevel + user interests!)
-        Text("SCAN 8 PORTALS FOR ${activeLevel.label.uppercase()} + YOUR INTERESTS", color = ScientificColors.TextSecondary, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+        // Career / Faculty Portals Deep-Link Scan Row (strictly tailored to activeLevel + user interests!)
+        val activePortals = remember(activeLevel) { OpportunityLevel.portalsForLevel(activeLevel) }
+        Text("SCAN ${activePortals.size} PORTALS FOR ${activeLevel.label.uppercase()} + YOUR INTERESTS", color = ScientificColors.TextSecondary, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -373,7 +376,7 @@ fun PositionsTrackerScreen(
                 "${profile.interests.take(2).joinToString(" ").ifBlank { "biology biophysics" }} ${activeLevel.queryHint}",
                 "UTF-8",
             )
-            TrackedPosition.CAREER_PORTALS.forEach { (portal, base) ->
+            activePortals.forEach { (portal, base) ->
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(7.dp))
