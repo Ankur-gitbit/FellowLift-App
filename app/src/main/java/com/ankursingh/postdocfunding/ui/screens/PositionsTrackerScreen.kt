@@ -76,6 +76,8 @@ fun PositionsTrackerScreen(
     profile: UserProfile,
     positions: List<TrackedPosition>,
     fxToInr: Map<String, Double>,
+    compareKeys: Set<String> = emptySet(),
+    onToggleCompare: ((TrackedPosition) -> Unit)? = null,
     onGenerateCoverLetter: (TrackedPosition) -> Unit,
     onAddPosition: (
         level: String,
@@ -499,6 +501,8 @@ fun PositionsTrackerScreen(
                 pos = pos,
                 profile = profile,
                 context = context,
+                inCompare = "pos_${pos.id}" in compareKeys,
+                onToggleCompare = onToggleCompare?.let { cb -> { cb(pos) } },
                 onGenerateCoverLetter = { onGenerateCoverLetter(pos) },
                 onUpdateStatus = { st -> onUpdateStatus(pos.id, st) },
                 onToggleBookmark = { onToggleBookmark(pos.id) },
@@ -531,6 +535,8 @@ private fun PositionCard(
     pos: TrackedPosition,
     profile: UserProfile,
     context: Context,
+    inCompare: Boolean = false,
+    onToggleCompare: (() -> Unit)? = null,
     onGenerateCoverLetter: () -> Unit,
     onUpdateStatus: (String) -> Unit,
     onToggleBookmark: () -> Unit,
@@ -784,6 +790,13 @@ private fun PositionCard(
                 }
             }
             ActionChip("↗ Share Card", ScientificColors.Violet, ScientificColors.VioletDim) { sharePositionBrief() }
+            if (onToggleCompare != null) {
+                ActionChip(
+                    if (inCompare) "✓ Compare" else "⚖️ + Compare",
+                    if (inCompare) ScientificColors.Cyan else ScientificColors.Amber,
+                    if (inCompare) ScientificColors.CyanDim else ScientificColors.AmberDim,
+                ) { onToggleCompare() }
+            }
         }
     }
 }

@@ -78,6 +78,8 @@ fun ProgramDetailSheet(
     secondaryCurrency: String = "INR",
     effectiveFxToInr: Map<String, Double> = emptyMap(),
     onToggleBookmark: () -> Unit,
+    isInCompare: Boolean = false,
+    onToggleCompare: (() -> Unit)? = null,
     onUpdateStage: (ApplicationStage) -> Unit,
     onToggleStep: (stepId: String) -> Unit,
     onToggleDoc: (docId: String) -> Unit,
@@ -471,6 +473,21 @@ fun ProgramDetailSheet(
                     Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(5.dp))
                     Text("Add Deadline", fontSize = 11.5.sp)
+                }
+
+                if (onToggleCompare != null) {
+                    OutlinedButton(
+                        onClick = onToggleCompare,
+                        modifier = Modifier.weight(0.95f),
+                    ) {
+                        Text(
+                            if (isInCompare) "✓ Compare" else "+ Compare",
+                            color = if (isInCompare) ScientificColors.Emerald else ScientificColors.Violet,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
+                    }
                 }
 
                 Button(

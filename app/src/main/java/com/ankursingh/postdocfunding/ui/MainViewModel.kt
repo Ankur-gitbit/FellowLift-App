@@ -10,6 +10,7 @@ import com.ankursingh.postdocfunding.data.ApplicationStage
 import com.ankursingh.postdocfunding.data.AutoSyncConfig
 import com.ankursingh.postdocfunding.data.BiometricCapability
 import com.ankursingh.postdocfunding.data.BiometricStatus
+import com.ankursingh.postdocfunding.data.CompareItem
 import com.ankursingh.postdocfunding.data.ComputedProgramFinancials
 import com.ankursingh.postdocfunding.data.ConnectedHandles
 import com.ankursingh.postdocfunding.data.Country
@@ -121,6 +122,9 @@ data class MainUiState(
     val syncRunLog: List<SyncRunLogEntry> = emptyList(),
     val showAutoSyncDialog: Boolean = false,
     val isAutoSyncing: Boolean = false,
+    // Side-by-side Compare Matrix state (2..10 items, mixing Fellowships & Positions!)
+    val compareKeys: Set<String> = emptySet(),
+    val showCompareDialog: Boolean = false,
     // Biometric & Multi-User Security state
     val securitySettings: SecuritySettings = SecuritySettings(),
     val authConfigs: Map<String, ProfileAuthConfig> = emptyMap(),
@@ -1592,6 +1596,58 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setShowMyTrackerDialog(show: Boolean) {
         _uiState.update { it.copy(showMyTrackerDialog = show) }
+    }
+
+    // ---------- Side-by-Side Compare Matrix (2–10 Items) ----------
+
+    fun setShowCompareDialog(show: Boolean) {
+        _uiState.update { it.copy(showCompareDialog = show) }
+    }
+
+    fun toggleCompareKey(key: String, label: String = "item") {
+        val cur = _uiState.value.compareKeys
+        if (key in cur) {
+            _uiState.update { it.copy(compareKeys = cur - key, statusToast = "Removed from Compare (${cur.size - 1}/${CompareItem.MAX_COMPARE})") }
+        } else {
+            if (cur.size >= CompareItem.MAX_COMPARE) {
+                _uiState.update { it.copy(statusToast = "Compare limit reached (max ${CompareItem.MAX_COMPARE} items). Remove one first.") }
+                return
+            }
+            _uiState.update { it.copy(compareKeys = cur + key, statusToast = "Added \"$label\" to Compare (${cur.size + 1}/${CompareItem.MAX_COMPARE})") }
+        }
+    }
+
+    fun toggleCompareProgram(p: FundingProgram) = toggleCompareKey("prog_${p.id}", p.name.take(26))
+
+    fun toggleComparePosition(pos: TrackedPosition) = toggleCompareKey("pos_${pos.id}", pos.positionTitle.take(26))
+
+    fun clearCompare() {
+        _uiState.update { it.copy(compareKeys = emptySet(), statusToast = "Cleared comparison list") }
+    }
+
+    fun buildAllCompareCandidates(): List<CompareItem> {
+        val state = _uiState.value
+        val fxMap = effectiveFxMap()
+        val progItems = state.dataset?.programs.orEmpty().map { p ->
+            val fin = computeFinancials(p)
+            val tr = trackerFor(p.id)
+            val pb = FellowshipPlaybookProvider.forProgram(p)
+            val dDone = pb.documents.count { it.id in tr.readyDocuments }
+            CompareItem.fromProgram(p, fin, tr, "$dDone/${pb.documents.size}")
+        }
+        val posItems = state.trackedPositions.map { pos ->
+            val reqDocs = OpportunityLevel.requiredDocsForLevel(pos.level)
+            val dDone = reqDocs.count { it.id in pos.readyDocs }
+            val fx = fxMap[pos.currency] ?: 95.0
+            CompareItem.fromPosition(pos, pos.matchScoreFor(state.activeProfile), "$dDone/${reqDocs.size}", fx)
+        }
+        return progItems + posItems
+    }
+
+    fun buildSelectedCompareItems(): List<CompareItem> {
+        val keys = _uiState.value.compareKeys
+        if (keys.isEmpty()) return emptyList()
+        return buildAllCompareCandidates().filter { it.key in keys }
     }
 
     // ---------- Daily & User-Specified Real-Time Auto-Sync ----------

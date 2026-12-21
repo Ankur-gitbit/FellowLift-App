@@ -123,6 +123,8 @@ fun OverviewCanvasScreen(
     onOpenDownloads: () -> Unit,
     onOpenMyTracker: () -> Unit,
     activeTrackedCount: Int,
+    onOpenCompare: () -> Unit,
+    compareCount: Int,
     onOpenUploadSource: () -> Unit,
     onToggleBookmark: (String) -> Unit,
     onSelectCountry: (String) -> Unit,
@@ -379,6 +381,12 @@ fun OverviewCanvasScreen(
                     ScientificColors.Emerald,
                     ScientificColors.EmeraldDim,
                     onClick = onOpenMyTracker,
+                )
+                QuickToolPill(
+                    if (compareCount > 0) "⚖️ Compare ($compareCount)" else "⚖️ Compare",
+                    ScientificColors.Violet,
+                    ScientificColors.VioletDim,
+                    onClick = onOpenCompare,
                 )
                 QuickToolPill(strings.addBtn, ScientificColors.Amber, ScientificColors.AmberDim, onClick = onOpenUploadSource)
             }

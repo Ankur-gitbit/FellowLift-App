@@ -73,6 +73,8 @@ fun CountrySheetScreen(
     cardViewMode: Boolean,
     computeFinancials: (FundingProgram) -> ComputedProgramFinancials,
     trackerFor: (String) -> ProgramTrackerRecord,
+    compareKeys: Set<String> = emptySet(),
+    onToggleCompare: ((FundingProgram) -> Unit)? = null,
     onToggleCardView: () -> Unit,
     onUpdateFilter: ((TableFilterState) -> TableFilterState) -> Unit,
     onResetFilter: () -> Unit,
@@ -299,6 +301,8 @@ fun CountrySheetScreen(
                         program = p,
                         fin = f,
                         tracker = tr,
+                        inCompare = "prog_${p.id}" in compareKeys,
+                        onToggleCompare = onToggleCompare?.let { cb -> { cb(p) } },
                         onBookmark = { onToggleBookmark(p.id) },
                         onClick = { onSelectProgram(p) },
                     )
@@ -537,6 +541,8 @@ private fun ProgramCard(
     program: FundingProgram,
     fin: ComputedProgramFinancials,
     tracker: ProgramTrackerRecord,
+    inCompare: Boolean = false,
+    onToggleCompare: (() -> Unit)? = null,
     onBookmark: () -> Unit,
     onClick: () -> Unit,
 ) {
@@ -585,6 +591,22 @@ private fun ProgramCard(
                 val sDone = pb.steps.count { it.id in tracker.completedSteps }
                 val dDone = pb.documents.count { it.id in tracker.readyDocuments }
                 CardBadge("🪜 $sDone/${pb.steps.size} • Docs $dDone/${pb.documents.size}", ScientificColors.Emerald, ScientificColors.EmeraldDim)
+            }
+            if (onToggleCompare != null) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(if (inCompare) ScientificColors.CyanDim else ScientificColors.VioletDim)
+                        .clickable { onToggleCompare() }
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                ) {
+                    Text(
+                        if (inCompare) "✓ Compare" else "+ Compare",
+                        color = if (inCompare) ScientificColors.Cyan else ScientificColors.Violet,
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
     }

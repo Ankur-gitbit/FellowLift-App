@@ -1,6 +1,6 @@
 # FellowLift — Academic Fellowship & Grant Tracking (Android + Cross-Platform PWA)
 
-**Current Version / Draft:** `v1.18.0 (draft-18)` • `versionCode 18` • Updated `2026-12-21`  
+**Current Version / Draft:** `v1.19.0 (draft-19)` • `versionCode 19` • Updated `2026-12-21`  
 **Private GitHub Repository:** [`github.com/Ankur-gitbit/FellowLift-App`](https://github.com/Ankur-gitbit/FellowLift-App) • [Releases & Downloads](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) • [Full Release Notes](./RELEASE_NOTES.md)
 
 A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android application** (plus an offline `web-preview/index.html` sharing the exact same verified dataset) tailored specifically to **Ankur Singh's** research profile:
@@ -45,6 +45,9 @@ A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android applicati
    - **Android (Native):** `FellowLift-v1.16.0-Android.apk` (API 26+, phones/tablets/foldables).
    - **Windows / macOS / Linux / iPhone & iPad (Installable Offline PWA):** `FellowLift-v1.16.0-PWA-Win-Mac-Linux-iOS.zip` (`web-preview/manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, and `START_APP.md`).
    - **GitHub Actions CI/CD:** `.github/workflows/build-and-release.yml` automatically builds & attaches downloadable artifacts and Release assets on every tag (`v*`).
+8. **⚖️ Side-by-Side Compare Matrix (2–10 Items — Fellowships + Open Jobs)**
+   - Compare **2 to 10** opportunities simultaneously — freely mixing **Fellowships**, **Postdoc**, **PhD**, **Faculty**, **Industry/Pharma**, and **Startup** offers!
+   - Features a **sticky bottom Compare Tray**, frozen metric column, **auto-highlighted winners** (`Best Net/mo`, `Lowest Tax`, `Top Match`, `PPP`, `Savings`), **Extend In-Depth View (+9 rows)** toggle, inline **`+ Add / Edit`** search picker, and **1-tap CSV Export**.
 
 > **Note on Google Sheets & Login-Walled Platforms:** A standalone Android APK cannot run unattended `sheets_agent:call` writes or scrape login-walled LinkedIn/X/Instagram feeds without server-side OAuth/API credentials. FundIQ transparently marks what syncs live (ORCID, OpenAlex, Crossref, Bluesky, Reddit JSON, live FX `open.er-api.com`) and provides clean Copy TSV, Export CSV, and pre-filled deep-link fallbacks.
 

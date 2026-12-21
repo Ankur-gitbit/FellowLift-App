@@ -57,6 +57,7 @@ import com.ankursingh.postdocfunding.data.AppHub
 import com.ankursingh.postdocfunding.data.AppVersion
 import com.ankursingh.postdocfunding.ui.components.AssumptionsDialog
 import com.ankursingh.postdocfunding.ui.components.AutoSyncDialog
+import com.ankursingh.postdocfunding.ui.components.CompareMatrixDialog
 import com.ankursingh.postdocfunding.ui.components.CurrencyToolsDialog
 import com.ankursingh.postdocfunding.ui.components.CustomLanguageDialog
 import com.ankursingh.postdocfunding.ui.components.DownloadsDialog
@@ -139,6 +140,50 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
     Scaffold(
         containerColor = ScientificColors.BgObsidian,
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            if (state.compareKeys.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ScientificColors.BgElevated)
+                        .border(0.75.dp, ScientificColors.Cyan.copy(alpha = 0.6f))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (state.compareKeys.size < 2) "⚖️ 1/10 selected — add 1 more" else "⚖️ ${state.compareKeys.size}/10 ready to compare",
+                        color = if (state.compareKeys.size >= 2) ScientificColors.Cyan else ScientificColors.Amber,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Clear",
+                            color = ScientificColors.Coral,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable { vm.clearCompare() }.padding(horizontal = 4.dp),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(7.dp))
+                                .background(if (state.compareKeys.size >= 2) ScientificColors.Cyan else ScientificColors.BgCard)
+                                .clickable { vm.setShowCompareDialog(true) }
+                                .padding(horizontal = 11.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                if (state.compareKeys.size >= 2) "Compare Now" else "Add Items",
+                                color = if (state.compareKeys.size >= 2) ScientificColors.BgObsidian else ScientificColors.TextPrimary,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -383,6 +428,8 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     profile = state.activeProfile,
                     positions = state.trackedPositions,
                     fxToInr = vm.effectiveFxMap(),
+                    compareKeys = state.compareKeys,
+                    onToggleCompare = vm::toggleComparePosition,
                     onGenerateCoverLetter = vm::generateCoverLetterForPosition,
                     onAddPosition = vm::addTrackedPosition,
                     onUpdateStatus = vm::updateTrackedPositionStatus,
@@ -482,6 +529,8 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     onOpenDownloads = { vm.setShowDownloadsDialog(true) },
                     onOpenMyTracker = { vm.setShowMyTrackerDialog(true) },
                     activeTrackedCount = state.trackers.values.count { it.hasProgress() },
+                    onOpenCompare = { vm.setShowCompareDialog(true) },
+                    compareCount = state.compareKeys.size,
                     onOpenUploadSource = { vm.setShowUploadSourceDialog(true) },
                     onToggleBookmark = vm::toggleBookmark,
                     onSelectCountry = vm::selectOverviewCountry,
@@ -508,6 +557,8 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     cardViewMode = state.cardViewMode,
                     computeFinancials = vm::computeFinancials,
                     trackerFor = vm::trackerFor,
+                    compareKeys = state.compareKeys,
+                    onToggleCompare = vm::toggleCompareProgram,
                     onToggleCardView = vm::toggleCardViewMode,
                     onUpdateFilter = { transform -> vm.updateCountryFilter(c.code, transform) },
                     onResetFilter = { vm.resetCountryFilter(c.code) },
@@ -529,6 +580,8 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             secondaryCurrency = state.displaySettings.secondaryCurrency,
             effectiveFxToInr = vm.effectiveFxMap(),
             onToggleBookmark = { vm.toggleBookmark(p.id) },
+            isInCompare = "prog_${p.id}" in state.compareKeys,
+            onToggleCompare = { vm.toggleCompareProgram(p) },
             onUpdateStage = { st -> vm.updateStage(p.id, st) },
             onToggleStep = { stepId -> vm.toggleFellowshipStep(p, stepId) },
             onToggleDoc = { docId -> vm.toggleFellowshipDoc(p.id, docId) },
@@ -723,6 +776,16 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             onPickFile = vm::parseFellowshipFileIntoDraft,
             onSave = vm::saveCustomProgram,
             onDismiss = { vm.setShowUploadSourceDialog(false) },
+        )
+    }
+
+    if (state.showCompareDialog) {
+        CompareMatrixDialog(
+            items = vm.buildSelectedCompareItems(),
+            allCandidates = vm.buildAllCompareCandidates(),
+            onToggleItem = { itItem -> vm.toggleCompareKey(itItem.key, itItem.title.take(26)) },
+            onClearAll = vm::clearCompare,
+            onDismiss = { vm.setShowCompareDialog(false) },
         )
     }
 

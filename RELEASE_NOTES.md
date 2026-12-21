@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.18.0 (draft-18)`)
+# FellowLift — Release Notes (`v1.19.0 (draft-19)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.18.0 (draft-18)` • `versionCode 18` • **Date:** `2026-12-21`
+**Version / Draft:** `v1.19.0 (draft-19)` • `versionCode 19` • **Date:** `2026-12-21`
 
 ---
 
@@ -22,6 +22,11 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.19.0 (draft-19)` — Side-by-Side Compare Matrix (2–10 Fellowships & Job Offers)
+- Added unified **`CompareItem`** model and full-screen **`CompareMatrixDialog`** supporting **2 to 10** items side-by-side — mixing Fellowships, Postdoc, PhD, Faculty, Industry/Pharma, and Startup offers freely!
+- **Extend In-Depth Toggle:** Compact core view (`Type/Sector`, `Location`, `Net INR`, `Net Local`, `Gross INR`, `Tax %`, `Match %`, `Deadline`, `Status`) expands cleanly by **+9 detailed rows** (`PPP India/mo`, `Savings/mo`, `Grant/Bonus`, `Duration/Source`, `Eligibility/Visa`, `Portable/Loc`, `Docs Ready`, `Skills/Domains`, `Open Portal ↗`).
+- **Auto-Winner Highlights**, **Sticky Bottom Compare Tray**, `+ Compare` buttons on Canvas/Country/Detail/Positions cards, inline search picker (`+ Add / Edit`), and **1-tap CSV Export**.
 
 ### `v1.18.0 (draft-18)` — Canvas Track Toggles, Industry/Pharma/Startups, Live Check & Outdated/Applied
 - **Canvas Opportunities Panel (`CanvasOpportunitiesCard`):** Toggle any combination of **`Postdoc`**, **`PhD`**, **`Masters`**, **`Bachelors`**, **`Faculty`**, **`Industry`**, and **`Startups`** ON/OFF right on the Canvas (persisted per user), with simple Sector (`Academia / Pharma / Biotech / Startup`) & Sort (`Best Match / Net INR / Deadline`) controls.
