@@ -18,11 +18,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CurrencyExchange
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.TableChart
@@ -67,7 +71,9 @@ import com.ankursingh.postdocfunding.ui.components.DatasheetStorageDialog
 import com.ankursingh.postdocfunding.ui.components.DownloadsDialog
 import com.ankursingh.postdocfunding.ui.components.ExcludedCountriesDialog
 import com.ankursingh.postdocfunding.ui.components.FellowshipTrackerDialog
+import com.ankursingh.postdocfunding.ui.components.GlobalSearchHistoryDialog
 import com.ankursingh.postdocfunding.ui.components.GoogleSyncDialog
+import com.ankursingh.postdocfunding.ui.components.HelpGlossaryDialog
 import com.ankursingh.postdocfunding.ui.components.ImportPositionsDialog
 import com.ankursingh.postdocfunding.ui.components.LabMapDialog
 import com.ankursingh.postdocfunding.ui.components.LabMatcherDialog
@@ -282,64 +288,31 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     }
                 },
                 actions = {
-                    IconButton(onClick = { vm.setShowProfilesDialog(true) }, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = "User Profiles & CV Upload",
-                            tint = ScientificColors.Cyan,
-                            modifier = Modifier.size(19.dp),
-                        )
+                    IconButton(onClick = { vm.setShowSearchHistoryDialog(true) }, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Default.Search, contentDescription = "Global Search & Recently Visited", tint = ScientificColors.Cyan, modifier = Modifier.size(18.dp))
                     }
-                    IconButton(onClick = { vm.setShowScannerDialog(true) }, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            Icons.Default.Radar,
-                            contentDescription = "Live Open-Access & Social Scanner",
-                            tint = ScientificColors.Violet,
-                            modifier = Modifier.size(19.dp),
-                        )
+                    IconButton(onClick = { vm.setShowLabMapDialog(true, null) }, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Default.Map, contentDescription = "Clustered Global Map (Labs & Jobs)", tint = ScientificColors.Emerald, modifier = Modifier.size(18.dp))
                     }
-                    IconButton(onClick = { vm.setShowUploadSourceDialog(true) }, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = { vm.setShowGoogleSyncDialog(true) }, modifier = Modifier.size(32.dp)) {
                         Icon(
-                            Icons.Default.AddCircleOutline,
-                            contentDescription = "Upload Fellowship Source",
-                            tint = ScientificColors.Amber,
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
-                    IconButton(onClick = { vm.setShowDownloadsDialog(true) }, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            Icons.Default.CloudDownload,
-                            contentDescription = "Internet Download Center",
-                            tint = ScientificColors.Sky,
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
-                    IconButton(onClick = { vm.setShowCurrencyToolsDialog(true) }, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            Icons.Default.CurrencyExchange,
-                            contentDescription = "FX Converter & Calculator",
-                            tint = ScientificColors.Amber,
+                            Icons.Default.CloudDone,
+                            contentDescription = "Google Sign-In & Multi-Device Sync",
+                            tint = if (state.googleSyncConfig.isConnected) ScientificColors.Emerald else ScientificColors.Sky,
                             modifier = Modifier.size(18.dp),
                         )
                     }
-                    IconButton(onClick = { vm.setShowSettingsBackupDialog(true) }, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            Icons.Default.Settings,
-                            contentDescription = "Theme, Font, Language & Backup",
-                            tint = ScientificColors.TextSecondary,
-                            modifier = Modifier.size(18.dp),
-                        )
+                    IconButton(onClick = { vm.setShowHelpGlossaryDialog(true) }, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = "Help & Parameter Glossary", tint = ScientificColors.Amber, modifier = Modifier.size(17.dp))
                     }
-                    IconButton(
-                        modifier = Modifier.size(36.dp),
-                        onClick = { vm.setShowDatasheetDialog(true, initialTab = 0) },
-                    ) {
-                        Icon(
-                            Icons.Default.TableChart,
-                            contentDescription = "Datasheet, Weekly CSV & Daily 12 AM IST Excel",
-                            tint = ScientificColors.Emerald,
-                            modifier = Modifier.size(18.dp),
-                        )
+                    IconButton(onClick = { vm.setShowProfilesDialog(true) }, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Default.Person, contentDescription = "User Profiles & CV Upload", tint = ScientificColors.Cyan, modifier = Modifier.size(18.dp))
+                    }
+                    IconButton(onClick = { vm.setShowDatasheetDialog(true, initialTab = 0) }, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Default.TableChart, contentDescription = "Datasheet, Weekly CSV & Daily 12 AM IST Excel", tint = ScientificColors.Emerald, modifier = Modifier.size(17.dp))
+                    }
+                    IconButton(onClick = { vm.setShowSettingsBackupDialog(true) }, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Default.Settings, contentDescription = "Theme, Font, Language & Backup", tint = ScientificColors.TextSecondary, modifier = Modifier.size(17.dp))
                     }
                 },
             )
@@ -480,6 +453,8 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     config = state.couplesConfig,
                     onUpdateConfig = vm::updateCouplesConfig,
                     onOpenPairOnMap = { pair -> vm.setShowLabMapDialog(true, pair) },
+                    onOpenFullMap = { vm.setShowLabMapDialog(true, null) },
+                    onOpenHelp = { vm.setShowHelpGlossaryDialog(true) },
                 )
             } else if (state.activeHub == AppHub.TRACKER) {
                 PositionsTrackerScreen(
@@ -501,6 +476,8 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     onOpenHandles = { vm.setShowHandlesDialog(true) },
                     onOpenAutoSync = { vm.setShowAutoSyncDialog(true) },
                     onOpenImport = { vm.setShowImportPositionsDialog(true) },
+                    onOpenMap = { vm.setShowLabMapDialog(true, null) },
+                    onOpenHelp = { vm.setShowHelpGlossaryDialog(true) },
                     onNotify = vm::notify,
                 )
             } else {
@@ -869,10 +846,45 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
     if (state.showLabMapDialog) {
         LabMapDialog(
             labs = state.labs,
+            positions = state.trackedPositions,
             highlightCouplePair = state.mapCouplePair,
+            initialFocusLab = state.mapFocusLab,
             initialFocusCountry = state.overviewCountryCode,
+            onRecordLabVisit = { lab ->
+                vm.recordVisit("lab_${lab.id}", "Lab", lab.name, "${lab.piName} • ${lab.city}")
+            },
             onDismiss = { vm.setShowLabMapDialog(false) },
         )
+    }
+
+    if (state.showSearchHistoryDialog) {
+        GlobalSearchHistoryDialog(
+            programs = ds.programs,
+            positions = state.trackedPositions,
+            labs = state.labs,
+            countries = ds.countries,
+            recentlyVisited = state.recentlyVisited,
+            onOpenProgram = vm::openProgramDetail,
+            onOpenCountry = { code ->
+                vm.recordVisit("country_$code", "Country", ds.countries.find { it.code == code }?.name ?: code, "Country sub-sheet")
+                vm.selectHub(AppHub.FUNDING)
+                val idx = countries.indexOfFirst { it.code == code }
+                if (idx >= 0) vm.selectTab(idx + 1)
+            },
+            onOpenLabOnMap = { lab ->
+                vm.recordVisit("lab_${lab.id}", "Lab", lab.name, "${lab.piName} • ${lab.city}")
+                vm.setShowLabMapDialog(true, null, lab)
+            },
+            onJumpToPositionsTrack = { _ ->
+                vm.selectHub(AppHub.TRACKER)
+            },
+            onClearHistory = vm::clearVisitHistory,
+            onDismiss = { vm.setShowSearchHistoryDialog(false) },
+        )
+    }
+
+    if (state.showHelpGlossaryDialog) {
+        HelpGlossaryDialog(onDismiss = { vm.setShowHelpGlossaryDialog(false) })
     }
 
     if (state.showNetworkDialog) {

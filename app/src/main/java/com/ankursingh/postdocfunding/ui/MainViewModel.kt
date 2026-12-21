@@ -49,6 +49,7 @@ import com.ankursingh.postdocfunding.data.TableFilterState
 import com.ankursingh.postdocfunding.data.TrackedPosition
 import com.ankursingh.postdocfunding.data.UserPrefsStore
 import com.ankursingh.postdocfunding.data.UserProfile
+import com.ankursingh.postdocfunding.data.VisitedItem
 import com.ankursingh.postdocfunding.sync.AutoSyncScheduler
 import com.ankursingh.postdocfunding.sync.StorageSyncScheduler
 import com.ankursingh.postdocfunding.sync.SyncEngine
@@ -149,10 +150,15 @@ data class MainUiState(
     // v1.23.0: Map, ResearchRabbit Network Tree, Google Sync & Married/Couples Hub
     val showLabMapDialog: Boolean = false,
     val mapCouplePair: CoupleMatchPair? = null,
+    val mapFocusLab: ResearchLab? = null,
     val showNetworkDialog: Boolean = false,
     val showGoogleSyncDialog: Boolean = false,
     val googleSyncConfig: GoogleSyncConfig = GoogleSyncConfig(),
     val couplesConfig: CouplesConfig = CouplesConfig(),
+    // v1.24.0: Global Search & Recently Visited + Help Glossary
+    val showSearchHistoryDialog: Boolean = false,
+    val showHelpGlossaryDialog: Boolean = false,
+    val recentlyVisited: List<VisitedItem> = emptyList(),
     // Biometric & Multi-User Security state
     val securitySettings: SecuritySettings = SecuritySettings(),
     val authConfigs: Map<String, ProfileAuthConfig> = emptyMap(),
@@ -293,6 +299,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 datasheetLayout = prefs.loadDatasheetLayout(active.id),
                 programIncorporatedDates = prefs.loadProgramIncorporatedDates(active.id),
                 couplesConfig = prefs.loadCouplesConfig(active.id),
+                recentlyVisited = prefs.loadRecentlyVisited(active.id),
                 selectedProgram = null,
             )
         }
@@ -858,6 +865,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openProgramDetail(program: FundingProgram?) {
+        if (program != null) {
+            recordVisit("prog_${program.id}", "Fellowship", program.name, "${program.countryName} • Fit ${program.fitScore}%")
+        }
         _uiState.update { it.copy(selectedProgram = program) }
     }
 
@@ -1874,8 +1884,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---------- v1.23.0: Map, Network Tree, Google Sync, Couples Hub & Live Check Add ----------
 
-    fun setShowLabMapDialog(show: Boolean, pair: CoupleMatchPair? = null) {
-        _uiState.update { it.copy(showLabMapDialog = show, mapCouplePair = if (show) pair else null) }
+    fun setShowLabMapDialog(show: Boolean, pair: CoupleMatchPair? = null, focusLab: ResearchLab? = null) {
+        _uiState.update { it.copy(showLabMapDialog = show, mapCouplePair = if (show) pair else null, mapFocusLab = if (show) focusLab else null) }
+    }
+
+    fun setShowSearchHistoryDialog(show: Boolean) {
+        _uiState.update { it.copy(showSearchHistoryDialog = show) }
+    }
+
+    fun setShowHelpGlossaryDialog(show: Boolean) {
+        _uiState.update { it.copy(showHelpGlossaryDialog = show) }
+    }
+
+    fun recordVisit(key: String, kind: String, title: String, subtitle: String) {
+        val ts = LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm • dd MMM"))
+        val entry = VisitedItem(key, kind, title, subtitle, ts)
+        val cur = _uiState.value.recentlyVisited.filterNot { it.key == key }
+        val next = (listOf(entry) + cur).take(30)
+        prefs.saveRecentlyVisited(_uiState.value.activeProfile.id, next)
+        _uiState.update { it.copy(recentlyVisited = next) }
+    }
+
+    fun clearVisitHistory() {
+        prefs.saveRecentlyVisited(_uiState.value.activeProfile.id, emptyList())
+        _uiState.update { it.copy(recentlyVisited = emptyList(), statusToast = "Cleared visit history") }
     }
 
     fun setShowNetworkDialog(show: Boolean) {
@@ -2128,6 +2160,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 sourceLines = sourceLines,
                 newItemTitles = newItems.map { it.title },
                 newDiscoveries = newItems,
+                allFeedItems = out.discoveredItems,
             )
 
             _uiState.update { cur ->

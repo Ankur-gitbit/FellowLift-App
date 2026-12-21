@@ -67,6 +67,7 @@ import com.ankursingh.postdocfunding.data.OpportunityLevel
 import com.ankursingh.postdocfunding.data.TrackedPosition
 import com.ankursingh.postdocfunding.data.UserProfile
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
+import com.ankursingh.postdocfunding.ui.components.PanelInfoTag
 import com.ankursingh.postdocfunding.util.CoverLetterGenerator
 import com.ankursingh.postdocfunding.util.Formatters
 import java.io.File
@@ -108,6 +109,8 @@ fun PositionsTrackerScreen(
     onOpenHandles: () -> Unit,
     onOpenAutoSync: () -> Unit,
     onOpenImport: () -> Unit,
+    onOpenMap: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
     onNotify: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -239,6 +242,19 @@ fun PositionsTrackerScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Strict Single-Track Education Level Switcher (NO Mixing!)
+        PanelInfoTag(
+            text = "Tracks job openings strictly by career level (Postdoc, PhD, Masters, Bachelors, Faculty, Industry, Startups) with 18-column A–R tracking & map clustering.",
+            accent = ScientificColors.Violet,
+            onMoreHelp = onOpenHelp,
+        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedButton(onClick = onOpenMap, modifier = Modifier.weight(1f).height(34.dp)) {
+                Text("🗺 Map (${positions.size} jobs)", color = ScientificColors.Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+            OutlinedButton(onClick = onOpenHelp, modifier = Modifier.height(34.dp)) {
+                Text("? Help", color = ScientificColors.Amber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()

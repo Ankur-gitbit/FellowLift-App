@@ -63,7 +63,8 @@ fun LiveCheckReportDialog(
 ) {
     var confirmCleanup by remember { mutableStateOf(false) }
     var tickedDiscoveryIds by remember(report) {
-        mutableStateOf(report?.newDiscoveries?.map { it.id }?.toSet().orEmpty())
+        val initial = report?.newDiscoveries?.takeIf { it.isNotEmpty() } ?: report?.allFeedItems.orEmpty()
+        mutableStateOf(initial.take(10).map { it.id }.toSet())
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -151,20 +152,31 @@ fun LiveCheckReportDialog(
                     }
                 }
 
-                // Newly Discovered Items with Tickboxes + 1-Tap Add to System!
-                val discList = report.newDiscoveries
+                // ALWAYS show fetched feed items with tickboxes + 1-tap Append / Integrate buttons!
+                val discList = remember(report) {
+                    if (report.allFeedItems.isNotEmpty()) report.allFeedItems
+                    else report.newDiscoveries
+                }
+                val newIdSet = remember(report) { report.newDiscoveries.map { it.id }.toSet() }
                 if (discList.isNotEmpty()) {
                     HorizontalDivider(color = ScientificColors.Border)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("NEW DISCOVERIES (${discList.size}) — ADD TO SYSTEM", color = ScientificColors.Emerald, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            "LIVE FEED (${discList.size}) — APPEND / INTEGRATE",
+                            color = ScientificColors.Emerald,
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
                         TextButton(
                             onClick = {
                                 tickedDiscoveryIds = if (tickedDiscoveryIds.size == discList.size) emptySet() else discList.map { it.id }.toSet()
                             },
                         ) { Text(if (tickedDiscoveryIds.size == discList.size) "Uncheck All" else "Check All", fontSize = 9.sp) }
                     }
-                    discList.take(8).forEach { d ->
+                    discList.take(12).forEach { d ->
                         val checked = d.id in tickedDiscoveryIds
+                        val isNew = d.id in newIdSet
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -183,9 +195,20 @@ fun LiveCheckReportDialog(
                                 modifier = Modifier.size(24.dp),
                             )
                             Column(modifier = Modifier.weight(1f).padding(start = 6.dp)) {
-                                Text(d.title, color = ScientificColors.TextPrimary, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    "${if (isNew) "🆕 " else ""}${d.title}",
+                                    color = ScientificColors.TextPrimary,
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                                 Text("${d.sourceName} • ${d.publishedDate.ifBlank { "Recent" }}", color = ScientificColors.TextMuted, fontSize = 8.sp)
                             }
+                            TextButton(
+                                onClick = { onAddDiscoveriesToPositions(listOf(d)) },
+                                modifier = Modifier.height(26.dp),
+                            ) { Text("+Add", color = ScientificColors.Emerald, fontSize = 8.5.sp, fontWeight = FontWeight.Bold) }
                         }
                     }
                     val picked = discList.filter { it.id in tickedDiscoveryIds }

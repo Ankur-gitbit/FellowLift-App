@@ -24,4 +24,5 @@ data class LiveCheckReport(
     val sourceLines: List<Pair<String, String>>, // sourceName -> status/detail
     val newItemTitles: List<String>,
     val newDiscoveries: List<DiscoveredOpportunity> = emptyList(),
+    val allFeedItems: List<DiscoveredOpportunity> = emptyList(),
 )

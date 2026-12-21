@@ -859,6 +859,37 @@ class UserPrefsStore(private val context: Context) {
         prefs.edit().putStringSet(pKey(profileId, "compare_keys_v1"), keys.toSet()).apply()
     }
 
+    fun loadRecentlyVisited(profileId: String): List<VisitedItem> {
+        val raw = prefs.getString(pKey(profileId, "recently_visited_v1"), null) ?: return emptyList()
+        return runCatching {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                VisitedItem(
+                    key = o.optString("key"),
+                    kind = o.optString("kind"),
+                    title = o.optString("title"),
+                    subtitle = o.optString("subtitle"),
+                    timestamp = o.optString("timestamp"),
+                )
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveRecentlyVisited(profileId: String, items: List<VisitedItem>) {
+        val arr = JSONArray()
+        items.take(30).forEach { v ->
+            arr.put(JSONObject().apply {
+                put("key", v.key)
+                put("kind", v.kind)
+                put("title", v.title)
+                put("subtitle", v.subtitle)
+                put("timestamp", v.timestamp)
+            })
+        }
+        prefs.edit().putString(pKey(profileId, "recently_visited_v1"), arr.toString()).apply()
+    }
+
     fun loadCouplesConfig(profileId: String): CouplesConfig {
         val raw = prefs.getString(pKey(profileId, "couples_config_v1"), null) ?: return CouplesConfig()
         return runCatching {

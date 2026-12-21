@@ -45,6 +45,8 @@ fun CollapsibleSectionCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     accent: Color = ScientificColors.Cyan,
+    infoTitle: String = "",
+    infoText: String = "",
     content: @Composable () -> Unit,
 ) {
     Column(
@@ -81,7 +83,10 @@ fun CollapsibleSectionCard(
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (infoText.isNotBlank()) {
+                    ParamInfoIcon(title = infoTitle.ifBlank { title }, explanation = infoText, tint = accent)
+                }
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(5.dp))

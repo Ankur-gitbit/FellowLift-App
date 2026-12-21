@@ -52,6 +52,8 @@ import com.ankursingh.postdocfunding.data.CouplesConfig
 import com.ankursingh.postdocfunding.data.CouplesMatcher
 import com.ankursingh.postdocfunding.data.ResearchLab
 import com.ankursingh.postdocfunding.ui.components.CollapsibleSectionCard
+import com.ankursingh.postdocfunding.ui.components.PanelInfoTag
+import com.ankursingh.postdocfunding.ui.components.ParamInfoIcon
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
 import com.ankursingh.postdocfunding.util.Formatters
 
@@ -74,6 +76,8 @@ fun CouplesHubScreen(
     config: CouplesConfig,
     onUpdateConfig: (CouplesConfig) -> Unit,
     onOpenPairOnMap: (CoupleMatchPair) -> Unit,
+    onOpenFullMap: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
 ) {
     var expandPartners by remember { mutableStateOf(false) }
     var expandFilters by remember { mutableStateOf(true) }
@@ -101,9 +105,24 @@ fun CouplesHubScreen(
                     .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Default.Favorite, contentDescription = null, tint = CouplePink, modifier = Modifier.size(18.dp))
-                    Text("Married / Couples Co-Location Hub", color = ScientificColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Default.Favorite, contentDescription = null, tint = CouplePink, modifier = Modifier.size(18.dp))
+                        Text("Married / Couples Co-Location Hub", color = ScientificColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                    ParamInfoIcon(
+                        "Joint Couple Score & Co-Living Bonus",
+                        "Matches Lab A × Lab B within your chosen Haversine distance (km). Shared living uses 1.38× single cost vs 2.0× living apart—showing your real monthly Co-Living Bonus alongside spouse visa work rights.",
+                        tint = CouplePink,
+                    )
+                }
+                PanelInfoTag(
+                    text = "Co-select labs/cities for two partners so both work nearby with minimum commute and maximum combined net savings.",
+                    accent = CouplePink,
+                    onMoreHelp = onOpenHelp,
+                )
+                OutlinedButton(onClick = onOpenFullMap, modifier = Modifier.fillMaxWidth().height(32.dp)) {
+                    Text("🗺 Open Global Clustered Map (All Labs & Jobs)", color = ScientificColors.Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Text(
                     "Co-match labs & cities for ${config.partnerA.careerLevel} + ${config.partnerB.careerLevel}. Minimizes commute/separation while biasing combined net savings (1.38× shared living vs 2.0× living apart).",

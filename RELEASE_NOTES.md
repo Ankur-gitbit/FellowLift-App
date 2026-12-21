@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.23.0 (draft-23)`)
+# FellowLift — Release Notes (`v1.24.0 (draft-24)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.23.0 (draft-23)` • `versionCode 23` • **Date:** `2026-12-22`
+**Version / Draft:** `v1.24.0 (draft-24)` • `versionCode 24` • **Date:** `2026-12-22`
 
 ---
 
@@ -24,6 +24,14 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.24.0 (draft-24)` — Clustered Multi-Layer Map on All 3 Panels, Global Search & History, Help Glossary & Live Feed Integration Fix
+- **Map on ALL 3 Panels (`Funding`, `Positions Tracker`, `Married / Couples`):** Persistent TopAppBar **`🗺 Map`** icon + dedicated map buttons inside Positions & Couples hubs.
+- **Map Layers & Dynamic Marker Clustering (`LabMapDialog`):** **`Vector`**, **`Satellite`**, **`Topography`**, and **`Traffic`** visual modes (plus 1-tap **`Live Maps ↗`** for real-time Google Maps satellite/traffic tiles). **Dynamic spatial clustering** groups 100–600+ nearby job offers & labs into larger numbered circles when zoomed out, dividing smoothly into smaller circles/pins on pinch-zoom (`1×–10×`), double-tap, or cluster tap!
+- **Google Sync Prominent in TopAppBar:** 1-tap **`CloudDone`** icon glowing Emerald when linked.
+- **Global Search & Recently Visited (`GlobalSearchHistoryDialog`):** Persistent **`🔍 Search`** button searches all 69 Fellowships, 40 Labs, 19 Countries, and tracked Positions, with persisted **Recently Visited** history for instant return navigation.
+- **Inline Panel Info Tags & `?` Help Glossary (`HelpGlossaryDialog` / `PanelInfoTag` / `ParamInfoIcon`):** Brief explanations on every panel plus searchable glossary and **tap / long-press `?` info icons** for PPP, Haversine, Co-Living Bonus, Clustering, and all key metrics.
+- **Fixed Live Check Append / Integrate Buttons (`LiveCheckReportDialog`):** Always displays all fetched feed items (`allFeedItems`, with `🆕` badges for new items), checkboxes, inline **`+Add`** button, and bulk **`＋ Positions (N)`** / **`＋ Fellowships (N)`** buttons!
 
 ### `v1.23.0 (draft-23)` — Global Lab Map, ResearchRabbit Network Tree, Collapsible Canvas, Infographics, Live Check Add, Google Sync & Married/Couples Hub
 - **Interactive Global Lab Map (`LabMapDialog`):** Offline vector world map with all 40 labs plotted using real GPS coordinates (`LabGeoCoordinates`), pinch/button zoom & pan, nearest-lab Haversine distance (km), Couple Co-Location link arcs, and 1-tap `Open in Maps` (`geo:` intent).
