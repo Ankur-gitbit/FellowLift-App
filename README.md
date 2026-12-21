@@ -1,6 +1,6 @@
 # FellowLift — Academic Fellowship & Grant Tracking (Android + Cross-Platform PWA)
 
-**Current Version / Draft:** `v1.26.0 (draft-26)` • `versionCode 26` • Updated `2026-12-22`  
+**Current Version / Draft:** `v1.27.0 (draft-27)` • `versionCode 27` • Updated `2026-12-22`  
 **Private GitHub Repository:** [`github.com/Ankur-gitbit/FellowLift-App`](https://github.com/Ankur-gitbit/FellowLift-App) • [Releases & Downloads](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) • [Full Release Notes](./RELEASE_NOTES.md)
 
 A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android application** — plus a **native Apple Silicon macOS `.app`/`.dmg`**, a **SwiftUI iPhone/iPad Xcode project**, and an **installable cross-platform offline PWA** (Windows, Linux, macOS, iOS) — designed to launch in a **brand-new, blank state** ready for any researcher to personalize via CV upload or the setup wizard.

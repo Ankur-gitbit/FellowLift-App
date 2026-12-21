@@ -70,6 +70,7 @@ import com.ankursingh.postdocfunding.data.AppVersion
 import com.ankursingh.postdocfunding.ui.components.AssumptionsDialog
 import com.ankursingh.postdocfunding.ui.components.AutoSyncDialog
 import com.ankursingh.postdocfunding.ui.components.CompareMatrixDialog
+import com.ankursingh.postdocfunding.ui.components.CoverLetterPreviewDialog
 import com.ankursingh.postdocfunding.ui.components.CurrencyToolsDialog
 import com.ankursingh.postdocfunding.ui.components.CustomLanguageDialog
 import com.ankursingh.postdocfunding.ui.components.DatasheetStorageDialog
@@ -516,6 +517,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     onToggleCompareSelectMode = vm::toggleCompareSelectMode,
                     onToggleCompare = vm::toggleComparePosition,
                     onGenerateCoverLetter = vm::generateCoverLetterForPosition,
+                    onViewCoverLetter = vm::openExistingCoverLetter,
                     onAddPosition = vm::addTrackedPosition,
                     onUpdateStatus = vm::updateTrackedPositionStatus,
                     onToggleBookmark = vm::toggleTrackedPositionBookmark,
@@ -930,6 +932,15 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             },
             onClearHistory = vm::clearVisitHistory,
             onDismiss = { vm.setShowSearchHistoryDialog(false) },
+        )
+    }
+
+    state.coverLetterPreview?.let { preview ->
+        CoverLetterPreviewDialog(
+            preview = preview,
+            onSaveEdits = vm::saveEditedCoverLetter,
+            onNotify = vm::notify,
+            onDismiss = vm::dismissCoverLetterPreview,
         )
     }
 

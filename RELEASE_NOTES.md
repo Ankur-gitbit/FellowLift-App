@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.26.0 (draft-26)`)
+# FellowLift — Release Notes (`v1.27.0 (draft-27)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.26.0 (draft-26)` • `versionCode 26` • **Date:** `2026-12-22`
+**Version / Draft:** `v1.27.0 (draft-27)` • `versionCode 27` • **Date:** `2026-12-22`
 
 ---
 
@@ -24,6 +24,10 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.27.0 (draft-27)` — Fixed Cover Letter Output with Instant Preview, Live Editor, Save & Share
+- **Fixed:** Previously tapping **`📝 Gen Cover Letter`** wrote the `.txt` file silently in internal storage without displaying it.
+- **New `CoverLetterPreviewDialog`:** Immediately pops open the generated tailored cover letter in an editable preview with **`Save Edits`**, **`Copy`**, **`Save File`** (timestamped `.txt`), and **`Share / Docs`**, plus a persistent **`View / Edit Letter`** button on every position card with a generated letter.
 
 ### `v1.26.0 (draft-26)` — Left-Side Floating Quick Menu Button (All 18 Options)
 - **Bottom-Left Floating `☰ Menu` Button (`FloatingMenuDrawerOverlay`):** Anchored cleanly opposite the bottom-right **`Live Check`** FAB across all 3 hubs (`Funding`, `Positions Tracker`, `Married / Couples`).

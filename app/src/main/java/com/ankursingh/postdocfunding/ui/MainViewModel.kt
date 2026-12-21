@@ -55,6 +55,7 @@ import com.ankursingh.postdocfunding.sync.StorageSyncScheduler
 import com.ankursingh.postdocfunding.sync.SyncEngine
 import com.ankursingh.postdocfunding.util.AppStrings
 import com.ankursingh.postdocfunding.util.BiometricAuthManager
+import com.ankursingh.postdocfunding.ui.components.GeneratedCoverLetterPreview
 import com.ankursingh.postdocfunding.util.CoverLetterGenerator
 import com.ankursingh.postdocfunding.util.CvParser
 import com.ankursingh.postdocfunding.util.ExternalIntegrations
@@ -159,6 +160,8 @@ data class MainUiState(
     val showSearchHistoryDialog: Boolean = false,
     val showHelpGlossaryDialog: Boolean = false,
     val recentlyVisited: List<VisitedItem> = emptyList(),
+    // v1.27.0: Immediate Cover Letter Preview / Editor Dialog
+    val coverLetterPreview: GeneratedCoverLetterPreview? = null,
     // Biometric & Multi-User Security state
     val securitySettings: SecuritySettings = SecuritySettings(),
     val authConfigs: Map<String, ProfileAuthConfig> = emptyMap(),
@@ -768,22 +771,73 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun generateCoverLetterForPosition(pos: TrackedPosition) {
-        val (letterFile, folder) = CoverLetterGenerator.generateCoverLetter(getApplication(), _uiState.value.activeProfile, pos)
-        val updated = _uiState.value.trackedPositions.map {
-            if (it.id == pos.id) {
+        runCatching {
+            val (letterFile, folder) = CoverLetterGenerator.generateCoverLetter(getApplication(), _uiState.value.activeProfile, pos)
+            val bodyText = letterFile.readText(Charsets.UTF_8)
+            val updated = _uiState.value.trackedPositions.map {
+                if (it.id == pos.id) {
+                    it.copy(
+                        coverLetterUrlOrPath = letterFile.absolutePath,
+                        driveFolderUrlOrPath = folder.absolutePath,
+                    )
+                } else it
+            }
+            prefs.saveTrackedPositions(_uiState.value.activeProfile.id, updated)
+            _uiState.update {
                 it.copy(
-                    coverLetterUrlOrPath = letterFile.absolutePath,
-                    driveFolderUrlOrPath = folder.absolutePath,
+                    trackedPositions = updated,
+                    coverLetterPreview = GeneratedCoverLetterPreview(
+                        title = "${pos.piOrLab} • ${pos.institution}",
+                        fileName = letterFile.name,
+                        filePath = letterFile.absolutePath,
+                        folderPath = folder.absolutePath,
+                        bodyText = bodyText,
+                    ),
+                    statusToast = "📝 Generated ${letterFile.name}",
                 )
-            } else it
+            }
+        }.onFailure { e ->
+            _uiState.update { it.copy(statusToast = "Cover letter error: ${e.message ?: "could not generate"}") }
         }
-        prefs.saveTrackedPositions(_uiState.value.activeProfile.id, updated)
-        _uiState.update {
-            it.copy(
-                trackedPositions = updated,
-                statusToast = "📝 Generated ${letterFile.name} in Prospective_postdoc/${pos.country}!",
-            )
+    }
+
+    fun openExistingCoverLetter(pos: TrackedPosition) {
+        val f = java.io.File(pos.coverLetterUrlOrPath)
+        if (f.exists()) {
+            runCatching {
+                _uiState.update {
+                    it.copy(
+                        coverLetterPreview = GeneratedCoverLetterPreview(
+                            title = "${pos.piOrLab} • ${pos.institution}",
+                            fileName = f.name,
+                            filePath = f.absolutePath,
+                            folderPath = f.parent ?: pos.driveFolderUrlOrPath,
+                            bodyText = f.readText(Charsets.UTF_8),
+                        ),
+                    )
+                }
+            }.onFailure { generateCoverLetterForPosition(pos) }
+        } else {
+            generateCoverLetterForPosition(pos)
         }
+    }
+
+    fun saveEditedCoverLetter(filePath: String, updatedText: String) {
+        runCatching {
+            java.io.File(filePath).writeText(updatedText, Charsets.UTF_8)
+            _uiState.update { cur ->
+                cur.copy(
+                    coverLetterPreview = cur.coverLetterPreview?.copy(bodyText = updatedText),
+                    statusToast = "✅ Saved edits to cover letter!",
+                )
+            }
+        }.onFailure { e ->
+            _uiState.update { it.copy(statusToast = "Save failed: ${e.message ?: "unknown error"}") }
+        }
+    }
+
+    fun dismissCoverLetterPreview() {
+        _uiState.update { it.copy(coverLetterPreview = null) }
     }
 
     fun updateTrackedPositionStatus(id: String, newStatus: String) {

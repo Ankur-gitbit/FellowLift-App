@@ -84,6 +84,7 @@ fun PositionsTrackerScreen(
     onToggleCompareSelectMode: (() -> Unit)? = null,
     onToggleCompare: ((TrackedPosition) -> Unit)? = null,
     onGenerateCoverLetter: (TrackedPosition) -> Unit,
+    onViewCoverLetter: (TrackedPosition) -> Unit = onGenerateCoverLetter,
     onAddPosition: (
         level: String,
         title: String,
@@ -532,6 +533,7 @@ fun PositionsTrackerScreen(
                 showCheckbox = compareSelectMode,
                 onToggleCompare = onToggleCompare?.let { cb -> { cb(pos) } },
                 onGenerateCoverLetter = { onGenerateCoverLetter(pos) },
+                onViewCoverLetter = { onViewCoverLetter(pos) },
                 onUpdateStatus = { st -> onUpdateStatus(pos.id, st) },
                 onToggleBookmark = { onToggleBookmark(pos.id) },
                 onToggleDoc = { docId -> onToggleDoc(pos.id, docId) },
@@ -567,6 +569,7 @@ private fun PositionCard(
     showCheckbox: Boolean = false,
     onToggleCompare: (() -> Unit)? = null,
     onGenerateCoverLetter: () -> Unit,
+    onViewCoverLetter: () -> Unit = onGenerateCoverLetter,
     onUpdateStatus: (String) -> Unit,
     onToggleBookmark: () -> Unit,
     onToggleDoc: (String) -> Unit,
@@ -807,25 +810,10 @@ private fun PositionCard(
 
         // Document & Portal Actions (Col O, Q, R + Applied Link + Share!)
         Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ActionChip("📝 Gen Cover Letter", ScientificColors.Cyan, ScientificColors.CyanDim) { onGenerateCoverLetter() }
-            if (pos.coverLetterUrlOrPath.startsWith("/")) {
-                ActionChip("Share Letter", ScientificColors.Emerald, ScientificColors.EmeraldDim) {
-                    val f = File(pos.coverLetterUrlOrPath)
-                    if (f.exists()) {
-                        runCatching {
-                            context.startActivity(
-                                Intent.createChooser(
-                                    Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_SUBJECT, "${pos.piOrLab}_Cover_Letter")
-                                        putExtra(Intent.EXTRA_TEXT, f.readText())
-                                    },
-                                    "Send Cover Letter to Google Docs / Drive",
-                                ),
-                            )
-                        }
-                    }
-                }
+            val hasLetter = pos.coverLetterUrlOrPath.startsWith("/") && File(pos.coverLetterUrlOrPath).exists()
+            ActionChip(if (hasLetter) "Regen Letter" else "📝 Gen Cover Letter", ScientificColors.Cyan, ScientificColors.CyanDim) { onGenerateCoverLetter() }
+            if (hasLetter) {
+                ActionChip("View / Edit Letter", ScientificColors.Emerald, ScientificColors.EmeraldDim) { onViewCoverLetter() }
             }
             ActionChip("Listing ↗", ScientificColors.Sky, ScientificColors.SkyDim) {
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(pos.applicationLink))) }
