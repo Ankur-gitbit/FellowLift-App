@@ -5,6 +5,7 @@ import com.ankursingh.postdocfunding.data.FundingProgram
 import com.ankursingh.postdocfunding.data.ProgramTrackerRecord
 import java.text.DecimalFormat
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
@@ -15,6 +16,10 @@ object Formatters {
     private val twoDecFmt = DecimalFormat("#,##0.00")
     private val shortDateFmt = DateTimeFormatter.ofPattern("d MMM yy")
     private val monthYearFmt = DateTimeFormatter.ofPattern("MMM ''yy")
+    private val backupStampFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")
+
+    /** Safe filename timestamp including both date and time, e.g. 2026-12-22_03-25-40 */
+    fun backupFileTimestamp(): String = LocalDateTime.now().format(backupStampFmt)
 
     fun currencySymbolFor(code: String): String = when (code) {
         "INR" -> "₹"

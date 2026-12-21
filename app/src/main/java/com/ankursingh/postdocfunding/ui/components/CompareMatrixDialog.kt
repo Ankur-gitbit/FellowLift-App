@@ -299,57 +299,11 @@ fun CompareMatrixDialog(
                 val stepPx = remember(density) { with(density) { 156.dp.roundToPx() } }
                 val progress = if (hScroll.maxValue > 0) hScroll.value.toFloat() / hScroll.maxValue.toFloat() else 1f
 
-                // Smooth horizontal scroll toolbar
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(ScientificColors.BgCard)
-                        .padding(horizontal = 8.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    IconButton(
-                        onClick = {
-                            scope.launch { hScroll.animateScrollTo((hScroll.value - stepPx).coerceAtLeast(0)) }
-                        },
-                        enabled = hScroll.value > 0,
-                        modifier = Modifier.size(28.dp),
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = "Scroll Left",
-                            tint = if (hScroll.value > 0) ScientificColors.Cyan else ScientificColors.TextMuted,
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(
-                            if (hScroll.maxValue > 0) "↔ Horizontal Scroll (${items.size} columns)" else "All ${items.size} columns fit on screen",
-                            color = ScientificColors.TextSecondary,
-                            fontSize = 9.sp,
-                            fontFamily = FontFamily.Monospace,
-                        )
-                        LinearProgressIndicator(
-                            progress = { progress.coerceIn(0f, 1f) },
-                            color = ScientificColors.Cyan,
-                            trackColor = ScientificColors.BgHeader,
-                            modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-                            scope.launch { hScroll.animateScrollTo((hScroll.value + stepPx).coerceAtMost(hScroll.maxValue)) }
-                        },
-                        enabled = hScroll.value < hScroll.maxValue,
-                        modifier = Modifier.size(28.dp),
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "Scroll Right",
-                            tint = if (hScroll.value < hScroll.maxValue) ScientificColors.Cyan else ScientificColors.TextMuted,
-                        )
-                    }
-                }
+                // Interactive draggable horizontal scroll wheel synced to matrix
+                HorizontalScrollWheelBar(
+                    scrollState = hScroll,
+                    label = "Scroll (${items.size})",
+                )
 
                 // Zebra-striped matrix with frozen metric label column
                 val rowBgEven = ScientificColors.BgCard

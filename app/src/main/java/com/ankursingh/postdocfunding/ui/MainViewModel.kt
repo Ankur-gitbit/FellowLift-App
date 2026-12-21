@@ -1967,7 +1967,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val json = prefs.exportFullBackupJson().toByteArray(Charsets.UTF_8)
             StorageArchiveManager.shareBytes(
                 context = getApplication(),
-                fileName = "FellowLift_CloudSync_${LocalDate.now()}.json",
+                fileName = "FellowLift_CloudSync_${Formatters.backupFileTimestamp()}.json",
                 mimeType = "application/json",
                 bytes = json,
                 chooserTitle = "Share FellowLift Cloud Sync Bundle",

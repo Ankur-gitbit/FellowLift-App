@@ -1,7 +1,7 @@
-# FellowLift — Release Notes (`v1.24.0 (draft-24)`)
+# FellowLift — Release Notes (`v1.25.0 (draft-25)`)
 
 **Owner:** `Ankur-gitbit` (Private Repository)  
-**Version / Draft:** `v1.24.0 (draft-24)` • `versionCode 24` • **Date:** `2026-12-22`
+**Version / Draft:** `v1.25.0 (draft-25)` • `versionCode 25` • **Date:** `2026-12-22`
 
 ---
 
@@ -24,6 +24,11 @@ Published to your private GitHub repository (`https://github.com/Ankur-gitbit/Fe
 ---
 
 ## Highlights & Iterative Changelog
+
+### `v1.25.0 (draft-25)` — Simple Google / Email Login, Horizontal Scroll Wheel & Date-Time Backup Filenames
+- **Game-Style Sign In / Create Account (`GoogleSyncDialog`):** Clean 1-tap **`Continue with Google`** button (uses Android's native account picker, zero OAuth Client ID setup!) plus simple **Email + Password** `Sign In` / `Create Account` tabs hashed locally with **salted PBKDF2-HMAC-SHA256 (120,000 iterations)**. Manual file backup/restore options stay neatly tucked inside a collapsed drawer.
+- **Interactive Horizontal Scroll Wheel (`HorizontalScrollWheelBar`):** Draggable horizontal thumb-wheel scrubber (`◀` + `Slider` + `%` + `▶`) added across **Country Sheet Tables**, **Color-Coded Datasheet Grid**, and **Compare 2–10 Matrix** to effortlessly glide across hidden horizontal columns.
+- **Date + Time Backup Filenames (`Formatters.backupFileTimestamp()`):** All saved & shared backup/export files now automatically include both date and time (`FellowLift_Backup_yyyy-MM-dd_HH-mm-ss.json`, `FellowLift_CloudSync_yyyy-MM-dd_HH-mm-ss.json`, and timestamped CSV/`.xlsx` exports).
 
 ### `v1.24.0 (draft-24)` — Clustered Multi-Layer Map on All 3 Panels, Global Search & History, Help Glossary & Live Feed Integration Fix
 - **Map on ALL 3 Panels (`Funding`, `Positions Tracker`, `Married / Couples`):** Persistent TopAppBar **`🗺 Map`** icon + dedicated map buttons inside Positions & Couples hubs.

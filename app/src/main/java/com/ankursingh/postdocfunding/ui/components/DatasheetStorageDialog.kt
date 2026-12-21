@@ -78,6 +78,7 @@ import com.ankursingh.postdocfunding.data.ExportArtifactType
 import com.ankursingh.postdocfunding.data.StorageScheduleConfig
 import com.ankursingh.postdocfunding.data.TrackedPosition
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
+import com.ankursingh.postdocfunding.util.Formatters
 import com.ankursingh.postdocfunding.util.StorageArchiveManager
 import com.ankursingh.postdocfunding.util.WorkbookExporter
 import java.time.LocalDate
@@ -327,6 +328,8 @@ fun DatasheetStorageDialog(
                             val hScroll = rememberScrollState()
                             val shownRows = filteredRows.take(displayLimit)
 
+                            HorizontalScrollWheelBar(scrollState = hScroll, label = "Cols")
+
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
@@ -507,8 +510,7 @@ fun DatasheetStorageDialog(
                                         Button(
                                             onClick = {
                                                 pendingSaveType = artifact
-                                                val today = LocalDate.now().toString()
-                                                saveLauncher.launch("FellowLift_${artifact.id}_$today.${artifact.extension}")
+                                                saveLauncher.launch("FellowLift_${artifact.id}_${Formatters.backupFileTimestamp()}.${artifact.extension}")
                                             },
                                             colors = ButtonDefaults.buttonColors(containerColor = ScientificColors.Emerald, contentColor = ScientificColors.BgObsidian),
                                             modifier = Modifier.height(34.dp),
@@ -520,11 +522,11 @@ fun DatasheetStorageDialog(
                                         OutlinedButton(
                                             onClick = {
                                                 runCatching {
-                                                    val today = LocalDate.now().toString()
+                                                    val stamp = Formatters.backupFileTimestamp()
                                                     val bytes = StorageArchiveManager.generateExportBytes(artifact, rows, orderedCols, positions, compareItems)
                                                     StorageArchiveManager.shareBytes(
                                                         context = context,
-                                                        fileName = "FellowLift_${artifact.id}_$today.${artifact.extension}",
+                                                        fileName = "FellowLift_${artifact.id}_$stamp.${artifact.extension}",
                                                         mimeType = artifact.mimeType,
                                                         bytes = bytes,
                                                         chooserTitle = "Share ${artifact.label}",

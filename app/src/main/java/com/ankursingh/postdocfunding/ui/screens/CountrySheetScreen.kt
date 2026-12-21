@@ -61,6 +61,7 @@ import com.ankursingh.postdocfunding.data.SortColumn
 import com.ankursingh.postdocfunding.data.TableFilterState
 import com.ankursingh.postdocfunding.ui.components.ColumnFilterDialog
 import com.ankursingh.postdocfunding.ui.components.ColumnHeaderCell
+import com.ankursingh.postdocfunding.ui.components.HorizontalScrollWheelBar
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
 import com.ankursingh.postdocfunding.util.FellowshipPlaybookProvider
 import com.ankursingh.postdocfunding.util.Formatters
@@ -336,6 +337,11 @@ fun CountrySheetScreen(
                 SortColumn.PRIORITY to 86.dp,
             )
 
+            HorizontalScrollWheelBar(
+                scrollState = hScroll,
+                label = "Cols",
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+            )
             Row(
                 modifier = Modifier
                     .fillMaxSize()

@@ -47,6 +47,7 @@ import com.ankursingh.postdocfunding.data.CustomLanguagePack
 import com.ankursingh.postdocfunding.data.DisplaySettings
 import com.ankursingh.postdocfunding.data.ThemeMode
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
+import com.ankursingh.postdocfunding.util.Formatters
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -191,7 +192,7 @@ fun SettingsBackupDialog(
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    onClick = { exportPicker.launch("FellowLift_Backup.json") },
+                    onClick = { exportPicker.launch("FellowLift_Backup_${Formatters.backupFileTimestamp()}.json") },
                     colors = ButtonDefaults.buttonColors(containerColor = ScientificColors.Emerald, contentColor = ScientificColors.BgObsidian),
                     modifier = Modifier.weight(1f),
                 ) {
