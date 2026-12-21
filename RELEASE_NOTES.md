@@ -7,15 +7,15 @@
 
 ## Download Links
 
-Once published to your private GitHub repository (`https://github.com/Ankur-gitbit/FundIQ`), use the links below (requires sign-in as `Ankur-gitbit` while the repo is private):
+Published to your private GitHub repository (`https://github.com/Ankur-gitbit/FellowLift-App`). Use the links below (requires sign-in as `Ankur-gitbit` while the repo is private):
 
 | Platform | Download / Launch | Format | Status |
 |---|---|---|---|
-| **Android** (Phone / Tablet / Foldable, API 26+) | [Latest Android APK](https://github.com/Ankur-gitbit/FundIQ/releases/latest) (`FundIQ-v1.15.0-Android.apk`) | Native Kotlin + Compose APK (~19 MB) | ✅ Native Compiled & Tested (`emulator-5554`) |
-| **Windows** (10/11) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FundIQ/releases/latest) (`FundIQ-v1.15.0-PWA-Win-Mac-Linux-iOS.zip`) | Installable Offline PWA (Chrome/Edge) | ✅ Packaged (see `START_APP.md`) |
-| **macOS** (Apple Silicon & Intel) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FundIQ/releases/latest) | Installable Offline PWA (Chrome / Safari "Add to Dock") | ✅ Packaged (see `START_APP.md`) |
-| **Linux** (x86_64 / ARM64) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FundIQ/releases/latest) | Installable Offline PWA (Chrome/Chromium/Firefox) | ✅ Packaged (see `START_APP.md`) |
-| **iPhone / iPad** (iOS / iPadOS) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FundIQ/releases/latest) | Safari "Add to Home Screen" PWA | ✅ Packaged (requires HTTPS host for SW) |
+| **Android** (Phone / Tablet / Foldable, API 26+) | [Latest Android APK](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) (`FellowLift-v1.18.0-Android.apk`) | Native Kotlin + Compose APK (~20 MB) | ✅ Native Compiled & Tested (`emulator-5554`) |
+| **Windows** (10/11) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) (`FellowLift-v1.18.0-PWA-Win-Mac-Linux-iOS.zip`) | Installable Offline PWA (Chrome/Edge) | ✅ Packaged (see `START_APP.md`) |
+| **macOS** (Apple Silicon & Intel) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) | Installable Offline PWA (Chrome / Safari "Add to Dock") | ✅ Packaged (see `START_APP.md`) |
+| **Linux** (x86_64 / ARM64) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) | Installable Offline PWA (Chrome/Chromium/Firefox) | ✅ Packaged (see `START_APP.md`) |
+| **iPhone / iPad** (iOS / iPadOS) | [Cross-Platform PWA Bundle](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) | Safari "Add to Home Screen" PWA | ✅ Packaged (requires HTTPS host for SW) |
 
 > **Honest Native Platform Note:** The full mobile app is built in **Kotlin + Jetpack Compose for Android** (using native `BiometricPrompt`, `AndroidKeyStore`, `JobScheduler`, `SharedPreferences`, and Android `Intent`s). Generating a native App Store **iOS `.ipa`** requires macOS with full Xcode + Apple Developer signing + migrating Android-only APIs to **Compose Multiplatform / KMP**. Native standalone `.exe`/`.dmg`/`.AppImage` installers require Desktop JVM (`Compose Desktop`) or `Tauri`/`Electron` wrapping. The bundled offline-first **PWA** provides immediate smooth access across Windows, macOS, Linux, and iPhone/iPad today.
 

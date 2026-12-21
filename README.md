@@ -1,7 +1,7 @@
 # FellowLift — Academic Fellowship & Grant Tracking (Android + Cross-Platform PWA)
 
 **Current Version / Draft:** `v1.18.0 (draft-18)` • `versionCode 18` • Updated `2026-12-21`  
-**Private GitHub Target:** [`github.com/Ankur-gitbit/FundIQ`](https://github.com/Ankur-gitbit/FundIQ) • [Releases & Downloads](https://github.com/Ankur-gitbit/FundIQ/releases/latest) • [Full Release Notes](./RELEASE_NOTES.md)
+**Private GitHub Repository:** [`github.com/Ankur-gitbit/FellowLift-App`](https://github.com/Ankur-gitbit/FellowLift-App) • [Releases & Downloads](https://github.com/Ankur-gitbit/FellowLift-App/releases/latest) • [Full Release Notes](./RELEASE_NOTES.md)
 
 A comprehensive **native Kotlin + Jetpack Compose + Material 3 Android application** (plus an offline `web-preview/index.html` sharing the exact same verified dataset) tailored specifically to **Ankur Singh's** research profile:
 
