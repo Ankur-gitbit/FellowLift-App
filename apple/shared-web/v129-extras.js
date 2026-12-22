@@ -1,7 +1,7 @@
 /* FellowLift v1.29.0 (draft-29) — Lab Recommendations, Interactive Network Map & GitHub Auto-Updater */
 (function () {
-  const CURRENT_VERSION = "1.34.0";
-  const CURRENT_DRAFT = "draft-34";
+  const CURRENT_VERSION = "1.35.0";
+  const CURRENT_DRAFT = "draft-35";
   const DEFAULT_REPO = "Ankur-gitbit/FellowLift-App";
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
