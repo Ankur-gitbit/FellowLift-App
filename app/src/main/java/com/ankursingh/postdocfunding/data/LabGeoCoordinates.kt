@@ -85,6 +85,41 @@ object LabGeoCoordinates {
     fun forCountry(code: String): GeoPoint =
         countryCenters[code] ?: GeoPoint(20.0, 0.0)
 
+    /**
+     * Phase 2 honesty rule: returns exact coordinates ONLY when a position's location
+     * matches a known lab/institution or city — never fabricates (20,0) or random jitter!
+     */
+    fun exactForPositionOrNull(p: TrackedPosition): GeoPoint? {
+        val hay = "${p.institution} ${p.location}".lowercase()
+        if (hay.isBlank()) return null
+        val cityCoords = mapOf(
+            "heidelberg" to GeoPoint(49.3988, 8.6724),
+            "munich" to GeoPoint(48.1351, 11.5820),
+            "berlin" to GeoPoint(52.5200, 13.4050),
+            "zurich" to GeoPoint(47.3769, 8.5417),
+            "basel" to GeoPoint(47.5596, 7.5886),
+            "london" to GeoPoint(51.5072, -0.1276),
+            "oxford" to GeoPoint(51.7520, -1.2577),
+            "cambridge" to GeoPoint(52.2053, 0.1218),
+            "paris" to GeoPoint(48.8566, 2.3522),
+            "barcelona" to GeoPoint(41.3874, 2.1686),
+            "stockholm" to GeoPoint(59.3293, 18.0686),
+            "copenhagen" to GeoPoint(55.6761, 12.5683),
+            "delft" to GeoPoint(52.0116, 4.3571),
+            "amsterdam" to GeoPoint(52.3676, 4.9041),
+            "boston" to GeoPoint(42.3601, -71.0589),
+            "singapore" to GeoPoint(1.3521, 103.8198),
+            "tokyo" to GeoPoint(35.6762, 139.6503),
+            "bengaluru" to GeoPoint(12.9716, 77.5946),
+            "bangalore" to GeoPoint(12.9716, 77.5946),
+            "mumbai" to GeoPoint(19.0760, 72.8777),
+            "delhi" to GeoPoint(28.6139, 77.2090),
+            "hyderabad" to GeoPoint(17.3850, 78.4867),
+            "pune" to GeoPoint(18.5204, 73.8567),
+        )
+        return cityCoords.entries.firstOrNull { (city, _) -> hay.contains(city) }?.value
+    }
+
     /** Great-circle distance in kilometers between two GPS points. */
     fun haversineKm(a: GeoPoint, b: GeoPoint): Double {
         val r = 6371.0

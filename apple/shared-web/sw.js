@@ -1,4 +1,4 @@
-const CACHE = "fellowlift-pwa-v1.34.0-p1";
+const CACHE = "fellowlift-pwa-v1.34.0-p2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const ASSETS = [
   "./xlsx-reader.js",
   "./conferences-profile.js",
   "./conferences-intel.js",
+  "./maps-module.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
