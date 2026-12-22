@@ -45,7 +45,7 @@ struct ContentView: UIViewRepresentable {
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             if let url = navigationAction.request.url,
                let scheme = url.scheme?.lowercased(),
-               (scheme == "http" || scheme == "https"),
+               (scheme == "http" || scheme == "https" || scheme == "mailto"),
                navigationAction.navigationType == .linkActivated {
                 UIApplication.shared.open(url)
                 decisionHandler(.cancel)
