@@ -1,8 +1,10 @@
 package com.ankursingh.postdocfunding.data
 
 import android.content.Context
+import com.ankursingh.postdocfunding.util.ConferenceDiscovery
 import com.ankursingh.postdocfunding.util.ConferenceDiscoveryResult
 import com.ankursingh.postdocfunding.util.ConferenceEvent
+import com.ankursingh.postdocfunding.util.ConferenceEventFeedback
 import com.ankursingh.postdocfunding.util.ConferenceSourceFetchStatus
 import org.json.JSONArray
 import org.json.JSONObject
@@ -33,6 +35,65 @@ class ConferenceProfileStore(context: Context) {
             .apply()
     }
 
+    fun loadFeedback(profileId: String): Map<String, ConferenceEventFeedback> {
+        val raw = prefs.getString("u_${profileId}_conf_feedback_v1", null) ?: return emptyMap()
+        return runCatching {
+            val root = JSONObject(raw)
+            val map = mutableMapOf<String, ConferenceEventFeedback>()
+            root.keys().forEach { id ->
+                val o = root.getJSONObject(id)
+                val tArr = o.optJSONArray("completedTaskIds") ?: JSONArray()
+                map[id] = ConferenceEventFeedback(
+                    saved = o.optBoolean("saved", false),
+                    dismissed = o.optBoolean("dismissed", false),
+                    rating = o.optInt("rating", 0),
+                    completedTaskIds = (0 until tArr.length()).map { tArr.optString(it) }.toSet(),
+                    reminderEnabled = o.optBoolean("reminderEnabled", false),
+                    linkedTravelGrant = o.optBoolean("linkedTravelGrant", false),
+                )
+            }
+            map
+        }.getOrDefault(emptyMap())
+    }
+
+    fun saveFeedback(profileId: String, feedback: Map<String, ConferenceEventFeedback>) {
+        val root = JSONObject()
+        feedback.forEach { (id, f) ->
+            root.put(
+                id,
+                JSONObject().apply {
+                    put("saved", f.saved)
+                    put("dismissed", f.dismissed)
+                    put("rating", f.rating)
+                    put("completedTaskIds", JSONArray(f.completedTaskIds.toList()))
+                    put("reminderEnabled", f.reminderEnabled)
+                    put("linkedTravelGrant", f.linkedTravelGrant)
+                },
+            )
+        }
+        prefs.edit().putString("u_${profileId}_conf_feedback_v1", root.toString()).apply()
+    }
+
+    fun loadEnabledSources(profileId: String): Set<String> {
+        val raw = prefs.getString("u_${profileId}_conf_sources_v1", null)
+            ?: return ConferenceDiscovery.DEFAULT_SOURCES.filter { it.enabledByDefault }.map { it.id }.toSet()
+        return runCatching {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { arr.optString(it) }.toSet()
+        }.getOrDefault(ConferenceDiscovery.DEFAULT_SOURCES.filter { it.enabledByDefault }.map { it.id }.toSet())
+    }
+
+    fun saveEnabledSources(profileId: String, ids: Set<String>) {
+        prefs.edit().putString("u_${profileId}_conf_sources_v1", JSONArray(ids.toList()).toString()).apply()
+    }
+
+    fun loadBackendUrl(profileId: String): String =
+        prefs.getString("u_${profileId}_conf_backend_url_v1", "").orEmpty()
+
+    fun saveBackendUrl(profileId: String, url: String) {
+        prefs.edit().putString("u_${profileId}_conf_backend_url_v1", url.trim()).apply()
+    }
+
     fun loadCachedDiscovery(profileId: String): ConferenceDiscoveryResult? {
         val raw = prefs.getString("u_${profileId}_conf_events_cache_v1", null) ?: return null
         return runCatching {
@@ -41,6 +102,7 @@ class ConferenceProfileStore(context: Context) {
             val events = (0 until evArr.length()).mapNotNull { i ->
                 val o = evArr.optJSONObject(i) ?: return@mapNotNull null
                 val rArr = o.optJSONArray("matchReasons") ?: JSONArray()
+                val issnArr = o.optJSONArray("issn") ?: JSONArray()
                 ConferenceEvent(
                     id = o.optString("id"),
                     title = o.optString("title"),
@@ -50,6 +112,7 @@ class ConferenceProfileStore(context: Context) {
                     endDate = o.optString("endDate", ConferenceEvent.NOT_FOUND),
                     timeZone = o.optString("timeZone", ConferenceEvent.NOT_FOUND),
                     location = o.optString("location", ConferenceEvent.NOT_FOUND),
+                    mode = o.optString("mode", "Unknown"),
                     abstractDeadline = o.optString("abstractDeadline", ConferenceEvent.NOT_FOUND),
                     registrationDeadline = o.optString("registrationDeadline", ConferenceEvent.NOT_FOUND),
                     feesByCategory = o.optString("feesByCategory", ConferenceEvent.NOT_FOUND),
@@ -60,6 +123,12 @@ class ConferenceProfileStore(context: Context) {
                     lastVerifiedDate = o.optString("lastVerifiedDate", ""),
                     topic = o.optString("topic", ""),
                     description = o.optString("description", ""),
+                    issn = (0 until issnArr.length()).map { issnArr.optString(it) },
+                    worksCount = o.optInt("worksCount", 0),
+                    seriesKey = o.optString("seriesKey", ""),
+                    editionYear = if (o.has("editionYear") && !o.isNull("editionYear")) o.optInt("editionYear") else null,
+                    deadlineChangedFlag = o.optBoolean("deadlineChangedFlag", false),
+                    previousDeadline = o.optString("previousDeadline", ""),
                     isPastEdition = o.optBoolean("isPastEdition", false),
                     matchScore = o.optInt("matchScore", 0),
                     matchReasons = (0 until rArr.length()).map { rArr.optString(it) },
@@ -122,6 +191,7 @@ class ConferenceProfileStore(context: Context) {
                                 put("endDate", e.endDate)
                                 put("timeZone", e.timeZone)
                                 put("location", e.location)
+                                put("mode", e.mode)
                                 put("abstractDeadline", e.abstractDeadline)
                                 put("registrationDeadline", e.registrationDeadline)
                                 put("feesByCategory", e.feesByCategory)
@@ -132,6 +202,12 @@ class ConferenceProfileStore(context: Context) {
                                 put("lastVerifiedDate", e.lastVerifiedDate)
                                 put("topic", e.topic)
                                 put("description", e.description)
+                                put("issn", JSONArray(e.issn))
+                                put("worksCount", e.worksCount)
+                                put("seriesKey", e.seriesKey)
+                                if (e.editionYear != null) put("editionYear", e.editionYear)
+                                put("deadlineChangedFlag", e.deadlineChangedFlag)
+                                put("previousDeadline", e.previousDeadline)
                                 put("isPastEdition", e.isPastEdition)
                                 put("matchScore", e.matchScore)
                                 put("matchReasons", JSONArray(e.matchReasons))

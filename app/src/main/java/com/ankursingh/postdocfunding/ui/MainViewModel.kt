@@ -56,6 +56,7 @@ import com.ankursingh.postdocfunding.data.UserPrefsStore
 import com.ankursingh.postdocfunding.data.UserProfile
 import com.ankursingh.postdocfunding.data.VisitedItem
 import com.ankursingh.postdocfunding.sync.AutoSyncScheduler
+import com.ankursingh.postdocfunding.sync.ConferenceReminderScheduler
 import com.ankursingh.postdocfunding.sync.StorageSyncScheduler
 import com.ankursingh.postdocfunding.sync.SyncEngine
 import com.ankursingh.postdocfunding.util.AppStrings
@@ -63,6 +64,9 @@ import com.ankursingh.postdocfunding.util.BiometricAuthManager
 import com.ankursingh.postdocfunding.ui.components.GeneratedCoverLetterPreview
 import com.ankursingh.postdocfunding.util.ConferenceDiscovery
 import com.ankursingh.postdocfunding.util.ConferenceDiscoveryResult
+import com.ankursingh.postdocfunding.util.ConferenceEvent
+import com.ankursingh.postdocfunding.util.ConferenceEventFeedback
+import com.ankursingh.postdocfunding.util.ConferenceIntelligence
 import com.ankursingh.postdocfunding.util.ConferenceProfileExtractor
 import com.ankursingh.postdocfunding.util.CoverLetterGenerator
 import com.ankursingh.postdocfunding.util.CvParser
@@ -170,9 +174,12 @@ data class MainUiState(
     val recentlyVisited: List<VisitedItem> = emptyList(),
     // v1.27.0: Immediate Cover Letter Preview / Editor Dialog
     val coverLetterPreview: GeneratedCoverLetterPreview? = null,
-    // Phase 1: Conferences & Seminars Research Profile + live internet discovery cache
+    // Conferences & Seminars (Phases 1–5): Profile, discovery cache, feedback, sources, backend URL
     val conferenceProfile: ConferenceResearchProfile = ConferenceResearchProfile(),
     val conferenceDiscovery: ConferenceDiscoveryResult? = null,
+    val conferenceFeedback: Map<String, ConferenceEventFeedback> = emptyMap(),
+    val conferenceEnabledSources: Set<String> = ConferenceDiscovery.DEFAULT_SOURCES.filter { it.enabledByDefault }.map { it.id }.toSet(),
+    val conferenceBackendUrl: String = "",
     val isFetchingConferences: Boolean = false,
     val isImportingConfSource: Boolean = false,
     val confSourceBanner: String? = null,
@@ -319,6 +326,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 couplesConfig = prefs.loadCouplesConfig(active.id),
                 conferenceProfile = confProfileStore.load(active.id),
                 conferenceDiscovery = confProfileStore.loadCachedDiscovery(active.id),
+                conferenceFeedback = confProfileStore.loadFeedback(active.id),
+                conferenceEnabledSources = confProfileStore.loadEnabledSources(active.id),
+                conferenceBackendUrl = confProfileStore.loadBackendUrl(active.id),
                 confSourceBanner = null,
                 recentlyVisited = prefs.loadRecentlyVisited(active.id),
                 selectedProgram = null,
@@ -2874,11 +2884,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(isFetchingConferences = true, confSourceBanner = null) }
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
-                ConferenceDiscovery.fetchLive(snap.conferenceProfile, snap.activeProfile)
+                ConferenceDiscovery.fetchLive(
+                    confProfile = snap.conferenceProfile,
+                    mainProfile = snap.activeProfile,
+                    enabledSourceIds = snap.conferenceEnabledSources,
+                    backendBaseUrl = snap.conferenceBackendUrl,
+                    previousEvents = snap.conferenceDiscovery?.events.orEmpty(),
+                )
             }
             confProfileStore.saveCachedDiscovery(snap.activeProfile.id, result)
             val okCount = result.statuses.count { it.ok }
-            val msg = "Fetched ${result.events.size} event(s)/series from $okCount/${result.statuses.size} public source(s)."
+            val changed = result.events.count { it.deadlineChangedFlag }
+            val msg = buildString {
+                append("Fetched ${result.events.size} event(s)/series from $okCount/${result.statuses.size} source(s).")
+                if (changed > 0) append(" $changed deadline(s) changed!")
+            }
             _uiState.update {
                 it.copy(
                     isFetchingConferences = false,
@@ -2886,6 +2906,90 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     confSourceBanner = msg,
                 )
             }
+        }
+    }
+
+    private fun updateConfFeedback(eventId: String, transform: (ConferenceEventFeedback) -> ConferenceEventFeedback): Map<String, ConferenceEventFeedback> {
+        val pid = _uiState.value.activeProfile.id
+        val cur = _uiState.value.conferenceFeedback
+        val next = cur + (eventId to transform(cur[eventId] ?: ConferenceEventFeedback()))
+        confProfileStore.saveFeedback(pid, next)
+        _uiState.update { it.copy(conferenceFeedback = next) }
+        return next
+    }
+
+    fun toggleSaveConference(eventId: String) {
+        updateConfFeedback(eventId) { it.copy(saved = !it.saved, dismissed = false) }
+    }
+
+    fun toggleDismissConference(eventId: String) {
+        updateConfFeedback(eventId) { it.copy(dismissed = !it.dismissed, saved = if (!it.dismissed) false else it.saved) }
+    }
+
+    fun rateConference(eventId: String, stars: Int) {
+        val safe = stars.coerceIn(0, 5)
+        updateConfFeedback(eventId) { it.copy(rating = if (it.rating == safe) 0 else safe) }
+    }
+
+    fun toggleConferenceTask(eventId: String, taskId: String) {
+        updateConfFeedback(eventId) { fb ->
+            val set = if (taskId in fb.completedTaskIds) fb.completedTaskIds - taskId else fb.completedTaskIds + taskId
+            fb.copy(completedTaskIds = set)
+        }
+    }
+
+    fun toggleConferenceReminder(ev: ConferenceEvent) {
+        val cur = _uiState.value.conferenceFeedback[ev.id]?.reminderEnabled == true
+        val msg = if (!cur) {
+            val status = ConferenceReminderScheduler.scheduleForEvent(getApplication(), ev)
+            updateConfFeedback(ev.id) { it.copy(reminderEnabled = true, saved = true) }
+            status
+        } else {
+            ConferenceReminderScheduler.cancelForEvent(getApplication(), ev.id)
+            updateConfFeedback(ev.id) { it.copy(reminderEnabled = false) }
+            "Reminder cancelled for ${ev.title.take(30)}"
+        }
+        _uiState.update { it.copy(confSourceBanner = msg, statusToast = msg) }
+    }
+
+    fun linkConferenceTravelGrantToFunding(ev: ConferenceEvent) {
+        val pid = _uiState.value.activeProfile.id
+        val curCustoms = prefs.loadCustomPrograms(pid)
+        val grantProg = ConferenceIntelligence.buildTravelGrantFundingProgram(ev)
+        if (curCustoms.any { it.id == grantProg.id }) {
+            _uiState.update { it.copy(statusToast = "Travel grant already linked in Funding tracker.") }
+            return
+        }
+        val updated = listOf(grantProg) + curCustoms
+        prefs.saveCustomPrograms(pid, updated)
+        updateConfFeedback(ev.id) { it.copy(linkedTravelGrant = true, saved = true) }
+        val baseDs = FundingRepository.loadDataset(getApplication())
+        applyActiveProfileState(baseDs, _uiState.value.profiles, _uiState.value.activeProfile)
+        _uiState.update {
+            it.copy(
+                confSourceBanner = "Added '${grantProg.name}' to Funding & Fellowship Opportunities (amounts marked Verify).",
+                statusToast = "Travel grant added to Funding tracker!",
+            )
+        }
+    }
+
+    fun toggleConferenceSource(sourceId: String) {
+        val pid = _uiState.value.activeProfile.id
+        val cur = _uiState.value.conferenceEnabledSources
+        val next = if (sourceId in cur) cur - sourceId else cur + sourceId
+        confProfileStore.saveEnabledSources(pid, next)
+        _uiState.update { it.copy(conferenceEnabledSources = next) }
+    }
+
+    fun saveConferenceBackendUrl(url: String) {
+        val pid = _uiState.value.activeProfile.id
+        val clean = url.trim()
+        confProfileStore.saveBackendUrl(pid, clean)
+        _uiState.update {
+            it.copy(
+                conferenceBackendUrl = clean,
+                confSourceBanner = if (clean.isBlank()) "Cleared backend URL — using direct zero-key public APIs." else "Saved backend URL: $clean",
+            )
         }
     }
 }
