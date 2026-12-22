@@ -216,6 +216,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
 <script src="./conferences-intel.js"></script>
 <script src="./maps-module.js"></script>
 <script src="./auth-sync.js"></script>
+<script src="./productivity-suite.js"></script>
 <script>
 (function(){
   const DATA = window.FELLOWLIFT_DATA;
@@ -695,6 +696,14 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
         else if (id === "backup") exportBackupJson();
         else if (id === "sync") openSync();
         else if (id === "feedback") openFeedback();
+        else if (id === "board") {
+          if (window.FLProductivity) {
+            window.FLProductivity.renderModal(document.getElementById("modalRoot"), {
+              state, programs: allPrograms(), save, toast, downloadFile, onClose: closeModal,
+              onApplySearch: (q) => { state.posSearch = q; state.tab = "positions"; save(); render(); },
+            });
+          }
+        }
         else if (id === "settings") openSettings();
         else if (id === "help") openHelp();
         else if (id === "theme") { state.light = !state.light; save(); render(); }
