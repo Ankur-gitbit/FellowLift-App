@@ -537,11 +537,13 @@
 
       root.querySelector("#syClose").onclick = onClose;
       if (root.querySelector("#syOut")) root.querySelector("#syOut").onclick = () => { state.account = null; save(); toast("Signed out."); draw(); };
-      if (root.querySelector("#syGoogle")) root.querySelector("#syGoogle").onclick = () => {
-        const email = prompt("Enter Google account email for this browser preview:", "researcher@gmail.com");
-        if (!email || !email.includes("@")) return;
-        state.account = { email: email.trim(), name: email.split("@")[0], method: "Google (Browser Preview)", at: new Date().toISOString() };
-        save(); toast("Connected " + state.account.email); draw();
+      if (root.querySelector("#syGoogle")) root.querySelector("#syGoogle").onclick = async () => {
+        if (window.FLAuthSync?.supportsAppleSignIn()) {
+          window.FLAuthSync.triggerAppleSignIn();
+          toast("Opening Sign in with Apple (Guideline 4.8)…");
+          return;
+        }
+        toast("Guest mode active. Configure a public OAuth 2.0 PKCE client ID (openid email profile only — zero Gmail scope) on your backend to enable remote Google Sign-In.");
       };
       if (root.querySelector("#syTabIn")) root.querySelector("#syTabIn").onclick = () => { authTab = "signin"; draw(); };
       if (root.querySelector("#syTabUp")) root.querySelector("#syTabUp").onclick = () => { authTab = "signup"; draw(); };
@@ -847,6 +849,7 @@ ${profileName || "New Researcher"}`;
         { id: "positions", ic: "🧭", label: "Positions Tracker" },
         { id: "couples", ic: "👥", label: "Friends & Couples Hub" },
         { id: "conferences", ic: "🎤", label: "Conferences & Profile" },
+        { id: "board", ic: "🧰", label: "Planning Board & Vault" },
         { id: "map", ic: "🗺", label: "Clustered Lab Map" },
         { id: "network", ic: "🕸", label: "Research Network Tree" },
       ]},
