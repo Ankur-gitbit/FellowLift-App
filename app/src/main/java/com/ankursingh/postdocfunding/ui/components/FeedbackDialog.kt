@@ -89,7 +89,7 @@ fun FeedbackDialog(
                     Icon(Icons.Default.Feedback, contentDescription = null, tint = ScientificColors.Cyan, modifier = Modifier.size(19.dp))
                     Column {
                         Text("Suggestion & Feedback", color = ScientificColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        Text("Routed to ${updSettings.repo} with timestamps", color = ScientificColors.Cyan, fontSize = 9.5.sp)
+                        Text("made by- Ankur Singh • ${updSettings.repo}", color = ScientificColors.Cyan, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {

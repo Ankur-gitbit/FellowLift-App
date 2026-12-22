@@ -9,9 +9,9 @@
   <key>CFBundleIdentifier</key>
   <string>com.ankursingh.fellowlift.macos</string>
   <key>CFBundleVersion</key>
-  <string>32</string>
+  <string>33</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.32.0</string>
+  <string>1.33.0</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleExecutable</key>

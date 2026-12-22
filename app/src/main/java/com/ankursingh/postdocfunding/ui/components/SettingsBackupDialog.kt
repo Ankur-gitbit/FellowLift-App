@@ -351,9 +351,16 @@ fun SettingsBackupDialog(
 
             Spacer(Modifier.height(2.dp))
             Text(
-                "Build ${AppVersion.DISPLAY_BADGE} • Code #${AppVersion.VERSION_CODE} • ${AppVersion.BUILD_DATE}",
+                "FellowLift ${AppVersion.DISPLAY_BADGE} • ${AppVersion.CREATOR}",
+                color = ScientificColors.Cyan,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+            )
+            Text(
+                "Code #${AppVersion.VERSION_CODE} • ${AppVersion.BUILD_DATE}",
                 color = ScientificColors.TextMuted,
-                fontSize = 9.5.sp,
+                fontSize = 9.sp,
                 fontFamily = FontFamily.Monospace,
             )
             Button(

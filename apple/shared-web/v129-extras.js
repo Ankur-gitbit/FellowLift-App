@@ -1,7 +1,7 @@
 /* FellowLift v1.29.0 (draft-29) — Lab Recommendations, Interactive Network Map & GitHub Auto-Updater */
 (function () {
-  const CURRENT_VERSION = "1.32.0";
-  const CURRENT_DRAFT = "draft-32";
+  const CURRENT_VERSION = "1.33.0";
+  const CURRENT_DRAFT = "draft-33";
   const DEFAULT_REPO = "Ankur-gitbit/FellowLift-App";
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -486,7 +486,7 @@
         <div class="row-sb">
           <div>
             <h3 style="margin:0;">⚙ Settings & Auto-Update</h3>
-            <div style="font-size:10px;color:var(--tx2);">FellowLift v${CURRENT_VERSION} (${CURRENT_DRAFT}) • iPhone & MacBook Edition</div>
+            <div style="font-size:10px;color:var(--tx2);">FellowLift v${CURRENT_VERSION} (${CURRENT_DRAFT}) • <b style="color:var(--cyan);">made by- Ankur Singh</b></div>
           </div>
           <button class="ibtn" id="stClose">✕</button>
         </div>
@@ -689,7 +689,7 @@
         <div class="row-sb">
           <div>
             <h3 style="margin:0;">💬 Suggestion &amp; Feedback</h3>
-            <div style="font-size:10px;color:var(--cyan);">Routed to ${esc(repo)} with timestamps</div>
+            <div style="font-size:10px;color:var(--cyan);">made by- Ankur Singh • Routed to ${esc(repo)} with timestamps</div>
           </div>
           <button class="ibtn" id="fbClose">✕</button>
         </div>

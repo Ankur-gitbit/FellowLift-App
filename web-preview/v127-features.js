@@ -454,6 +454,7 @@
       root.classList.remove("hidden");
       root.innerHTML = `<div class="modal">
         <div class="row-sb"><h3 style="margin:0;">? Help & Parameter Glossary (${list.length})</h3><button class="ibtn" id="hpClose">✕</button></div>
+        <div style="font-size:9.5px;color:var(--cyan);font-weight:700;margin-top:2px;">FellowLift • made by- Ankur Singh</div>
         <input id="hpInp" placeholder="Search PPP, Haversine, Co-Living, Clustering…" value="${esc(q)}" style="width:100%;margin-top:8px;" />
         <div class="grid" style="margin-top:10px;gap:6px;max-height:52dvh;overflow-y:auto;">
           ${list.map((g) => `<div class="card" style="background:var(--elev);padding:9px 11px;">
@@ -873,6 +874,7 @@ ${profileName || "New Researcher"}`;
     root.classList.remove("hidden");
     root.innerHTML = `<div class="modal" style="max-width:460px;">
       <div class="row-sb"><h3 style="margin:0;">☰ All Menu Options (21)</h3><button class="ibtn" id="fmClose">✕</button></div>
+      <div style="font-size:9px;color:var(--cyan);font-weight:700;margin-top:2px;">FellowLift • made by- Ankur Singh</div>
       <div class="grid" style="margin-top:10px;gap:10px;max-height:66dvh;overflow-y:auto;">
         ${groups.map((g) => `<div>
           <div style="font-size:9.5px;font-weight:800;color:var(--cyan);text-transform:uppercase;margin-bottom:5px;">${g.title}</div>

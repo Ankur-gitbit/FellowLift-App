@@ -168,7 +168,7 @@ fun HelpGlossaryDialog(
                         Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, tint = ScientificColors.Cyan)
                         Column {
                             Text("Help & Parameter Glossary", color = ScientificColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            Text("Tap or long-press any '?' icon across FellowLift for quick explanations", color = ScientificColors.TextMuted, fontSize = 9.5.sp)
+                            Text("FellowLift • made by- Ankur Singh", color = ScientificColors.Cyan, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {

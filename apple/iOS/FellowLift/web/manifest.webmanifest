@@ -2,7 +2,7 @@
   "id": "./?source=pwa",
   "name": "FellowLift — Global Funding & Career Intelligence",
   "short_name": "FellowLift",
-  "description": "Compare global fellowships, postdoc/PhD/faculty/industry openings, 40 curated labs with emails & Scholar links, Friends & Couples co-location matching, and offline Excel/CSV exports in any browser.",
+  "description": "made by- Ankur Singh — Compare global fellowships, postdoc/PhD/faculty/industry openings, 40 curated labs with emails & Scholar links, Friends & Couples co-location matching, and offline Excel/CSV exports in any browser.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
