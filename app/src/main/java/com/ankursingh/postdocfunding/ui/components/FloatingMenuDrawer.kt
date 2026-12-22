@@ -73,6 +73,7 @@ data class FloatingMenuActions(
     val onHandles: () -> Unit,
     val onMyTracker: () -> Unit,
     val onLabs: () -> Unit,
+    val onConferences: () -> Unit = {},
     val onGoogleAccount: () -> Unit,
     val onHelp: () -> Unit,
     val onFeedback: () -> Unit = {},
@@ -182,6 +183,7 @@ fun FloatingMenuDrawerOverlay(
                         MenuEntry("Connected Social Handles", Icons.Default.Link, ScientificColors.Emerald, actions.onHandles),
                         MenuEntry("My Fellowship Tracker", Icons.Default.Checklist, ScientificColors.Emerald, actions.onMyTracker),
                         MenuEntry("Lab Matcher (40 Labs)", Icons.Default.Science, ScientificColors.Amber, actions.onLabs),
+                        MenuEntry("Conferences & Profile", Icons.Default.Checklist, ScientificColors.Violet, actions.onConferences),
                     ),
                     onDismiss = onDismiss,
                 )

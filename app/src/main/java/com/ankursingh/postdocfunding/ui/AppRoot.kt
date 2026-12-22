@@ -97,6 +97,7 @@ import com.ankursingh.postdocfunding.ui.components.SecuritySettingsDialog
 import com.ankursingh.postdocfunding.ui.components.SettingsBackupDialog
 import com.ankursingh.postdocfunding.ui.components.SocialHandlesDialog
 import com.ankursingh.postdocfunding.ui.components.UploadSourceDialog
+import com.ankursingh.postdocfunding.ui.screens.ConferencesScreen
 import com.ankursingh.postdocfunding.ui.screens.CountrySheetScreen
 import com.ankursingh.postdocfunding.ui.screens.CouplesHubScreen
 import com.ankursingh.postdocfunding.ui.screens.OverviewCanvasScreen
@@ -480,25 +481,64 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                 val cSel = state.activeHub == AppHub.COUPLES
                 Box(
                     modifier = Modifier
-                        .weight(0.95f)
+                        .weight(0.85f)
                         .clip(RoundedCornerShape(9.dp))
                         .background(if (cSel) ScientificColors.CoralDim else ScientificColors.BgCard)
                         .border(1.dp, if (cSel) ScientificColors.Coral else ScientificColors.Border, RoundedCornerShape(9.dp))
                         .clickable { vm.selectHub(AppHub.COUPLES) }
-                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        "💑 Couples",
+                        "💑 Co-Live",
                         color = if (cSel) ScientificColors.Coral else ScientificColors.TextSecondary,
-                        fontSize = 9.5.sp,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                val cfSel = state.activeHub == AppHub.CONFERENCES
+                Box(
+                    modifier = Modifier
+                        .weight(0.85f)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(if (cfSel) ScientificColors.EmeraldDim else ScientificColors.BgCard)
+                        .border(1.dp, if (cfSel) ScientificColors.Emerald else ScientificColors.Border, RoundedCornerShape(9.dp))
+                        .clickable { vm.selectHub(AppHub.CONFERENCES) }
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "🎤 Events",
+                        color = if (cfSel) ScientificColors.Emerald else ScientificColors.TextSecondary,
+                        fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                     )
                 }
             }
 
-            if (state.activeHub == AppHub.COUPLES) {
+            if (state.activeHub == AppHub.CONFERENCES) {
+                ConferencesScreen(
+                    profile = state.conferenceProfile,
+                    isImporting = state.isImportingConfSource,
+                    bannerMessage = state.confSourceBanner,
+                    defaultOrcid = state.activeProfile.handles.orcid,
+                    onImportDocUri = vm::importConferenceDocUri,
+                    onImportText = vm::importConferenceText,
+                    onImportUrl = vm::importConferenceUrl,
+                    onImportOrcid = vm::importConferenceOrcid,
+                    onAddManualItem = vm::addManualConferenceItem,
+                    onUpdateItem = vm::updateConferenceItem,
+                    onToggleConfirmItem = vm::toggleConfirmConferenceItem,
+                    onDeleteItem = vm::deleteConferenceItem,
+                    onDeleteSource = vm::deleteConferenceSource,
+                    onConfirmProfile = vm::confirmConferenceProfile,
+                    onSetExternalConsent = vm::setConferenceExternalConsent,
+                    onWipeProfile = vm::wipeConferenceProfile,
+                    onDismissBanner = vm::clearConferenceBanner,
+                )
+            } else if (state.activeHub == AppHub.COUPLES) {
                 CouplesHubScreen(
                     labs = state.labs,
                     countries = ds.countries,
@@ -1099,6 +1139,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             onHandles = { vm.setShowHandlesDialog(true) },
             onMyTracker = { vm.setShowMyTrackerDialog(true) },
             onLabs = { vm.openLabsExplorer("ALL") },
+            onConferences = { vm.selectHub(AppHub.CONFERENCES) },
             onGoogleAccount = { vm.setShowGoogleSyncDialog(true) },
             onHelp = { vm.setShowHelpGlossaryDialog(true) },
             onFeedback = { showFeedbackDialog = true },
