@@ -1,4 +1,4 @@
-const CACHE = "fellowlift-pwa-v1.33.0-conf-p5";
+const CACHE = "fellowlift-pwa-v1.34.0";
 const ASSETS = [
   "./",
   "./index.html",

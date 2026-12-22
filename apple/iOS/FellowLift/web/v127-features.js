@@ -846,6 +846,7 @@ ${profileName || "New Researcher"}`;
         { id: "countries", ic: "🌍", label: "Country Fellowships" },
         { id: "positions", ic: "🧭", label: "Positions Tracker" },
         { id: "couples", ic: "👥", label: "Friends & Couples Hub" },
+        { id: "conferences", ic: "🎤", label: "Conferences & Profile" },
         { id: "map", ic: "🗺", label: "Clustered Lab Map" },
         { id: "network", ic: "🕸", label: "Research Network Tree" },
       ]},

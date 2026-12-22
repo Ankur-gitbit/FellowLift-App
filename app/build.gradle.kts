@@ -11,8 +11,8 @@ android {
         applicationId = "com.ankursingh.postdocfunding"
         minSdk = 26
         targetSdk = 37
-        versionCode = 33
-        versionName = "1.33.0-draft33"
+        versionCode = 34
+        versionName = "1.34.0-draft34"
         vectorDrawables {
             useSupportLibrary = true
         }
