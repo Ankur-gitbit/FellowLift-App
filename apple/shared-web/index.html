@@ -18,6 +18,7 @@
 <link rel="preload" as="script" href="./v129-extras.js" />
 <link rel="preload" as="script" href="./xlsx-reader.js" />
 <link rel="preload" as="script" href="./xlsx-writer.js" />
+<link rel="preload" as="script" href="./conferences-profile.js" />
 <title>FellowLift v1.33.0 (draft-33) — made by- Ankur Singh</title>
 <style>
 /* Soft Pastel Design Language — calm slate-midnight dark & airy porcelain light */
@@ -186,6 +187,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
 <script src="./v127-features.js"></script>
 <script src="./v129-extras.js"></script>
 <script src="./xlsx-writer.js"></script>
+<script src="./conferences-profile.js"></script>
 <script>
 (function(){
   const DATA = window.FELLOWLIFT_DATA;
@@ -630,7 +632,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
       onClose: closeModal,
       onAction: (id) => {
         closeModal();
-        if (["canvas","countries","positions","couples","compare","datasheet"].includes(id)) { state.tab = id; save(); render(); }
+        if (["canvas","countries","positions","couples","conferences","compare","datasheet"].includes(id)) { state.tab = id; save(); render(); }
         else if (id === "map") openMap(null);
         else if (id === "network") openNetwork();
         else if (id === "import") openImport();
@@ -655,6 +657,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     {id:"countries", ic:"🌍", label:"Countries"},
     {id:"positions", ic:"🧭", label:"Positions"},
     {id:"couples", ic:"👥", label:"Co-Live"},
+    {id:"conferences", ic:"🎤", label:"Events"},
     {id:"compare", ic:"⚖️", label:"Compare"},
     {id:"datasheet", ic:"🗂️", label:"Sheet"},
   ];
@@ -1323,6 +1326,20 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     else if (state.tab === "countries") renderCountries(main);
     else if (state.tab === "positions") renderPositions(main);
     else if (state.tab === "couples") renderCouples(main);
+    else if (state.tab === "conferences") {
+      if (window.FLConferencesProfile) {
+        window.FLConferencesProfile.renderView(main, {
+          toast,
+          closeModal,
+          openModal: (html, bind) => {
+            const mr = document.getElementById("modalRoot");
+            mr.innerHTML = html;
+            mr.classList.remove("hidden");
+            if (bind) bind();
+          },
+        });
+      }
+    }
     else if (state.tab === "compare") renderCompare(main);
     else renderDatasheet(main);
   }
@@ -1375,7 +1392,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
 
   // Deep-link hash support for PWA shortcuts (#canvas, #positions, #couples, #datasheet)
   const hashTab = String(location.hash || "").replace("#", "");
-  if (["canvas","countries","positions","couples","compare","datasheet"].includes(hashTab)) {
+  if (["canvas","countries","positions","couples","conferences","compare","datasheet"].includes(hashTab)) {
     state.tab = hashTab;
   }
 
