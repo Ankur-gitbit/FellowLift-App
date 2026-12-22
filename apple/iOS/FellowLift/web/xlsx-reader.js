@@ -43,7 +43,7 @@
     return new Uint8Array(await res.arrayBuffer());
   }
 
-  async function unzipEntries(arrayBuffer) {
+  async function unzipEntries(arrayBuffer, prefix = "xl/") {
     const buf = new Uint8Array(arrayBuffer);
     const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
     // Find End of Central Directory (0x06054b50)
@@ -68,7 +68,7 @@
       const name = dec.decode(buf.subarray(ptr + 46, ptr + 46 + nameLen));
       ptr += 46 + nameLen + extraLen + commentLen;
 
-      if (!name.startsWith("xl/")) continue;
+      if (prefix && !name.startsWith(prefix)) continue;
       const lNameLen = dv.getUint16(localOff + 26, true);
       const lExtraLen = dv.getUint16(localOff + 28, true);
       const dataStart = localOff + 30 + lNameLen + lExtraLen;
@@ -211,5 +211,5 @@
     }).filter(Boolean);
   }
 
-  window.FellowLiftImport = { parseDelimited, parseXlsx, rowsToPositions };
+  window.FellowLiftImport = { parseDelimited, parseXlsx, rowsToPositions, unzipEntries };
 })();

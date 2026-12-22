@@ -11,6 +11,8 @@ import com.ankursingh.postdocfunding.data.AutoSyncConfig
 import com.ankursingh.postdocfunding.data.BiometricCapability
 import com.ankursingh.postdocfunding.data.BiometricStatus
 import com.ankursingh.postdocfunding.data.CompareItem
+import com.ankursingh.postdocfunding.data.ConferenceProfileStore
+import com.ankursingh.postdocfunding.data.ConferenceResearchProfile
 import com.ankursingh.postdocfunding.data.ComputedProgramFinancials
 import com.ankursingh.postdocfunding.data.ConnectedHandles
 import com.ankursingh.postdocfunding.data.Country
@@ -34,6 +36,9 @@ import com.ankursingh.postdocfunding.data.HouseholdMode
 import com.ankursingh.postdocfunding.data.LabsRepository
 import com.ankursingh.postdocfunding.data.LiveCheckReport
 import com.ankursingh.postdocfunding.data.OpportunityLevel
+import com.ankursingh.postdocfunding.data.ProfileItemCategory
+import com.ankursingh.postdocfunding.data.ProfileSourceKind
+import com.ankursingh.postdocfunding.data.ProvenanceItem
 import com.ankursingh.postdocfunding.data.ProfileAuthConfig
 import com.ankursingh.postdocfunding.data.ProgramRecommendation
 import com.ankursingh.postdocfunding.data.ProgramTrackerRecord
@@ -51,11 +56,18 @@ import com.ankursingh.postdocfunding.data.UserPrefsStore
 import com.ankursingh.postdocfunding.data.UserProfile
 import com.ankursingh.postdocfunding.data.VisitedItem
 import com.ankursingh.postdocfunding.sync.AutoSyncScheduler
+import com.ankursingh.postdocfunding.sync.ConferenceReminderScheduler
 import com.ankursingh.postdocfunding.sync.StorageSyncScheduler
 import com.ankursingh.postdocfunding.sync.SyncEngine
 import com.ankursingh.postdocfunding.util.AppStrings
 import com.ankursingh.postdocfunding.util.BiometricAuthManager
 import com.ankursingh.postdocfunding.ui.components.GeneratedCoverLetterPreview
+import com.ankursingh.postdocfunding.util.ConferenceDiscovery
+import com.ankursingh.postdocfunding.util.ConferenceDiscoveryResult
+import com.ankursingh.postdocfunding.util.ConferenceEvent
+import com.ankursingh.postdocfunding.util.ConferenceEventFeedback
+import com.ankursingh.postdocfunding.util.ConferenceIntelligence
+import com.ankursingh.postdocfunding.util.ConferenceProfileExtractor
 import com.ankursingh.postdocfunding.util.CoverLetterGenerator
 import com.ankursingh.postdocfunding.util.CvParser
 import com.ankursingh.postdocfunding.util.ExternalIntegrations
@@ -162,6 +174,15 @@ data class MainUiState(
     val recentlyVisited: List<VisitedItem> = emptyList(),
     // v1.27.0: Immediate Cover Letter Preview / Editor Dialog
     val coverLetterPreview: GeneratedCoverLetterPreview? = null,
+    // Conferences & Seminars (Phases 1–5): Profile, discovery cache, feedback, sources, backend URL
+    val conferenceProfile: ConferenceResearchProfile = ConferenceResearchProfile(),
+    val conferenceDiscovery: ConferenceDiscoveryResult? = null,
+    val conferenceFeedback: Map<String, ConferenceEventFeedback> = emptyMap(),
+    val conferenceEnabledSources: Set<String> = ConferenceDiscovery.DEFAULT_SOURCES.filter { it.enabledByDefault }.map { it.id }.toSet(),
+    val conferenceBackendUrl: String = "",
+    val isFetchingConferences: Boolean = false,
+    val isImportingConfSource: Boolean = false,
+    val confSourceBanner: String? = null,
     // Biometric & Multi-User Security state
     val securitySettings: SecuritySettings = SecuritySettings(),
     val authConfigs: Map<String, ProfileAuthConfig> = emptyMap(),
@@ -198,6 +219,7 @@ data class MainUiState(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = UserPrefsStore(application)
+    private val confProfileStore = ConferenceProfileStore(application)
     private val securityStore = SecurityStore(application)
     private val authTsFmt = DateTimeFormatter.ofPattern("MM-dd HH:mm")
     private val _uiState = MutableStateFlow(MainUiState())
@@ -302,6 +324,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 datasheetLayout = prefs.loadDatasheetLayout(active.id),
                 programIncorporatedDates = prefs.loadProgramIncorporatedDates(active.id),
                 couplesConfig = prefs.loadCouplesConfig(active.id),
+                conferenceProfile = confProfileStore.load(active.id),
+                conferenceDiscovery = confProfileStore.loadCachedDiscovery(active.id),
+                conferenceFeedback = confProfileStore.loadFeedback(active.id),
+                conferenceEnabledSources = confProfileStore.loadEnabledSources(active.id),
+                conferenceBackendUrl = confProfileStore.loadBackendUrl(active.id),
+                confSourceBanner = null,
                 recentlyVisited = prefs.loadRecentlyVisited(active.id),
                 selectedProgram = null,
             )
@@ -2639,5 +2667,329 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         "High" -> 1
         "Medium" -> 2
         else -> 3
+    }
+
+    // ---------- Phase 1: Conferences & Seminars Research Profile ----------
+
+    private fun saveConfProfile(updated: ConferenceResearchProfile, banner: String? = null) {
+        val pid = _uiState.value.activeProfile.id
+        confProfileStore.save(pid, updated)
+        _uiState.update {
+            it.copy(
+                conferenceProfile = updated,
+                confSourceBanner = banner ?: it.confSourceBanner,
+            )
+        }
+    }
+
+    private fun mergeConfBundle(bundle: com.ankursingh.postdocfunding.util.ExtractionBundle) {
+        val cur = _uiState.value.conferenceProfile
+        val existingKeys = cur.items.map { "${it.category.name}::${it.value.lowercase()}" }.toSet()
+        val freshItems = bundle.items.filter { "${it.category.name}::${it.value.lowercase()}" !in existingKeys }
+        val updated = cur.copy(
+            sources = listOf(bundle.source) + cur.sources,
+            items = freshItems + cur.items,
+            isConfirmed = false,
+            lastUpdatedAt = ConferenceProfileExtractor.nowTs(),
+        )
+        val msg = buildString {
+            append("${bundle.source.label}: ${bundle.source.statusDetail}")
+            if (bundle.source.instructionWarning.isNotBlank()) append(" • ${bundle.source.instructionWarning}")
+        }
+        saveConfProfile(updated, banner = msg)
+    }
+
+    fun clearConferenceBanner() {
+        _uiState.update { it.copy(confSourceBanner = null) }
+    }
+
+    fun importConferenceDocUri(uri: Uri) {
+        _uiState.update { it.copy(isImportingConfSource = true, confSourceBanner = null) }
+        viewModelScope.launch {
+            val bundle = withContext(Dispatchers.IO) {
+                runCatching {
+                    val (name, text) = CvParser.extractTextFromUri(getApplication(), uri)
+                    val lower = name.lowercase()
+                    val kind = when {
+                        lower.endsWith(".pdf") -> ProfileSourceKind.CV_PDF
+                        lower.endsWith(".docx") -> ProfileSourceKind.CV_DOCX
+                        else -> ProfileSourceKind.DOCUMENT
+                    }
+                    ConferenceProfileExtractor.extractFromText(text, kind, name, uri.toString())
+                }.getOrElse { err ->
+                    com.ankursingh.postdocfunding.util.ExtractionBundle(
+                        source = com.ankursingh.postdocfunding.data.ProfileSourceRecord(
+                            kind = ProfileSourceKind.DOCUMENT,
+                            label = "Uploaded Document",
+                            ref = uri.toString(),
+                            status = com.ankursingh.postdocfunding.data.ProfileSourceStatus.ERROR,
+                            statusDetail = "Could not read file (${err.message ?: "unknown error"}). Try a text-based PDF, DOCX, TXT, or paste text.",
+                            importedAt = ConferenceProfileExtractor.nowTs(),
+                        ),
+                        items = emptyList(),
+                    )
+                }
+            }
+            _uiState.update { it.copy(isImportingConfSource = false) }
+            mergeConfBundle(bundle)
+        }
+    }
+
+    fun importConferenceText(label: String, text: String) {
+        val bundle = ConferenceProfileExtractor.extractFromText(
+            rawText = text,
+            sourceKind = ProfileSourceKind.PASTED_TEXT,
+            sourceLabel = label.trim().ifBlank { "Pasted Text" },
+        )
+        mergeConfBundle(bundle)
+    }
+
+    fun importConferenceUrl(rawUrl: String) {
+        _uiState.update { it.copy(isImportingConfSource = true, confSourceBanner = null) }
+        viewModelScope.launch {
+            val bundle = withContext(Dispatchers.IO) { ConferenceProfileExtractor.fetchAndExtractFromUrl(rawUrl) }
+            _uiState.update { it.copy(isImportingConfSource = false) }
+            mergeConfBundle(bundle)
+        }
+    }
+
+    fun importConferenceOrcid(rawOrcid: String) {
+        _uiState.update { it.copy(isImportingConfSource = true, confSourceBanner = null) }
+        viewModelScope.launch {
+            val bundle = withContext(Dispatchers.IO) { ConferenceProfileExtractor.fetchFromOrcid(rawOrcid) }
+            _uiState.update { it.copy(isImportingConfSource = false) }
+            mergeConfBundle(bundle)
+        }
+    }
+
+    fun addManualConferenceItem(category: ProfileItemCategory, value: String) {
+        val clean = ConferenceProfileExtractor.sanitizeUntrustedText(value, maxChars = 160)
+        if (clean.isBlank()) return
+        val cur = _uiState.value.conferenceProfile
+        val item = ProvenanceItem(
+            category = category,
+            value = clean,
+            sourceKind = ProfileSourceKind.MANUAL,
+            sourceLabel = "Manual Entry",
+            excerpt = clean,
+            confirmed = true,
+            editedByUser = true,
+            addedAt = ConferenceProfileExtractor.nowTs(),
+        )
+        saveConfProfile(
+            cur.copy(
+                items = listOf(item) + cur.items,
+                isConfirmed = false,
+                lastUpdatedAt = ConferenceProfileExtractor.nowTs(),
+            ),
+            banner = "Added manual ${category.shortLabel} item. Tap Confirm Profile when ready.",
+        )
+    }
+
+    fun updateConferenceItem(id: String, newValue: String) {
+        val clean = ConferenceProfileExtractor.sanitizeUntrustedText(newValue, maxChars = 160)
+        if (clean.isBlank()) return
+        val cur = _uiState.value.conferenceProfile
+        val updatedItems = cur.items.map { item ->
+            if (item.id == id) item.copy(value = clean, editedByUser = true, confirmed = false) else item
+        }
+        saveConfProfile(
+            cur.copy(items = updatedItems, isConfirmed = false, lastUpdatedAt = ConferenceProfileExtractor.nowTs()),
+            banner = "Item updated. Re-confirm profile before matching.",
+        )
+    }
+
+    fun toggleConfirmConferenceItem(id: String) {
+        val cur = _uiState.value.conferenceProfile
+        val updatedItems = cur.items.map { item ->
+            if (item.id == id) item.copy(confirmed = !item.confirmed) else item
+        }
+        saveConfProfile(cur.copy(items = updatedItems, lastUpdatedAt = ConferenceProfileExtractor.nowTs()))
+    }
+
+    fun deleteConferenceItem(id: String) {
+        val cur = _uiState.value.conferenceProfile
+        val remaining = cur.items.filterNot { it.id == id }
+        saveConfProfile(
+            cur.copy(
+                items = remaining,
+                isConfirmed = if (remaining.none { it.confirmed }) false else cur.isConfirmed,
+                lastUpdatedAt = ConferenceProfileExtractor.nowTs(),
+            ),
+            banner = "Deleted profile item.",
+        )
+    }
+
+    fun deleteConferenceSource(sourceId: String) {
+        val cur = _uiState.value.conferenceProfile
+        val remainingSources = cur.sources.filterNot { it.id == sourceId }
+        val remainingItems = cur.items.filterNot { it.sourceId == sourceId }
+        saveConfProfile(
+            cur.copy(
+                sources = remainingSources,
+                items = remainingItems,
+                isConfirmed = if (remainingItems.none { it.confirmed }) false else cur.isConfirmed,
+                lastUpdatedAt = ConferenceProfileExtractor.nowTs(),
+            ),
+            banner = "Removed source and its extracted items.",
+        )
+    }
+
+    fun confirmConferenceProfile() {
+        val cur = _uiState.value.conferenceProfile
+        if (cur.items.isEmpty()) return
+        val ts = ConferenceProfileExtractor.nowTs()
+        val confirmedItems = cur.items.map { it.copy(confirmed = true) }
+        saveConfProfile(
+            cur.copy(
+                items = confirmedItems,
+                isConfirmed = true,
+                confirmedAt = ts,
+                lastUpdatedAt = ts,
+            ),
+            banner = "Profile confirmed (${confirmedItems.size} items) at $ts.",
+        )
+    }
+
+    fun setConferenceExternalConsent(allow: Boolean) {
+        val cur = _uiState.value.conferenceProfile
+        val ts = if (allow) ConferenceProfileExtractor.nowTs() else ""
+        saveConfProfile(
+            cur.copy(
+                consent = cur.consent.copy(allowExternalModel = allow, consentGrantedAt = ts),
+                lastUpdatedAt = ConferenceProfileExtractor.nowTs(),
+            ),
+            banner = if (allow) {
+                "External model consent recorded (still local-only in Phase 1)."
+            } else {
+                "External model consent revoked. Local-only extraction enforced."
+            },
+        )
+    }
+
+    fun wipeConferenceProfile() {
+        confProfileStore.delete(_uiState.value.activeProfile.id)
+        _uiState.update {
+            it.copy(
+                conferenceProfile = ConferenceResearchProfile(),
+                conferenceDiscovery = null,
+                confSourceBanner = "Research profile permanently deleted.",
+            )
+        }
+    }
+
+    fun fetchLiveConferences() {
+        if (_uiState.value.isFetchingConferences) return
+        val snap = _uiState.value
+        _uiState.update { it.copy(isFetchingConferences = true, confSourceBanner = null) }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                ConferenceDiscovery.fetchLive(
+                    confProfile = snap.conferenceProfile,
+                    mainProfile = snap.activeProfile,
+                    enabledSourceIds = snap.conferenceEnabledSources,
+                    backendBaseUrl = snap.conferenceBackendUrl,
+                    previousEvents = snap.conferenceDiscovery?.events.orEmpty(),
+                )
+            }
+            confProfileStore.saveCachedDiscovery(snap.activeProfile.id, result)
+            val okCount = result.statuses.count { it.ok }
+            val changed = result.events.count { it.deadlineChangedFlag }
+            val msg = buildString {
+                append("Fetched ${result.events.size} event(s)/series from $okCount/${result.statuses.size} source(s).")
+                if (changed > 0) append(" $changed deadline(s) changed!")
+            }
+            _uiState.update {
+                it.copy(
+                    isFetchingConferences = false,
+                    conferenceDiscovery = result,
+                    confSourceBanner = msg,
+                )
+            }
+        }
+    }
+
+    private fun updateConfFeedback(eventId: String, transform: (ConferenceEventFeedback) -> ConferenceEventFeedback): Map<String, ConferenceEventFeedback> {
+        val pid = _uiState.value.activeProfile.id
+        val cur = _uiState.value.conferenceFeedback
+        val next = cur + (eventId to transform(cur[eventId] ?: ConferenceEventFeedback()))
+        confProfileStore.saveFeedback(pid, next)
+        _uiState.update { it.copy(conferenceFeedback = next) }
+        return next
+    }
+
+    fun toggleSaveConference(eventId: String) {
+        updateConfFeedback(eventId) { it.copy(saved = !it.saved, dismissed = false) }
+    }
+
+    fun toggleDismissConference(eventId: String) {
+        updateConfFeedback(eventId) { it.copy(dismissed = !it.dismissed, saved = if (!it.dismissed) false else it.saved) }
+    }
+
+    fun rateConference(eventId: String, stars: Int) {
+        val safe = stars.coerceIn(0, 5)
+        updateConfFeedback(eventId) { it.copy(rating = if (it.rating == safe) 0 else safe) }
+    }
+
+    fun toggleConferenceTask(eventId: String, taskId: String) {
+        updateConfFeedback(eventId) { fb ->
+            val set = if (taskId in fb.completedTaskIds) fb.completedTaskIds - taskId else fb.completedTaskIds + taskId
+            fb.copy(completedTaskIds = set)
+        }
+    }
+
+    fun toggleConferenceReminder(ev: ConferenceEvent) {
+        val cur = _uiState.value.conferenceFeedback[ev.id]?.reminderEnabled == true
+        val msg = if (!cur) {
+            val status = ConferenceReminderScheduler.scheduleForEvent(getApplication(), ev)
+            updateConfFeedback(ev.id) { it.copy(reminderEnabled = true, saved = true) }
+            status
+        } else {
+            ConferenceReminderScheduler.cancelForEvent(getApplication(), ev.id)
+            updateConfFeedback(ev.id) { it.copy(reminderEnabled = false) }
+            "Reminder cancelled for ${ev.title.take(30)}"
+        }
+        _uiState.update { it.copy(confSourceBanner = msg, statusToast = msg) }
+    }
+
+    fun linkConferenceTravelGrantToFunding(ev: ConferenceEvent) {
+        val pid = _uiState.value.activeProfile.id
+        val curCustoms = prefs.loadCustomPrograms(pid)
+        val grantProg = ConferenceIntelligence.buildTravelGrantFundingProgram(ev)
+        if (curCustoms.any { it.id == grantProg.id }) {
+            _uiState.update { it.copy(statusToast = "Travel grant already linked in Funding tracker.") }
+            return
+        }
+        val updated = listOf(grantProg) + curCustoms
+        prefs.saveCustomPrograms(pid, updated)
+        updateConfFeedback(ev.id) { it.copy(linkedTravelGrant = true, saved = true) }
+        val baseDs = FundingRepository.loadDataset(getApplication())
+        applyActiveProfileState(baseDs, _uiState.value.profiles, _uiState.value.activeProfile)
+        _uiState.update {
+            it.copy(
+                confSourceBanner = "Added '${grantProg.name}' to Funding & Fellowship Opportunities (amounts marked Verify).",
+                statusToast = "Travel grant added to Funding tracker!",
+            )
+        }
+    }
+
+    fun toggleConferenceSource(sourceId: String) {
+        val pid = _uiState.value.activeProfile.id
+        val cur = _uiState.value.conferenceEnabledSources
+        val next = if (sourceId in cur) cur - sourceId else cur + sourceId
+        confProfileStore.saveEnabledSources(pid, next)
+        _uiState.update { it.copy(conferenceEnabledSources = next) }
+    }
+
+    fun saveConferenceBackendUrl(url: String) {
+        val pid = _uiState.value.activeProfile.id
+        val clean = url.trim()
+        confProfileStore.saveBackendUrl(pid, clean)
+        _uiState.update {
+            it.copy(
+                conferenceBackendUrl = clean,
+                confSourceBanner = if (clean.isBlank()) "Cleared backend URL — using direct zero-key public APIs." else "Saved backend URL: $clean",
+            )
+        }
     }
 }

@@ -24,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             backing: .buffered,
             defer: false
         )
-        window.title = "FellowLift v1.33.0 (draft-33) • made by- Ankur Singh"
+        window.title = "FellowLift v1.34.0 (draft-34) • made by- Ankur Singh"
         window.appearance = NSAppearance(named: .darkAqua)
         window.backgroundColor = NSColor(red: 0.03, green: 0.04, blue: 0.08, alpha: 1.0)
         window.minSize = NSSize(width: 780, height: 560)

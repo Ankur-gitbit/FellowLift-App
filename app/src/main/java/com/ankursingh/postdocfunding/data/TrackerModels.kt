@@ -12,6 +12,7 @@ enum class AppHub(val label: String) {
     FUNDING("Funding & Fellowship Opportunities"),
     TRACKER("Positions Tracker"),
     COUPLES("Friends & Couples"),
+    CONFERENCES("Conferences & Seminars"),
 }
 
 data class PositionReqDoc(
