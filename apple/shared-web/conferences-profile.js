@@ -14,6 +14,11 @@
   "use strict";
 
   const PROFILE_STORE_KEY = "fellowlift_conf_profile_v1";
+  const DISCOVERY_STORE_KEY = "fellowlift_conf_events_cache_v1";
+  const NOT_FOUND = "Not found";
+  const CONFERENCELY_BASE = "https://conferencely.org/api/v1/public/conferences";
+  const OPENALEX_BASE = "https://api.openalex.org/sources";
+  const STOP_WORDS = new Set(["with", "from", "into", "over", "study", "studies", "research", "science", "sciences", "analysis", "methods", "skill", "skills", "engineering", "technology"]);
 
   const CATEGORIES = [
     { id: "INTEREST", label: "Research Interests", short: "Interests" },
@@ -156,7 +161,171 @@
   }
 
   function deleteProfileStorage() {
-    try { root.localStorage?.removeItem(PROFILE_STORE_KEY); } catch (_) {}
+    try {
+      root.localStorage?.removeItem(PROFILE_STORE_KEY);
+      root.localStorage?.removeItem(DISCOVERY_STORE_KEY);
+    } catch (_) {}
+  }
+
+  function loadDiscoveryCache() {
+    try {
+      const raw = root.localStorage?.getItem(DISCOVERY_STORE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+
+  function saveDiscoveryCache(res) {
+    try { root.localStorage?.setItem(DISCOVERY_STORE_KEY, JSON.stringify(res)); } catch (_) {}
+  }
+
+  function deriveQueryTerms(prof) {
+    const fromConf = (prof?.items || [])
+      .filter((x) => x.category === "INTEREST" || x.category === "METHOD_SKILL")
+      .sort((a, b) => Number(b.confirmed) - Number(a.confirmed))
+      .map((x) => String(x.value || "").trim())
+      .filter((v) => v.length >= 3);
+    const dedup = [];
+    const seen = new Set();
+    for (const t of fromConf) {
+      const k = t.toLowerCase();
+      if (!seen.has(k)) { seen.add(k); dedup.push(t); }
+    }
+    if (dedup.length) return { terms: dedup.slice(0, 12), usedFallback: false };
+    return { terms: ["biology", "biophysics", "machine learning", "humanities"], usedFallback: true };
+  }
+
+  function scoreMatch(haystack, terms) {
+    let score = 0;
+    const reasons = [];
+    const low = String(haystack || "").toLowerCase();
+    for (const term of terms || []) {
+      const clean = String(term || "").toLowerCase().trim();
+      if (clean.length < 3) continue;
+      const tokens = clean.split(/[^a-z0-9]+/).filter((t) => t.length >= 4 && !STOP_WORDS.has(t));
+      if (low.includes(clean)) { score += 22; reasons.push(`Matches: ${term}`); }
+      else if (tokens.some((tok) => low.includes(tok))) { score += 11; reasons.push(`Related: ${term}`); }
+    }
+    return { score: Math.min(99, score), reasons: Array.from(new Set(reasons)).slice(0, 3) };
+  }
+
+  function parseConferencelyItems(rawItems, terms, todayIso) {
+    const out = [];
+    for (const o of rawItems || []) {
+      const title = String(o?.title || "").trim();
+      if (!title) continue;
+      const desc = String(o?.description || "").trim();
+      const topic = String(o?.topic || "").trim();
+      const tags = Array.isArray(o?.tags) ? o.tags : [];
+      const { score, reasons } = scoreMatch(`${title} ${desc} ${topic} ${tags.join(" ")}`, terms);
+      const start = String(o?.start_date || "").trim() || NOT_FOUND;
+      const end = String(o?.end_date || "").trim() || start;
+      const isUpcoming = (end !== NOT_FOUND && end >= todayIso) || (start !== NOT_FOUND && start >= todayIso);
+      if (score === 0 && !isUpcoming) continue;
+      const loc = o?.location ? [o.location.city, o.location.country].map((v) => String(v || "").trim()).filter(Boolean).join(", ") || NOT_FOUND : NOT_FOUND;
+      out.push({
+        id: `cf_${o.id || title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
+        title,
+        type: o.type ? String(o.type)[0].toUpperCase() + String(o.type).slice(1) : "Conference",
+        organiser: String(o.host_organization || "").trim() || NOT_FOUND,
+        startDate: start, endDate: end, timeZone: NOT_FOUND, location: loc,
+        abstractDeadline: String(o.cfp?.abstract_deadline || "").trim() || NOT_FOUND,
+        registrationDeadline: String(o.cfp?.registration_deadline || "").trim() || NOT_FOUND,
+        feesByCategory: NOT_FOUND, travelGrants: NOT_FOUND,
+        officialUrl: String(o.website || "").trim(),
+        sourceName: "Conferencely Public API", sourceUrl: CONFERENCELY_BASE, lastVerifiedDate: todayIso,
+        topic, description: desc.slice(0, 260), isPastEdition: !isUpcoming && start !== NOT_FOUND,
+        matchScore: score, matchReasons: reasons,
+      });
+    }
+    return out;
+  }
+
+  function parseOpenAlexSources(results, sourceUrl, terms, todayIso) {
+    const out = [];
+    for (const s of results || []) {
+      const name = String(s?.display_name || "").trim();
+      if (!name || name.length > 130) continue;
+      const host = String(s?.host_organization_name || "").trim() || NOT_FOUND;
+      const homepage = /^https?:\/\//i.test(String(s?.homepage_url || "")) ? String(s.homepage_url).trim() : "";
+      const { score, reasons } = scoreMatch(`${name} ${host}`, terms);
+      const works = Number(s?.works_count || 0);
+      out.push({
+        id: `oa_${String(s.id || name).split("/").pop()}`,
+        title: name, type: "Conference Series", organiser: host,
+        startDate: NOT_FOUND, endDate: NOT_FOUND, timeZone: NOT_FOUND,
+        location: String(s?.country_code || "").trim() || NOT_FOUND,
+        abstractDeadline: NOT_FOUND, registrationDeadline: NOT_FOUND,
+        feesByCategory: NOT_FOUND, travelGrants: NOT_FOUND,
+        officialUrl: homepage || String(s.id || ""),
+        sourceName: "OpenAlex Conference Series", sourceUrl, lastVerifiedDate: todayIso,
+        topic: "Indexed Series",
+        description: homepage ? "Official homepage available. Open to verify next edition dates, deadlines & fees." : "Series metadata from OpenAlex — verify dates & fees externally.",
+        isPastEdition: false, matchScore: Math.max(score, 10),
+        matchReasons: Array.from(new Set(reasons.concat(works > 0 ? [`OpenAlex venue: ${works} indexed works`] : []))),
+      });
+    }
+    return out;
+  }
+
+  function deduplicateAndRank(events) {
+    const seen = new Set();
+    return events.filter((e) => {
+      const k = `${String(e.title || "").toLowerCase().replace(/[^a-z0-9]/g, "")}::${e.startDate}`;
+      if (seen.has(k)) return false;
+      seen.add(k); return true;
+    }).sort((a, b) => {
+      if (a.isPastEdition !== b.isPastEdition) return a.isPastEdition ? 1 : -1;
+      if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+      const da = a.startDate === NOT_FOUND ? "9999-99-99" : a.startDate;
+      const db = b.startDate === NOT_FOUND ? "9999-99-99" : b.startDate;
+      return da.localeCompare(db);
+    });
+  }
+
+  async function fetchLiveConferences(prof) {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const fetchedAt = nowTs();
+    const { terms, usedFallback } = deriveQueryTerms(prof);
+    const statuses = [];
+    const collected = [];
+
+    try {
+      const rawItems = [];
+      for (let page = 1; page <= 3; page++) {
+        const res = await fetch(`${CONFERENCELY_BASE}?page=${page}&limit=100`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (Array.isArray(json.items)) rawItems.push(...json.items);
+        if (page >= (json.pages || 1)) break;
+      }
+      const parsed = parseConferencelyItems(rawItems, terms, todayIso);
+      collected.push(...parsed);
+      statuses.push({ sourceName: "Conferencely Public API", sourceUrl: CONFERENCELY_BASE, ok: true, count: parsed.length, detail: `Scanned ${rawItems.length} catalog event(s); ${parsed.length} matched.` });
+    } catch (e) {
+      statuses.push({ sourceName: "Conferencely Public API", sourceUrl: CONFERENCELY_BASE, ok: false, count: 0, detail: `Could not reach Conferencely (${e?.message || "offline/CORS"}).` });
+    }
+
+    const oaQueries = Array.from(new Set(terms.map((t) => t.split(/[\/&,]/)[0].trim()).filter((t) => t.length >= 3))).slice(0, 3);
+    let oaCount = 0; const oaErrs = [];
+    for (const q of oaQueries) {
+      const url = `${OPENALEX_BASE}?search=${encodeURIComponent(q)}&filter=type:conference&per-page=12`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const parsed = parseOpenAlexSources(json.results || [], url, terms, todayIso);
+        collected.push(...parsed); oaCount += parsed.length;
+      } catch (e) { oaErrs.push(`${q}: ${e?.message || "error"}`); }
+    }
+    statuses.push({
+      sourceName: "OpenAlex Conference Series", sourceUrl: OPENALEX_BASE,
+      ok: oaErrs.length < oaQueries.length, count: oaCount,
+      detail: oaCount ? `Found ${oaCount} conference series for: ${oaQueries.join(", ")}` : (oaErrs[0] || "0 matches"),
+    });
+
+    const result = { events: deduplicateAndRank(collected), statuses, queryTermsUsed: terms, fetchedAt, usedFallbackTerms: usedFallback };
+    saveDiscoveryCache(result);
+    return result;
   }
 
   function detectInstructionLikePatterns(rawText) {
@@ -462,6 +631,9 @@
   let _catFilter = null;
   let _banner = "";
   let _busy = false;
+  let _fetchingLive = false;
+  let _showPast = false;
+  const _expEvents = new Set();
 
   function renderView(container, opts) {
     const toast = opts?.toast || (() => {});
@@ -507,6 +679,52 @@
           </div>
           ${_busy ? `<div style="font-size:10px;color:var(--cyan);font-weight:700;margin-top:6px;">⏳ Reading source locally (data-only mode)…</div>` : ""}
           ${_banner ? `<div class="row-sb" style="margin-top:7px;padding:6px 8px;border-radius:8px;background:var(--elev);border:1px solid var(--bdr);font-size:9.5px;"><span>${esc(_banner)}</span><button class="chip" id="cpBannerX" style="padding:1px 6px;font-size:8.5px;">Dismiss</button></div>` : ""}
+        </div>
+
+        <div class="card" style="border-color:var(--em);">
+          <div class="row-sb">
+            <div style="flex:1;min-width:170px;">
+              <div class="sec-h" style="margin:0;color:var(--em);">🌐 Live Conferences &amp; Seminars</div>
+              <div style="font-size:9px;color:var(--tx2);margin-top:2px;">${(() => { const d = loadDiscoveryCache(); return d ? `Last fetched ${esc(d.fetchedAt)} • ${d.events.length} cached offline` : `Conferencely Public API + OpenAlex Conference Series (free, no API key, CORS *).`; })()}</div>
+            </div>
+            <button class="btn em" id="cpFetchLive" ${_fetchingLive ? "disabled" : ""}>${_fetchingLive ? "⏳ Fetching…" : "↻ Fetch Live"}</button>
+          </div>
+          ${(() => {
+            const disc = loadDiscoveryCache();
+            if (!disc) return "";
+            const allEv = disc.events || [];
+            const pastN = allEv.filter((x) => x.isPastEdition).length;
+            const vis = _showPast ? allEv : allEv.filter((x) => !x.isPastEdition);
+            const kv = (l, v) => `<div class="kv"><span>${l}</span><span style="color:${v === NOT_FOUND ? "var(--amb)" : "var(--tx)"};">${esc(v)}</span></div>`;
+            return `<div style="margin-top:7px;display:grid;gap:6px;">
+              <div style="font-size:9px;color:${disc.usedFallbackTerms ? "var(--amb)" : "var(--cyan)"};">${disc.usedFallbackTerms ? `No profile keywords yet — showing multi-discipline preview (${esc((disc.queryTermsUsed || []).join(", "))}). Add your CV/ORCID below and re-fetch.` : `Matched using: ${esc((disc.queryTermsUsed || []).slice(0, 8).join(", "))}`}</div>
+              <div class="grid" style="gap:4px;">${(disc.statuses || []).map((s) => `<div class="row-sb" style="padding:4px 7px;border-radius:7px;background:var(--elev);font-size:8.5px;"><span style="flex:1;min-width:0;"><b>${esc(s.sourceName)}</b> — ${esc(s.detail)}</span><b style="color:${s.ok ? "var(--em)" : "var(--cor)"};">${s.ok ? `OK (${s.count})` : "ERR"}</b></div>`).join("")}</div>
+              <div class="row" style="gap:5px;">
+                <button class="chip ${!_showPast ? "on" : ""}" id="cpEvUp">Upcoming &amp; Series (${allEv.length - pastN})</button>
+                ${pastN ? `<button class="chip ${_showPast ? "on" : ""}" id="cpEvAll">All incl. Past 2026 (${allEv.length})</button>` : ""}
+              </div>
+              <div style="font-size:8.5px;color:var(--tx3);">Honesty rule: any date, deadline, fee, or travel grant not returned by the source displays <b>"Not found"</b>. Verify on Official Website before applying.</div>
+              ${vis.length ? vis.slice(0, 25).map((ev) => {
+                const ex = _expEvents.has(ev.id);
+                return `<div style="padding:7px 9px;border-radius:9px;background:var(--elev);border:1px solid ${ex ? "var(--cyan)" : "var(--bdr)"};cursor:pointer;" data-cp-ev="${esc(ev.id)}">
+                  <div class="row-sb">
+                    <b style="font-size:10.5px;flex:1;min-width:0;">${ex ? "▾" : "▸"} ${esc(ev.title)}</b>
+                    <span class="tag" style="color:${ev.isPastEdition ? "var(--tx3)" : "var(--em)"};">${ev.isPastEdition ? "PAST" : (ev.matchScore > 0 ? `Match ${ev.matchScore}` : esc(ev.type))}</span>
+                  </div>
+                  <div style="font-size:8.8px;color:var(--tx2);margin-top:2px;">${esc(ev.type)} • ${esc(ev.startDate)}${ev.endDate !== ev.startDate && ev.endDate !== NOT_FOUND ? ` → ${esc(ev.endDate)}` : ""} • ${esc(ev.location)}</div>
+                  ${(ev.matchReasons || []).length ? `<div style="font-size:8.3px;color:var(--cyan);margin-top:2px;">${esc(ev.matchReasons.join(" • "))}</div>` : ""}
+                  ${ex ? `<div class="exp-panel" style="margin-top:6px;">
+                    ${kv("Organiser", ev.organiser)}${kv("Dates", `${ev.startDate}${ev.endDate !== NOT_FOUND ? ` to ${ev.endDate}` : ""}`)}${kv("Time Zone", ev.timeZone)}${kv("Location", ev.location)}${kv("Abstract Deadline", ev.abstractDeadline)}${kv("Registration Deadline", ev.registrationDeadline)}${kv("Fees by Category", ev.feesByCategory)}${kv("Travel Grants", ev.travelGrants)}${kv("Source", ev.sourceName)}${kv("Last Verified", ev.lastVerifiedDate)}
+                    ${ev.description ? `<div style="font-size:8.8px;color:var(--tx2);">${esc(ev.description)}</div>` : ""}
+                    <div class="row" style="gap:6px;margin-top:3px;">
+                      ${/^https?:\/\//i.test(ev.officialUrl) ? `<a class="chip on" href="${esc(ev.officialUrl)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">Official Website ↗</a>` : `<span style="font-size:8.5px;color:var(--tx3);">Official URL: Not found</span>`}
+                      ${/^https?:\/\//i.test(ev.sourceUrl) ? `<a class="chip" href="${esc(ev.sourceUrl)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:8.5px;">Source Feed ↗</a>` : ""}
+                    </div>
+                  </div>` : ""}
+                </div>`;
+              }).join("") : `<div style="font-size:9.5px;color:var(--tx2);">No matching upcoming dated events. Try adding broader interests or viewing past 2026 series.</div>`}
+            </div>`;
+          })()}
         </div>
 
         <div class="card">
@@ -596,6 +814,23 @@
       </div>`;
 
       container.querySelector("#cpBannerX")?.addEventListener("click", () => { _banner = ""; draw(); });
+      container.querySelector("#cpFetchLive")?.addEventListener("click", async () => {
+        if (_fetchingLive) return;
+        _fetchingLive = true; draw();
+        const res = await fetchLiveConferences(prof);
+        _fetchingLive = false;
+        const okN = res.statuses.filter((s) => s.ok).length;
+        _banner = `Fetched ${res.events.length} event(s)/series from ${okN}/${res.statuses.length} public source(s).`;
+        draw();
+      });
+      container.querySelector("#cpEvUp")?.addEventListener("click", () => { _showPast = false; draw(); });
+      container.querySelector("#cpEvAll")?.addEventListener("click", () => { _showPast = true; draw(); });
+      container.querySelectorAll("[data-cp-ev]").forEach((el) => el.onclick = (e) => {
+        if (e.target.tagName === "A") return;
+        const id = el.dataset.cpEv;
+        if (_expEvents.has(id)) _expEvents.delete(id); else _expEvents.add(id);
+        draw();
+      });
       container.querySelector("#cpFile")?.addEventListener("change", async (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
@@ -752,7 +987,8 @@
   }
 
   const api = {
-    PROFILE_STORE_KEY, CATEGORIES, defaultProfile, loadProfile, saveProfile, deleteProfileStorage,
+    PROFILE_STORE_KEY, DISCOVERY_STORE_KEY, NOT_FOUND, CATEGORIES, defaultProfile, loadProfile, saveProfile, deleteProfileStorage,
+    loadDiscoveryCache, saveDiscoveryCache, deriveQueryTerms, parseConferencelyItems, parseOpenAlexSources, deduplicateAndRank, fetchLiveConferences,
     detectInstructionLikePatterns, sanitizeUntrustedText, buildConsentGuardedPayload,
     extractFromText, parseOrcidJson, fetchFromOrcid, fetchAndExtractFromUrl, extractTextFromFile,
     mergeBundle, renderView,

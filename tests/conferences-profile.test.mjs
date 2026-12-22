@@ -117,3 +117,45 @@ test("mergeBundle resets confirmation and deduplicates identical items", () => {
   assert.equal(p2.items.length, p1.items.length);
   assert.equal(p2.sources.length, 2);
 });
+
+test("parseConferencelyItems fills missing fields with 'Not found' and flags past editions", () => {
+  const raw = [
+    {
+      id: "ev1", title: "ICCV 2027", topic: "Computer Vision", type: "academic",
+      location: { city: "Honolulu", country: "United States" },
+      start_date: "2027-10-04", end_date: "2027-10-09",
+      website: "https://iccv.thecvf.com", host_organization: null, cfp: null, tags: ["AI", "Computer Vision"],
+    },
+    {
+      id: "ev2", title: "Biophysics Symposium 2026", topic: "Biophysics", type: "academic",
+      location: { city: "Berlin", country: "Germany" },
+      start_date: "2026-02-01", end_date: "2026-02-03",
+      website: "https://example.org/bio", host_organization: null, cfp: null, tags: ["Biophysics"],
+    },
+  ];
+  const out = cp.parseConferencelyItems(raw, ["Biophysics", "Computer Vision"], "2026-12-22");
+  assert.equal(out.length, 2);
+  const iccv = out.find((x) => x.title === "ICCV 2027");
+  assert.equal(iccv.isPastEdition, false);
+  assert.equal(iccv.organiser, "Not found");
+  assert.equal(iccv.abstractDeadline, "Not found");
+  assert.equal(iccv.registrationDeadline, "Not found");
+  assert.equal(iccv.feesByCategory, "Not found");
+  assert.equal(iccv.travelGrants, "Not found");
+  const past = out.find((x) => x.title === "Biophysics Symposium 2026");
+  assert.equal(past.isPastEdition, true);
+});
+
+test("parseOpenAlexSources keeps official homepage and never invents dates or fees", () => {
+  const out = cp.parseOpenAlexSources(
+    [{ id: "https://openalex.org/S1", display_name: "Biophysical Society Annual Meeting", host_organization_name: "Biophysical Society", country_code: "US", homepage_url: "https://www.biophysics.org", works_count: 1420 }],
+    "https://api.openalex.org/sources?search=biophysics",
+    ["Biophysics"],
+    "2026-12-22",
+  );
+  assert.equal(out.length, 1);
+  assert.equal(out[0].officialUrl, "https://www.biophysics.org");
+  assert.equal(out[0].startDate, "Not found");
+  assert.equal(out[0].feesByCategory, "Not found");
+  assert.equal(out[0].abstractDeadline, "Not found");
+});
