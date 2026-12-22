@@ -452,9 +452,9 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        strings.hubFunding,
+                        "Funding",
                         color = if (fSel) ScientificColors.Cyan else ScientificColors.TextSecondary,
-                        fontSize = 10.sp,
+                        fontSize = 9.5.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                     )
@@ -471,7 +471,7 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        "${strings.hubTracker} (${state.trackedPositions.size})",
+                        "Jobs (${state.trackedPositions.size})",
                         color = if (tSel) ScientificColors.Violet else ScientificColors.TextSecondary,
                         fontSize = 9.5.sp,
                         fontWeight = FontWeight.Bold,
