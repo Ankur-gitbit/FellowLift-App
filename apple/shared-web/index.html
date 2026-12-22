@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="FellowLift" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151B2C" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F8FC" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' https: data: blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self';" />
 <meta name="description" content="FellowLift — Compare global fellowships, academic/industry positions, 40 curated labs, and Friends & Couples co-location options offline in any browser." />
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -214,6 +215,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
 <script src="./conferences-profile.js"></script>
 <script src="./conferences-intel.js"></script>
 <script src="./maps-module.js"></script>
+<script src="./auth-sync.js"></script>
 <script>
 (function(){
   const DATA = window.FELLOWLIFT_DATA;
@@ -328,7 +330,10 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     toast("Downloaded " + name);
   }
-  function exportBackupJson(){ downloadFile(`FellowLift_Backup_${F.backupTimestamp()}.json`, JSON.stringify(state, null, 2), "application/json"); }
+  function exportBackupJson(){
+    const safeState = window.FLAuthSync ? window.FLAuthSync.stripSecrets(state) : state;
+    downloadFile(`FellowLift_Backup_${F.backupTimestamp()}.json`, JSON.stringify(safeState, null, 2), "application/json");
+  }
   function applyStateObject(obj){
     state = Object.assign(defaultState(), obj || {});
     state.collapsed = Object.assign(defaultState().collapsed, (obj && obj.collapsed) || {});

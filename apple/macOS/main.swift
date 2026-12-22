@@ -10,8 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
         let cfg = WKWebViewConfiguration()
         cfg.userContentController.add(self, name: "fellowliftSave")
-        cfg.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
-        cfg.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
+        // Security hardening: private unrestricted file-access WebKit flags removed.
 
         webView = WKWebView(frame: .zero, configuration: cfg)
         webView.navigationDelegate = self
@@ -49,9 +48,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
               let b64 = body["base64"] as? String,
               let data = Data(base64Encoded: b64) else { return }
 
+        let safeName = URL(fileURLWithPath: name).lastPathComponent
+        let cleanName = safeName.isEmpty || safeName.hasPrefix(".") ? "FellowLift_Export" : safeName
         DispatchQueue.main.async {
             let panel = NSSavePanel()
-            panel.nameFieldStringValue = name
+            panel.nameFieldStringValue = cleanName
             panel.canCreateDirectories = true
             if panel.runModal() == .OK, let dest = panel.url {
                 try? data.write(to: dest)
