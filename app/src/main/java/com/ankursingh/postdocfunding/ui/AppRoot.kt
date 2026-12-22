@@ -521,9 +521,12 @@ fun AppRoot(vm: MainViewModel = viewModel()) {
             if (state.activeHub == AppHub.CONFERENCES) {
                 ConferencesScreen(
                     profile = state.conferenceProfile,
+                    discovery = state.conferenceDiscovery,
+                    isFetchingConferences = state.isFetchingConferences,
                     isImporting = state.isImportingConfSource,
                     bannerMessage = state.confSourceBanner,
                     defaultOrcid = state.activeProfile.handles.orcid,
+                    onFetchLiveConferences = vm::fetchLiveConferences,
                     onImportDocUri = vm::importConferenceDocUri,
                     onImportText = vm::importConferenceText,
                     onImportUrl = vm::importConferenceUrl,

@@ -1,8 +1,10 @@
 package com.ankursingh.postdocfunding.ui.screens
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,7 +29,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Warning
@@ -62,6 +66,8 @@ import com.ankursingh.postdocfunding.data.ProfileSourceRecord
 import com.ankursingh.postdocfunding.data.ProfileSourceStatus
 import com.ankursingh.postdocfunding.data.ProvenanceItem
 import com.ankursingh.postdocfunding.ui.theme.ScientificColors
+import com.ankursingh.postdocfunding.util.ConferenceDiscoveryResult
+import com.ankursingh.postdocfunding.util.ConferenceEvent
 
 /**
  * Conferences & Seminars hub — Phase 1: Research Profile.
@@ -77,9 +83,12 @@ import com.ankursingh.postdocfunding.ui.theme.ScientificColors
 @Composable
 fun ConferencesScreen(
     profile: ConferenceResearchProfile,
+    discovery: ConferenceDiscoveryResult?,
+    isFetchingConferences: Boolean,
     isImporting: Boolean,
     bannerMessage: String?,
     defaultOrcid: String,
+    onFetchLiveConferences: () -> Unit,
     onImportDocUri: (Uri) -> Unit,
     onImportText: (label: String, text: String) -> Unit,
     onImportUrl: (String) -> Unit,
@@ -98,6 +107,7 @@ fun ConferencesScreen(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> if (uri != null) onImportDocUri(uri) }
 
+    val context = LocalContext.current
     var showUrlDialog by remember { mutableStateOf(false) }
     var showOrcidDialog by remember { mutableStateOf(false) }
     var showPasteDialog by remember { mutableStateOf(false) }
@@ -106,6 +116,8 @@ fun ConferencesScreen(
     var showWipeConfirm by remember { mutableStateOf(false) }
     var showConsentConfirm by remember { mutableStateOf(false) }
     var selectedCategoryFilter by remember { mutableStateOf<ProfileItemCategory?>(null) }
+    var showPastEvents by remember { mutableStateOf(false) }
+    var expandedEventIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     val confirmedCount = profile.confirmedItems().size
     val totalCount = profile.items.size
@@ -234,6 +246,24 @@ fun ConferencesScreen(
                 }
             }
         }
+
+        // Live Internet Conferences & Seminars Discovery Card
+        LiveConferencesCard(
+            discovery = discovery,
+            isFetching = isFetchingConferences,
+            showPast = showPastEvents,
+            expandedIds = expandedEventIds,
+            onTogglePast = { showPastEvents = !showPastEvents },
+            onToggleExpand = { id ->
+                expandedEventIds = if (id in expandedEventIds) expandedEventIds - id else expandedEventIds + id
+            },
+            onFetch = onFetchLiveConferences,
+            onOpenUrl = { url ->
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                }
+            },
+        )
 
         // Input Actions Card
         Column(
@@ -878,5 +908,281 @@ private fun ProvenanceItemRow(
                 maxLines = 2,
             )
         }
+    }
+}
+
+@Composable
+private fun LiveConferencesCard(
+    discovery: ConferenceDiscoveryResult?,
+    isFetching: Boolean,
+    showPast: Boolean,
+    expandedIds: Set<String>,
+    onTogglePast: () -> Unit,
+    onToggleExpand: (String) -> Unit,
+    onFetch: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+) {
+    val allEvents = discovery?.events.orEmpty()
+    val visible = if (showPast) allEvents else allEvents.filterNot { it.isPastEdition }
+    val pastCount = allEvents.count { it.isPastEdition }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(ScientificColors.BgCard)
+            .border(1.dp, ScientificColors.Emerald.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "LIVE CONFERENCES & SEMINARS",
+                    color = ScientificColors.Emerald,
+                    fontSize = 9.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp,
+                )
+                Text(
+                    if (discovery == null) {
+                        "Fetches from Conferencely API, OpenAlex Conference Series & EMBL RSS (free, no API key)."
+                    } else {
+                        "Last fetched ${discovery.fetchedAt} • ${allEvents.size} result(s) cached offline"
+                    },
+                    color = ScientificColors.TextSecondary,
+                    fontSize = 9.sp,
+                )
+            }
+            Button(
+                onClick = onFetch,
+                enabled = !isFetching,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = ScientificColors.Emerald,
+                    contentColor = Color(0xFF062018),
+                ),
+                shape = RoundedCornerShape(9.dp),
+            ) {
+                if (isFetching) {
+                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Color(0xFF062018))
+                } else {
+                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(15.dp))
+                }
+                Spacer(Modifier.width(4.dp))
+                Text(if (isFetching) "Fetching…" else "Fetch Live", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        if (discovery != null) {
+            if (discovery.usedFallbackTerms) {
+                Text(
+                    "No profile keywords found yet — ran a broad multi-discipline preview (${discovery.queryTermsUsed.joinToString(", ")}). Add your CV/ORCID or manual interests below and tap Fetch Live again.",
+                    color = ScientificColors.Amber,
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                )
+            } else {
+                Text(
+                    "Matched using: ${discovery.queryTermsUsed.take(8).joinToString(", ")}",
+                    color = ScientificColors.Cyan,
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                )
+            }
+
+            // Honest per-source status rows
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                discovery.statuses.forEach { st ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(ScientificColors.BgElevated)
+                            .padding(horizontal = 7.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(st.sourceName, color = ScientificColors.TextPrimary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text(st.detail, color = ScientificColors.TextMuted, fontSize = 8.sp, lineHeight = 10.5.sp)
+                        }
+                        Text(
+                            if (st.ok) "OK (${st.count})" else "ERR",
+                            color = if (st.ok) ScientificColors.Emerald else ScientificColors.Coral,
+                            fontSize = 8.5.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChipPill("Upcoming & Series (${allEvents.size - pastCount})", !showPast) {
+                    if (showPast) onTogglePast()
+                }
+                if (pastCount > 0) {
+                    FilterChipPill("All incl. Past 2026 (${allEvents.size})", showPast) {
+                        if (!showPast) onTogglePast()
+                    }
+                }
+            }
+
+            Text(
+                "Honesty rule: any date, deadline, fee, or travel grant not explicitly provided by the source is shown as \"Not found\". Always verify on the Official Website before applying.",
+                color = ScientificColors.TextMuted,
+                fontSize = 8.2.sp,
+                lineHeight = 11.sp,
+            )
+
+            if (visible.isEmpty()) {
+                Text(
+                    if (pastCount > 0) {
+                        "No upcoming dated events matched — toggle \"All incl. Past 2026\" to view recent annual meeting series."
+                    } else {
+                        "No matching events returned. Try adding broader discipline interests below and refetching."
+                    },
+                    color = ScientificColors.TextSecondary,
+                    fontSize = 9.5.sp,
+                )
+            } else {
+                visible.take(25).forEach { ev ->
+                    ConferenceEventCard(
+                        ev = ev,
+                        expanded = ev.id in expandedIds,
+                        onToggle = { onToggleExpand(ev.id) },
+                        onOpenUrl = onOpenUrl,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConferenceEventCard(
+    ev: ConferenceEvent,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+) {
+    val accent = when {
+        ev.isPastEdition -> ScientificColors.TextMuted
+        ev.matchScore >= 20 -> ScientificColors.Emerald
+        else -> ScientificColors.Cyan
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(ScientificColors.BgElevated)
+            .border(0.75.dp, if (expanded) ScientificColors.Cyan else ScientificColors.Border, RoundedCornerShape(10.dp))
+            .clickable(onClick = onToggle)
+            .padding(9.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
+        ) {
+            Text(
+                "${if (expanded) "▾" else "▸"} ${ev.title}",
+                color = ScientificColors.TextPrimary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f).padding(end = 6.dp),
+            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(if (ev.isPastEdition) ScientificColors.BgHeader else ScientificColors.EmeraldDim)
+                    .padding(horizontal = 5.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    if (ev.isPastEdition) "PAST" else if (ev.matchScore > 0) "Match ${ev.matchScore}" else ev.type.take(10),
+                    color = accent,
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        Text(
+            "${ev.type} • ${ev.startDate}${if (ev.endDate != ev.startDate && ev.endDate != ConferenceEvent.NOT_FOUND) " → ${ev.endDate}" else ""} • ${ev.location}",
+            color = ScientificColors.TextSecondary,
+            fontSize = 9.sp,
+        )
+        if (ev.matchReasons.isNotEmpty()) {
+            Text(
+                ev.matchReasons.joinToString(" • "),
+                color = ScientificColors.Cyan,
+                fontSize = 8.5.sp,
+            )
+        }
+        if (expanded) {
+            HorizontalDivider(color = ScientificColors.Border.copy(alpha = 0.6f), modifier = Modifier.padding(vertical = 3.dp))
+            EventKv("Organiser", ev.organiser)
+            EventKv("Dates", "${ev.startDate}${if (ev.endDate != ConferenceEvent.NOT_FOUND) " to ${ev.endDate}" else ""}")
+            EventKv("Time Zone", ev.timeZone)
+            EventKv("Location / Mode", ev.location)
+            EventKv("Abstract Deadline", ev.abstractDeadline)
+            EventKv("Registration Deadline", ev.registrationDeadline)
+            EventKv("Fees by Category", ev.feesByCategory)
+            EventKv("Travel Grants", ev.travelGrants)
+            EventKv("Source", ev.sourceName)
+            EventKv("Last Verified", ev.lastVerifiedDate)
+            if (ev.description.isNotBlank()) {
+                Text(ev.description, color = ScientificColors.TextSecondary, fontSize = 8.8.sp, lineHeight = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (ev.officialUrl.startsWith("http")) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(ScientificColors.CyanDim)
+                            .border(0.75.dp, ScientificColors.Cyan, RoundedCornerShape(6.dp))
+                            .clickable { onOpenUrl(ev.officialUrl) }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Official Website", color = ScientificColors.Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Icon(Icons.Default.OpenInNew, contentDescription = null, tint = ScientificColors.Cyan, modifier = Modifier.size(11.dp))
+                        }
+                    }
+                } else {
+                    Text("Official URL: Not found", color = ScientificColors.TextMuted, fontSize = 8.5.sp)
+                }
+                if (ev.sourceUrl.startsWith("http")) {
+                    Text(
+                        "Source Feed ↗",
+                        color = ScientificColors.Violet,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { onOpenUrl(ev.sourceUrl) }.padding(vertical = 4.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventKv(label: String, value: String) {
+    val missing = value == ConferenceEvent.NOT_FOUND
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = ScientificColors.TextMuted, fontSize = 8.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            value,
+            color = if (missing) ScientificColors.Amber else ScientificColors.TextPrimary,
+            fontSize = 8.5.sp,
+            fontWeight = if (missing) FontWeight.Normal else FontWeight.SemiBold,
+            maxLines = 2,
+        )
     }
 }

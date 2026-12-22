@@ -61,6 +61,8 @@ import com.ankursingh.postdocfunding.sync.SyncEngine
 import com.ankursingh.postdocfunding.util.AppStrings
 import com.ankursingh.postdocfunding.util.BiometricAuthManager
 import com.ankursingh.postdocfunding.ui.components.GeneratedCoverLetterPreview
+import com.ankursingh.postdocfunding.util.ConferenceDiscovery
+import com.ankursingh.postdocfunding.util.ConferenceDiscoveryResult
 import com.ankursingh.postdocfunding.util.ConferenceProfileExtractor
 import com.ankursingh.postdocfunding.util.CoverLetterGenerator
 import com.ankursingh.postdocfunding.util.CvParser
@@ -168,8 +170,10 @@ data class MainUiState(
     val recentlyVisited: List<VisitedItem> = emptyList(),
     // v1.27.0: Immediate Cover Letter Preview / Editor Dialog
     val coverLetterPreview: GeneratedCoverLetterPreview? = null,
-    // Phase 1: Conferences & Seminars Research Profile
+    // Phase 1: Conferences & Seminars Research Profile + live internet discovery cache
     val conferenceProfile: ConferenceResearchProfile = ConferenceResearchProfile(),
+    val conferenceDiscovery: ConferenceDiscoveryResult? = null,
+    val isFetchingConferences: Boolean = false,
     val isImportingConfSource: Boolean = false,
     val confSourceBanner: String? = null,
     // Biometric & Multi-User Security state
@@ -314,6 +318,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 programIncorporatedDates = prefs.loadProgramIncorporatedDates(active.id),
                 couplesConfig = prefs.loadCouplesConfig(active.id),
                 conferenceProfile = confProfileStore.load(active.id),
+                conferenceDiscovery = confProfileStore.loadCachedDiscovery(active.id),
                 confSourceBanner = null,
                 recentlyVisited = prefs.loadRecentlyVisited(active.id),
                 selectedProgram = null,
@@ -2857,8 +2862,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             it.copy(
                 conferenceProfile = ConferenceResearchProfile(),
+                conferenceDiscovery = null,
                 confSourceBanner = "Research profile permanently deleted.",
             )
+        }
+    }
+
+    fun fetchLiveConferences() {
+        if (_uiState.value.isFetchingConferences) return
+        val snap = _uiState.value
+        _uiState.update { it.copy(isFetchingConferences = true, confSourceBanner = null) }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                ConferenceDiscovery.fetchLive(snap.conferenceProfile, snap.activeProfile)
+            }
+            confProfileStore.saveCachedDiscovery(snap.activeProfile.id, result)
+            val okCount = result.statuses.count { it.ok }
+            val msg = "Fetched ${result.events.size} event(s)/series from $okCount/${result.statuses.size} public source(s)."
+            _uiState.update {
+                it.copy(
+                    isFetchingConferences = false,
+                    conferenceDiscovery = result,
+                    confSourceBanner = msg,
+                )
+            }
         }
     }
 }
