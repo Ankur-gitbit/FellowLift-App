@@ -987,7 +987,7 @@
   }
 
   const api = {
-    PROFILE_STORE_KEY, DISCOVERY_STORE_KEY, NOT_FOUND, CATEGORIES, defaultProfile, loadProfile, saveProfile, deleteProfileStorage,
+    PROFILE_STORE_KEY, DISCOVERY_STORE_KEY, NOT_FOUND, CATEGORIES, DISCIPLINE_ONTOLOGY, defaultProfile, loadProfile, saveProfile, deleteProfileStorage,
     loadDiscoveryCache, saveDiscoveryCache, deriveQueryTerms, parseConferencelyItems, parseOpenAlexSources, deduplicateAndRank, fetchLiveConferences,
     detectInstructionLikePatterns, sanitizeUntrustedText, buildConsentGuardedPayload,
     extractFromText, parseOrcidJson, fetchFromOrcid, fetchAndExtractFromUrl, extractTextFromFile,

@@ -19,6 +19,7 @@
 <link rel="preload" as="script" href="./xlsx-reader.js" />
 <link rel="preload" as="script" href="./xlsx-writer.js" />
 <link rel="preload" as="script" href="./conferences-profile.js" />
+<link rel="preload" as="script" href="./conferences-intel.js" />
 <title>FellowLift v1.33.0 (draft-33) — made by- Ankur Singh</title>
 <style>
 /* Soft Pastel Design Language — calm slate-midnight dark & airy porcelain light */
@@ -188,6 +189,7 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
 <script src="./v129-extras.js"></script>
 <script src="./xlsx-writer.js"></script>
 <script src="./conferences-profile.js"></script>
+<script src="./conferences-intel.js"></script>
 <script>
 (function(){
   const DATA = window.FELLOWLIFT_DATA;
@@ -1327,17 +1329,27 @@ body.tray-open .fab,body.tray-open .fab-menu{bottom:calc(74px + env(safe-area-in
     else if (state.tab === "positions") renderPositions(main);
     else if (state.tab === "couples") renderCouples(main);
     else if (state.tab === "conferences") {
-      if (window.FLConferencesProfile) {
-        window.FLConferencesProfile.renderView(main, {
+      const openM = (html, bind) => {
+        const mr = document.getElementById("modalRoot");
+        mr.innerHTML = html;
+        mr.classList.remove("hidden");
+        if (bind) bind();
+      };
+      if (window.FLConferencesIntel) {
+        window.FLConferencesIntel.renderFullView(main, {
           toast,
+          downloadFile,
           closeModal,
-          openModal: (html, bind) => {
-            const mr = document.getElementById("modalRoot");
-            mr.innerHTML = html;
-            mr.classList.remove("hidden");
-            if (bind) bind();
+          openModal: openM,
+          onLinkGrant: (prog) => {
+            if (state.extraFellowships.some((x) => x.id === prog.id)) return false;
+            state.extraFellowships.unshift(prog);
+            save();
+            return true;
           },
         });
+      } else if (window.FLConferencesProfile) {
+        window.FLConferencesProfile.renderView(main, { toast, closeModal, openModal: openM });
       }
     }
     else if (state.tab === "compare") renderCompare(main);
