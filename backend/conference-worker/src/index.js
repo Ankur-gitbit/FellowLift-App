@@ -13,6 +13,8 @@
  *   0 2 * * * UTC — refreshes cached event snapshot and flags changed/passed deadlines.
  */
 
+import { JOB_SOURCES, fetchAllPermittedJobFeeds } from "./job-feeds.js";
+
 export const NOT_FOUND = "Not found";
 
 export const CONFIGURABLE_SOURCES = [
@@ -313,6 +315,15 @@ export default {
         ? CONFIGURABLE_SOURCES.filter((s) => s.discipline === "All" || s.discipline.toLowerCase().includes(disc))
         : CONFIGURABLE_SOURCES;
       return jsonResp({ sources: filtered }, 200, env, origin);
+    }
+
+    if (url.pathname === "/v1/job-sources") {
+      return jsonResp({ sources: JOB_SOURCES }, 200, env, origin);
+    }
+
+    if (url.pathname === "/v1/jobs") {
+      const jobsPayload = await fetchAllPermittedJobFeeds(env);
+      return jsonResp(jobsPayload, 200, env, origin);
     }
 
     if (url.pathname === "/v1/events") {

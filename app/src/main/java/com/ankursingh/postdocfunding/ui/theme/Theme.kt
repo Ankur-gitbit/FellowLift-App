@@ -52,8 +52,8 @@ private val DarkPalette = AppColorPalette(
     border = Color(0xFF2F3B58),
     borderBright = Color(0xFF425072),
     textPrimary = Color(0xFFEEF1F8),
-    textSecondary = Color(0xFFB0BBD1),
-    textMuted = Color(0xFF7F8CA8),
+    textSecondary = Color(0xFFB8C3D9),
+    textMuted = Color(0xFF98A6C2),
     cyan = Color(0xFF8AD8F5),
     cyanDim = Color(0xFF1A3544),
     emerald = Color(0xFF93E2C5),
@@ -77,8 +77,8 @@ private val LightPalette = AppColorPalette(
     border = Color(0xFFD8DFEC),
     borderBright = Color(0xFFB3BFD4),
     textPrimary = Color(0xFF1C2538),
-    textSecondary = Color(0xFF4A5670),
-    textMuted = Color(0xFF738099),
+    textSecondary = Color(0xFF3E4A63),
+    textMuted = Color(0xFF52607A),
     cyan = Color(0xFF2B82A8),
     cyanDim = Color(0xFFE3F4FB),
     emerald = Color(0xFF2A8F6B),
@@ -181,7 +181,7 @@ fun GlobalPostdocFundingTheme(
     )
 
     val curDensity = LocalDensity.current
-    val scaledDensity = Density(density = curDensity.density, fontScale = (curDensity.fontScale * fontScale).coerceIn(0.8f, 1.45f))
+    val scaledDensity = Density(density = curDensity.density, fontScale = (curDensity.fontScale * fontScale).coerceIn(0.875f, 2.0f))
     val layoutDir = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
 
     CompositionLocalProvider(

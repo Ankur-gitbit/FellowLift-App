@@ -137,19 +137,17 @@ fun LabMapDialog(
             }
         }
         if (dataFilter != "Labs") {
-            positions.forEachIndexed { idx, p ->
-                val code = countryCodeFor(p.country, p.location)
-                val base = LabGeoCoordinates.forCountry(code)
-                // Deterministic slight offset so jobs in same country visibly fan apart at high zoom!
-                val jitterLat = ((idx % 13) - 6) * 0.42
-                val jitterLon = (((idx * 7) % 13) - 6) * 0.55
+            // Phase 2 honesty rule: NEVER plot unknown positions on guessed country centers,
+            // Atlantic (20,0), or random jitter! Only plot exact/cached coordinates.
+            positions.forEach { p ->
+                val exact = LabGeoCoordinates.exactForPositionOrNull(p) ?: return@forEach
                 out.add(
                     MapPin(
                         id = "pos_${p.id}",
                         title = p.positionTitle,
                         subtitle = "${p.level} • ${p.institution} (${p.location})",
                         kind = "Position",
-                        point = GeoPoint(base.lat + jitterLat, base.lon + jitterLon),
+                        point = exact,
                         lab = null,
                         color = ScientificColors.Violet,
                     ),

@@ -1,7 +1,7 @@
 /* FellowLift v1.29.0 (draft-29) — Lab Recommendations, Interactive Network Map & GitHub Auto-Updater */
 (function () {
-  const CURRENT_VERSION = "1.34.0";
-  const CURRENT_DRAFT = "draft-34";
+  const CURRENT_VERSION = "1.35.0";
+  const CURRENT_DRAFT = "draft-35";
   const DEFAULT_REPO = "Ankur-gitbit/FellowLift-App";
   const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -537,9 +537,15 @@
             <span style="font-size:11px;">Appearance</span>
             <button class="chip on" id="stTheme">${state.light ? "☀ Light Mode" : "🌙 Dark Mode"}</button>
           </div>
-          <div class="row-sb">
-            <span style="font-size:11px;">Font Size (${state.fontSize}px)</span>
-            <div class="row"><button class="chip" id="stFDown">A−</button><button class="chip" id="stFUp">A+</button></div>
+          <div style="display:grid;gap:6px;">
+            <div class="row-sb">
+              <label for="stFontRange" style="font-size:0.78rem;font-weight:700;">Text Size (<span id="stFontVal">${state.fontSize}</span>px • 14–32px)</label>
+              <div class="row"><button class="chip" id="stFDown" aria-label="Decrease text size">A−</button><button class="chip" id="stFReset">16px</button><button class="chip" id="stFUp" aria-label="Increase text size">A+</button></div>
+            </div>
+            <input type="range" id="stFontRange" min="14" max="32" step="1" value="${state.fontSize}" style="width:100%;accent-color:var(--cyan);" />
+            <div id="stFontPreview" style="padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--bdr);font-size:${state.fontSize}px;line-height:1.4;">
+              Live preview: EMBO Postdoctoral Fellowship — Net ₹3.38L/mo • Deadline 31d
+            </div>
           </div>
           <div class="row">
             <button class="btn out" id="stFeedback" style="color:var(--em);">💬 Suggestion / Feedback (GitHub)</button>
@@ -566,8 +572,17 @@
         else toast("Could not fetch latest release — see details.");
       };
       root.querySelector("#stTheme").onclick = () => { onToggleTheme(); draw(); };
-      root.querySelector("#stFDown").onclick = () => { onFontChange(-1); draw(); };
-      root.querySelector("#stFUp").onclick = () => { onFontChange(1); draw(); };
+      root.querySelector("#stFDown").onclick = () => { onFontChange(-2); draw(); };
+      root.querySelector("#stFUp").onclick = () => { onFontChange(2); draw(); };
+      root.querySelector("#stFReset").onclick = () => { if (ctx.onFontSet) ctx.onFontSet(16); else onFontChange(16 - state.fontSize); draw(); };
+      root.querySelector("#stFontRange").oninput = (e) => {
+        const px = Number(e.target.value);
+        if (ctx.onFontSet) ctx.onFontSet(px);
+        const valEl = root.querySelector("#stFontVal");
+        const prevEl = root.querySelector("#stFontPreview");
+        if (valEl) valEl.textContent = String(px);
+        if (prevEl) prevEl.style.fontSize = `${px}px`;
+      };
       root.querySelector("#stFeedback").onclick = () => { if (ctx.onOpenFeedback) ctx.onOpenFeedback(); };
       root.querySelector("#stBackup").onclick = onExportBackup;
       root.querySelector("#stReset").onclick = () => {
