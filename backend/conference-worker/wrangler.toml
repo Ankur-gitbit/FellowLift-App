@@ -1,0 +1,20 @@
+name = "fellowlift-conference-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["0 2 * * *"]
+
+# Optional KV namespace for caching normalized conference records & detecting deadline changes.
+# Create with: npx wrangler kv:namespace create CONF_CACHE
+# [[kv_namespaces]]
+# binding = "CONF_CACHE"
+# id = "YOUR_KV_NAMESPACE_ID"
+
+[vars]
+ALLOWED_ORIGINS = "*"
+USER_AGENT = "FellowLift-Worker/1.0 (academic conference discovery)"
+
+# Store any optional external model API key ONLY as a Cloudflare secret (never in client code!):
+# npx wrangler secret put OPENAI_API_KEY
+# npx wrangler secret put GEMINI_API_KEY
